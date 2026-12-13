@@ -1,9 +1,26 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { del } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { UPLOAD_DIR } from "@/db";
+import { fileUrl } from "@/lib/file-url";
 import type { SubmissionFile } from "@/db/schema";
+
+/** Reject if `promise` has not settled within `ms` — a stalling store must
+ * never hang a submission; we fall back to local disk instead. */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise.finally(() => {
+      if (timer) clearTimeout(timer);
+    }),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("storage timed out")), ms);
+    }),
+  ]);
+}
+
+const SERVER_BLOB_TIMEOUT_MS = 15_000;
 
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 const DOC_EXT = new Set([".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt", ".rtf"]);
@@ -70,24 +87,41 @@ export function parseStoredFiles(raw: string): SubmissionFile[] {
   });
 }
 
-/** Persist an uploaded file into /uploads and return its metadata. */
+/** Persist an uploaded file and return its metadata.
+ *
+ * Durable storage first: /tmp on Vercel is wiped on every deploy, so when a
+ * Blob store is linked the bytes go there (15 s hard cap — a stalling store
+ * must never hang the submission) and only a failure falls back to local
+ * disk. `filename` is therefore either a Blob URL or a relative path. */
 export async function saveUpload(file: File, folder = ""): Promise<SavedFile> {
   const original = file.name || "file";
   const ext = path.extname(original).toLowerCase() || guessExt(file.type);
   const stem = path.basename(original, path.extname(original)).replace(/[^a-zA-Z0-9-_]+/g, "-").slice(0, 60) || "file";
   const stored = `${crypto.randomBytes(8).toString("hex")}-${stem}${ext}`;
   const rel = folder ? path.posix.join(folder, stored) : stored;
-  const abs = path.join(UPLOAD_DIR, rel);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  const buf = Buffer.from(await file.arrayBuffer());
-  fs.writeFileSync(abs, buf);
-  return {
-    filename: rel,
+  const meta = {
     originalFilename: original,
     mimeType: file.type || "application/octet-stream",
-    size: buf.length,
     kind: kindFor(ext, file.type || ""),
   };
+  const buf = Buffer.from(await file.arrayBuffer());
+
+  if (blobEnabled()) {
+    try {
+      const blob = await withTimeout(
+        put(rel, buf, { access: "public", contentType: file.type || undefined }),
+        SERVER_BLOB_TIMEOUT_MS,
+      );
+      return { ...meta, filename: blob.url, size: buf.length };
+    } catch (err) {
+      console.warn("Blob put failed — storing upload on local disk instead", err);
+    }
+  }
+
+  const abs = path.join(UPLOAD_DIR, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, buf);
+  return { ...meta, filename: rel, size: buf.length };
 }
 
 function guessExt(mime: string): string {
@@ -103,9 +137,7 @@ function guessExt(mime: string): string {
 }
 
 export function uploadUrl(rel: string | null | undefined): string {
-  if (!rel) return "";
-  if (/^(https?:|data:|blob:)/.test(rel)) return rel;
-  return `/api/files/${rel.split("/").map(encodeURIComponent).join("/")}`;
+  return fileUrl(rel);
 }
 
 export function deleteUpload(rel: string | null | undefined) {

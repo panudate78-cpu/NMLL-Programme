@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { fileUrl } from "@/lib/file-url";
 import { formatDate } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
@@ -36,7 +37,10 @@ function fileLinks(row: Row): { href: string; name: string }[] {
   const files = Array.isArray(row.files) ? (row.files as Record<string, unknown>[]) : [];
   if (files.length > 0) {
     return files.map((f, i) => ({
-      href: String(f.url ?? ""),
+      // Blob objects are absolute; locally-stored fallback files are relative
+      // paths that must go through /api/files/ (a raw relative href would
+      // resolve against /admin/submissions/ and 404).
+      href: fileUrl(String(f.url ?? "")),
       name: String(f.originalFilename ?? `file ${i + 1}`),
     }));
   }
@@ -44,7 +48,7 @@ function fileLinks(row: Row): { href: string; name: string }[] {
   if (!path) return [];
   return [
     {
-      href: /^https?:/.test(path) ? path : `/api/files/${path}`,
+      href: fileUrl(path),
       name: String(row.originalFilename ?? "download"),
     },
   ];
@@ -118,6 +122,11 @@ export function SubmissionsQueue({
           <p className="mt-1 text-sm text-muted-foreground">
             Every contribution from the public website enters this queue first. Nothing becomes an
             archive record — or anything public — until you approve it.
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            <span className="font-medium">Safeguarding cut-off:</span> names may stay in material
+            from July 2009 or earlier (everyone 18 or over by July 2027) — remove children&apos;s
+            names from anything newer.
           </p>
         </div>
         <div className="flex gap-2 text-sm">

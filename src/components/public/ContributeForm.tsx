@@ -235,8 +235,8 @@ export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean 
       </div>
 
       <p className="text-xs leading-relaxed text-navy-950/50">
-        Submissions are private until reviewed. We never publish children&apos;s names, current
-        player information or your contact details.
+        Submissions are private until reviewed. We never publish children&apos;s names in material
+        after July 2009, current player information or your contact details.
       </p>
 
       <Button type="submit" disabled={submitting} className="w-full md:w-auto">
