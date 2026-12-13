@@ -37,7 +37,7 @@ export function isMultipart(req: Request): boolean {
 }
 
 export async function logActivity(
-  action: "created" | "updated" | "deleted" | "generated" | "exported" | "seeded" | "reviewed",
+  action: "created" | "updated" | "deleted" | "generated" | "exported" | "seeded" | "reviewed" | "added",
   entity: string,
   entityId: number | null,
   label: string,

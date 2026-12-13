@@ -252,6 +252,9 @@ export const submissions = pgTable(
     resultId: integer("result_id"),
     createdAt: integer("created_at").notNull().default(now),
     reviewedAt: integer("reviewed_at"),
+    // Second review: set when an admin adds this contribution to the
+    // programme (pictures + story, documents formatted to images first).
+    programmeAddedAt: integer("programme_added_at"),
   },
   (t) => [
     index("submissions_status_idx").on(t.status),

@@ -36,6 +36,13 @@
       "when": 1797201600000,
       "tag": "0004_sponsor-year",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797202927749,
+      "tag": "0005_submission-programme-added",
+      "breakpoints": true
     }
   ]
 }
