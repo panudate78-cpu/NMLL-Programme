@@ -63,13 +63,13 @@ const GALLERY: { src: string; alt: string; wide?: boolean; fit?: string }[] = [
     fit: "object-bottom",
   },
   {
+    src: "/gallery/finals-day-09.webp",
+    alt: "Players in navy and yellow stand with their trophies beside an orange-shirted goalkeeper",
+  },
+  {
     src: "/gallery/finals-day-15.webp",
     alt: "Spectators watch the finals day presentations from the edge of the pitch",
     wide: true,
-  },
-  {
-    src: "/gallery/finals-day-09.webp",
-    alt: "Players in navy and yellow stand with their trophies beside an orange-shirted goalkeeper",
   },
   {
     src: "/gallery/finals-day-10.webp",
@@ -258,18 +258,38 @@ export default function HomePage() {
           Scenes from last season&apos;s finals day — teams, trophies and presentations across the
           league.
         </p>
-        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {GALLERY.map((img) => (
-            <div key={img.src} className={img.wide ? "col-span-2" : ""}>
-              <Image
-                src={img.src}
-                alt={img.alt}
-                width={1400}
-                height={933}
-                className={`aspect-[4/3] w-full rounded-xl object-cover ${img.fit ?? ""}`}
-              />
-            </div>
-          ))}
+        <div className="mt-8 grid grid-cols-2 gap-3 grid-flow-row-dense md:grid-cols-3 md:gap-4">
+          {GALLERY.map((img, i) => {
+            // With 13 photos (≡ 1 mod 3) the last tile would sit alone in
+            // the left column — centre it so the closing row reads as intent.
+            const orphan = i === GALLERY.length - 1 && GALLERY.length % 3 === 1;
+            return (
+              <div
+                key={img.src}
+                className={[
+                  // Wide tiles span 2×2 and stretch: rows are sized by the
+                  // single 4:3 tiles, so a wide tile is exactly as tall as
+                  // two stacked singles — no gaps beside it.
+                  img.wide ? "relative col-span-2 row-span-2" : "",
+                  orphan && !img.wide ? "md:col-start-2" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={1400}
+                  height={933}
+                  className={
+                    img.wide
+                      ? "absolute inset-0 h-full w-full rounded-xl object-cover"
+                      : `aspect-[4/3] w-full rounded-xl object-cover ${img.fit ?? ""}`
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       </section>
 
