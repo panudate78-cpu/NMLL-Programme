@@ -119,6 +119,11 @@ export function SubmissionsQueue({
             Every contribution from the public website enters this queue first. Nothing becomes an
             archive record — or anything public — until you approve it.
           </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            <span className="font-medium">Safeguarding cut-off:</span> names may stay in material
+            from July 2009 or earlier (everyone 18 or over by July 2027) — remove children&apos;s
+            names from anything newer.
+          </p>
         </div>
         <div className="flex gap-2 text-sm">
           <Badge variant="gold">Pending {counts.pending}</Badge>

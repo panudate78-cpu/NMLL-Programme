@@ -31,8 +31,8 @@ export default function ContactPage() {
           </div>
           <div className="mt-1">Project website: nmllarchive.co.uk</div>
           <div className="mt-1">
-            Safeguarding: we never publish children&apos;s names, current player information or
-            personal contact details.
+            Safeguarding: names of children in material after July 2009, current player information
+            or personal contact details are never published.
           </div>
         </div>
       </div>
