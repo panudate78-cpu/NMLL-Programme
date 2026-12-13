@@ -40,16 +40,17 @@ league's permanent digital history after the 2028 anniversary.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000  (PGlite local database, auto-migrated + seeded)
+npm run dev     # http://localhost:3000  (PGlite local database, auto-migrated)
 npm run build
 npm run start
 npm run lint
 npm run typecheck
 ```
 
-On first run the local database is created, migrated from `drizzle/` and seeded with a demo
-archive (16 photos, 19 timeline events, 8 stories, 6 documents, 15 people, 10 sponsors and a
-fully generated example programme) so the builder is never empty.
+On first run the local database is created and migrated from `drizzle/` — it starts **empty**.
+There is no demo or sample content: the archive only ever holds real, factual material entered
+by the club (no placeholder images, no generated stories). If a database previously ran an
+older demo seed, clear it once with `scripts/purge-demo-content.sql`.
 
 **Production environment variables:**
 
@@ -110,7 +111,7 @@ src/
   lib/
     entities.ts          # schema-driven entity configs (forms, tables, search)
     queries.ts           # getStats, global search
-    seed.ts              # idempotent demo seed + generated placeholder photos
+    seed.ts              # no-op (archive starts empty; no demo content)
     uploads.ts           # local file storage helpers
     programme/           # sections, store, generators, resolver, PDF renderer
   proxy.ts               # opt-in ADMIN_PASSWORD gate for /admin and APIs (Next 16 proxy)

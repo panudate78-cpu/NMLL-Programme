@@ -39,7 +39,7 @@ export default async function ProgrammeListPage() {
         {rows.map((p) => (
           <Link
             key={p.id}
-            href={`/programme/${p.id}`}
+            href={`/admin/programme/${p.id}`}
             className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
           >
             <div className="relative flex h-36 items-center justify-center overflow-hidden bg-navy-950">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "About" };
@@ -7,7 +8,19 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="font-display text-3xl font-semibold">About the project</h1>
-      <div className="prose-archive mt-6 space-y-5 text-[15px] leading-relaxed text-navy-950/75">
+      <figure className="mt-8 float-none mx-auto w-fit rounded-2xl border border-navy-950/10 bg-white p-6 text-center">
+        <Image
+          src="/nmll-league-logo.jpeg"
+          alt="The original New Malden Little League Football logo"
+          width={2046}
+          height={1982}
+          className="mx-auto h-auto w-48 md:w-60"
+        />
+        <figcaption className="mt-3 text-xs text-navy-950/50">
+          The original New Malden Little League Football logo
+        </figcaption>
+      </figure>
+      <div className="prose-archive mt-8 clear-both space-y-5 text-[15px] leading-relaxed text-navy-950/75">
         <p>
           The New Malden Little League Archive is a community project to collect, organise and
           preserve the history of New Malden Little League Football — a league that has been part
