@@ -64,29 +64,35 @@ export async function POST(req: Request) {
     // Files arrive one of two ways: client-side direct uploads to Vercel Blob
     // (`files` JSON — many at once, bytes never touch the server), or the
     // legacy single `file` part (local development / storage not configured).
-    const file = form.get("file");
+    // Repeated `file` parts are supported so the Contribute form's
+    // direct-send fallback can carry a whole batch (under the 4.5 MB
+    // request cap) when client-side storage is unavailable.
+    const fileParts = form.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
     const filesJson = String(form.get("files") ?? "").trim();
     let saved: Awaited<ReturnType<typeof saveUpload>> | null = null;
     let stored: SubmissionFile[] = [];
-    if (type === "video" && (filesJson || (file instanceof File && file.size > 0))) {
+    if (type === "video" && (filesJson || fileParts.length > 0)) {
       // Guard: no video files ever enter the system — links only.
       return fail("Video contributions must be a link — video files are not accepted");
     }
     if (filesJson) {
       stored = parseStoredFiles(filesJson);
-    } else if (file instanceof File && file.size > 0) {
-      if (file.type.startsWith("video/")) {
-        return fail("Video contributions must be a link — video files are not accepted");
+    } else if (fileParts.length > 0) {
+      for (const f of fileParts) {
+        if (f.type.startsWith("video/")) {
+          return fail("Video contributions must be a link — video files are not accepted");
+        }
       }
-      saved = await saveUpload(file, "submissions");
-      stored = [
-        {
-          url: saved.filename,
-          originalFilename: saved.originalFilename,
-          mimeType: saved.mimeType,
-          size: saved.size,
-        },
-      ];
+      for (const f of fileParts) {
+        const s = await saveUpload(f, "submissions");
+        if (!saved) saved = s;
+        stored.push({
+          url: s.filename,
+          originalFilename: s.originalFilename,
+          mimeType: s.mimeType,
+          size: s.size,
+        });
+      }
     }
     if (type !== "video" && stored.length === 0 && !description && !title) {
       return fail("Please attach a file or describe your contribution");
