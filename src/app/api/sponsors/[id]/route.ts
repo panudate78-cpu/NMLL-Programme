@@ -38,6 +38,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     const patch: Partial<typeof sponsors.$inferInsert> = { updatedAt: Math.floor(Date.now() / 1000) };
     if (body.businessName !== undefined) patch.businessName = String(body.businessName);
+    if (body.year !== undefined) {
+      patch.year = body.year === null || String(body.year).trim() === "" ? null : Number(body.year) || null;
+    }
     if (body.contactName !== undefined) patch.contactName = String(body.contactName);
     if (body.email !== undefined) patch.email = String(body.email);
     if (body.phone !== undefined) patch.phone = String(body.phone);

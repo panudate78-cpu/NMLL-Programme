@@ -163,6 +163,7 @@ export const sponsors = pgTable(
   {
     id: serial("id").primaryKey(),
     businessName: text("business_name").notNull(),
+    year: integer("year"),
     contactName: text("contact_name").notNull().default(""),
     email: text("email").notNull().default(""),
     phone: text("phone").notNull().default(""),

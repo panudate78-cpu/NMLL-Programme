@@ -136,6 +136,7 @@ export async function POST(req: Request, ctx: Ctx) {
             .insert(sponsors)
             .values({
               businessName: sub.title || "Sponsor contribution",
+              year,
               contactName: sub.contributorName,
               email: sub.email,
               notes: sub.description,

@@ -45,6 +45,10 @@ export async function POST(req: Request) {
         .insert(sponsors)
         .values({
           businessName,
+          year:
+            body.year === null || body.year === undefined || String(body.year).trim() === ""
+              ? null
+              : Number(body.year) || null,
           contactName: String(body.contactName ?? ""),
           email: String(body.email ?? ""),
           phone: String(body.phone ?? ""),
