@@ -140,6 +140,23 @@ export function ContributeForm() {
         />
       </div>
 
+      <div className="rounded-lg border border-navy-950/10 bg-[#faf8f4] p-4">
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            name="permissionGranted"
+            value="true"
+            required
+            className="mt-0.5 size-4 shrink-0 accent-[#1a3a2a]"
+          />
+          <span>
+            I give permission for the information and pictures I am submitting to be used in
+            New Malden Little League publications, online or in print — including the 50th
+            Anniversary Programme, the archive website and NMLL social media.
+          </span>
+        </label>
+      </div>
+
       <p className="text-xs leading-relaxed text-navy-950/50">
         Submissions are private until reviewed. We never publish children&apos;s names, current
         player information or your contact details.

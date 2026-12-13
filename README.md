@@ -113,7 +113,7 @@ src/
     seed.ts              # idempotent demo seed + generated placeholder photos
     uploads.ts           # local file storage helpers
     programme/           # sections, store, generators, resolver, PDF renderer
-  middleware.ts          # opt-in ADMIN_PASSWORD gate for /admin and APIs
+  proxy.ts               # opt-in ADMIN_PASSWORD gate for /admin and APIs (Next 16 proxy)
 drizzle/                 # generated SQL migrations (Postgres)
 uploads/                 # local file storage (photos/, documents/, submissions/)
 data/                    # local PGlite database (gitignored)

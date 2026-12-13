@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
  * the public contribution intake (POST /api/submissions). Leave it unset —
  * local development — and no gate is applied.
  */
-export function middleware(req: Request) {
+export function proxy(req: Request) {
   const password = process.env.ADMIN_PASSWORD;
   if (!password) return NextResponse.next();
 

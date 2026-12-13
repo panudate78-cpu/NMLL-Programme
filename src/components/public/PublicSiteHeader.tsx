@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -17,16 +18,14 @@ export function PublicSiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-navy-950/10 bg-[#faf8f4]/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-gold font-display text-sm font-bold text-gold">
-            50
-          </span>
-          <span className="leading-tight">
-            <span className="block font-display text-sm font-semibold">New Malden Little League</span>
-            <span className="block text-[10px] tracking-widest text-navy-950/50 uppercase">
-              Anniversary Archive
-            </span>
-          </span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="NMLL Archive home">
+          <Image
+            src="/nmll-archive-logo.webp"
+            alt="NMLL Archive — preserving the history of New Malden Little League"
+            width={3448}
+            height={1248}
+            className="h-9 w-auto md:h-11"
+          />
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
           {NAV.map((item) => {

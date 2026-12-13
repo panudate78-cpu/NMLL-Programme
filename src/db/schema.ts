@@ -226,6 +226,9 @@ export const submissions = pgTable(
     mimeType: text("mime_type").default(""),
     // Videos: external link only (YouTube / Google Drive / OneDrive).
     videoUrl: text("video_url").notNull().default(""),
+    // Contributor consents to their submission being used in online or
+    // physical NMLL publications (anniversary programme, website, etc.).
+    permissionGranted: boolean("permission_granted").notNull().default(false),
     // pending | approved | rejected
     status: text("status").notNull().default("pending"),
     reviewNotes: text("review_notes").notNull().default(""),

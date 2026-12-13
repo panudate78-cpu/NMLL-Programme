@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  allowedDevOrigins: ["3000-i3jmkkb32yrafn3u2htto.e2b.app"],
   experimental: {
     serverActions: { bodySizeLimit: "64mb" },
   },

@@ -20,6 +20,12 @@ export default function ContactPage() {
       </div>
       <div className="mt-8 rounded-xl bg-navy-950/5 p-5 text-sm text-navy-950/70">
         <strong className="font-semibold">New Malden Little League</strong>
+        <div className="mt-1">
+          Email:{" "}
+          <a href="mailto:website.nmll@gmail.com" className="font-medium underline underline-offset-2">
+            website.nmll@gmail.com
+          </a>
+        </div>
         <div className="mt-1">Project website: nmllarchive.co.uk</div>
         <div className="mt-1">
           Safeguarding: we never publish children&apos;s names, current player information or

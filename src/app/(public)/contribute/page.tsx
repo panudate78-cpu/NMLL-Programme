@@ -11,10 +11,11 @@ export default function ContributePage() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="font-display text-3xl font-semibold">Contribute to the archive</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">
-        Contributions are the heart of this project. Send us photographs, programme scans, team
-        sheets, stories, memories, newspaper articles, historical documents or sponsor information.
-        Every submission is reviewed by the archive team before anything is added — nothing
-        appears publicly on its own.
+        Contributions are the heart of this project — we are gathering material for the official
+        NMLL 50th Anniversary Programme and the celebration at Manor Park in summer 2028. Send us
+        photographs, programme scans, team sheets, stories, memories, newspaper articles,
+        historical documents, sponsor information or video links. Every submission is reviewed by
+        the archive team before anything is added — nothing appears publicly on its own.
       </p>
       <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
         <ContributeForm />

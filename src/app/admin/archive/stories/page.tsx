@@ -3,7 +3,6 @@ import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { stories } from "@/db/schema";
 import { EntityView } from "@/components/archive/EntityView";
-import { ENTITY_CONFIGS } from "@/lib/entities";
 import { ensureSeeded } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +15,7 @@ export default async function StoriesPage() {
   const rows = await db.select().from(stories).orderBy(desc(stories.createdAt));
   return (
     <Suspense>
-      <EntityView config={ENTITY_CONFIGS.stories} rows={rows as unknown as Record<string, unknown>[]} />
+      <EntityView entityKey="stories" rows={rows as unknown as Record<string, unknown>[]} />
     </Suspense>
   );
 }

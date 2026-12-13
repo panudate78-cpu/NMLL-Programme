@@ -37,9 +37,18 @@ export async function POST(req: Request) {
     const videoUrl = String(form.get("videoUrl") ?? "").trim();
     const yearRaw = String(form.get("year") ?? "").trim();
     const year = yearRaw ? Number(yearRaw) : null;
+    const permissionGranted =
+      form.get("permissionGranted") === "true" || form.get("permissionGranted") === "on";
 
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       return fail("A valid email address is required");
+    }
+    // Contributions must include consent for use in online or physical
+    // publications. Contact messages are correspondence only.
+    if (type !== "contact" && !permissionGranted) {
+      return fail(
+        "Please grant permission for your submission to be used in NMLL publications",
+      );
     }
     if (type === "video") {
       if (!videoUrl || !/^https?:\/\//i.test(videoUrl)) {
@@ -77,6 +86,7 @@ export async function POST(req: Request) {
           originalFilename: saved?.originalFilename ?? null,
           mimeType: saved?.mimeType ?? null,
           videoUrl: type === "video" ? videoUrl : "",
+          permissionGranted: type === "contact" ? false : permissionGranted,
           status: "pending",
         })
         .returning()

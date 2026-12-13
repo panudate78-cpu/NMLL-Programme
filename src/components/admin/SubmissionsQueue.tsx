@@ -148,6 +148,11 @@ export function SubmissionsQueue({
                       <Badge variant="outline">{TYPE_LABELS[String(row.type)] ?? String(row.type)}</Badge>
                       <Badge variant={badge.variant}>{badge.label}</Badge>
                       {row.year ? <Badge variant="secondary">{String(row.year)}</Badge> : null}
+                      {String(row.type) !== "contact" ? (
+                        <Badge variant={row.permissionGranted ? "success" : "danger"}>
+                          {row.permissionGranted ? "Permission granted" : "No publication permission"}
+                        </Badge>
+                      ) : null}
                     </div>
                     <span className="text-xs text-muted-foreground">{formatDate(Number(row.createdAt))}</span>
                   </div>

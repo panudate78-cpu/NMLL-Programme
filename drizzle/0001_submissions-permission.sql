@@ -1,0 +1,1 @@
+ALTER TABLE "submissions" ADD COLUMN "permission_granted" boolean DEFAULT false NOT NULL;
