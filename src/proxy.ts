@@ -17,9 +17,27 @@ export function proxy(req: Request) {
     url.pathname === "/api/submissions" && req.method === "POST";
   if (isPublicSubmission) return NextResponse.next();
 
+  // Decode the incoming header instead of encoding the expected one, so an
+  // unusual password (colons, non-Latin characters) can never throw inside
+  // the proxy and turn every /admin and /api response into a 500.
   const auth = req.headers.get("authorization");
-  const expected = `Basic ${btoa(`admin:${password}`)}`;
-  if (auth === expected) return NextResponse.next();
+  const match = auth ? /^Basic\s+(.+)$/i.exec(auth) : null;
+  if (match) {
+    try {
+      const bytes = Uint8Array.from(atob(match[1]), (c) => c.charCodeAt(0));
+      const decoded = new TextDecoder("utf-8").decode(bytes);
+      const sep = decoded.indexOf(":");
+      if (
+        sep >= 0 &&
+        decoded.slice(0, sep) === "admin" &&
+        decoded.slice(sep + 1) === password
+      ) {
+        return NextResponse.next();
+      }
+    } catch {
+      // Malformed header — treated as unauthenticated below.
+    }
+  }
 
   return new NextResponse("Authentication required", {
     status: 401,
