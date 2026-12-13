@@ -17,14 +17,14 @@ export function PublicSiteHeader() {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-40 border-b border-navy-950/10 bg-[#faf8f4]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-3 md:py-4">
         <Link href="/" className="flex shrink-0 items-center" aria-label="NMLL Archive home">
           <Image
             src="/nmll-league-logo.png"
             alt="New Malden Little League"
             width={1024}
             height={992}
-            className="h-9 w-auto md:h-11"
+            className="h-16 w-auto md:h-24"
           />
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
