@@ -23,3 +23,11 @@ build/
 # OS Files
 .DS_Store
 Thumbs.db
+# Local data
+/data/*.db
+/data/*.db-*
+/uploads/*
+!/uploads/.gitkeep
+
+# TypeScript
+*.tsbuildinfo
