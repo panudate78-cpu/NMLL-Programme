@@ -24,8 +24,14 @@ import * as schema from "./schema";
  */
 
 const ROOT = process.cwd();
-export const DATA_DIR = process.env.NMLL_DATA_DIR ?? path.join(ROOT, "data");
-export const UPLOAD_DIR = process.env.NMLL_UPLOAD_DIR ?? path.join(ROOT, "uploads");
+// Vercel's deployment filesystem is read-only (only /tmp is writable), so on
+// Vercel any local storage must live there: PGlite for preview deployments
+// and uploaded contribution files for production.
+const ON_VERCEL = Boolean(process.env.VERCEL);
+export const DATA_DIR =
+  process.env.NMLL_DATA_DIR ?? (ON_VERCEL ? "/tmp/nmll-data" : path.join(ROOT, "data"));
+export const UPLOAD_DIR =
+  process.env.NMLL_UPLOAD_DIR ?? (ON_VERCEL ? "/tmp/nmll-uploads" : path.join(ROOT, "uploads"));
 
 const globalForDb = globalThis as typeof globalThis & {
   __nmllDb?: PgliteDatabase<typeof schema> | NodePgDatabase<typeof schema>;
@@ -40,17 +46,28 @@ export type Db = NonNullable<typeof globalForDb.__nmllDb>;
 const databaseUrl = process.env.DATABASE_URL;
 
 async function createConnection(): Promise<Db> {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-
   if (databaseUrl) {
-    // Production: Neon (or any Postgres) via node-postgres.
+    // Production: Neon (or any Postgres) via node-postgres. This branch must
+    // never touch the local filesystem — on Vercel it is read-only, and an
+    // unconditional mkdir here used to crash every database page with ENOENT
+    // before the connection was ever attempted.
     const { Pool: PgPool } = await import("pg");
     const pool =
       globalForDb.__nmllPool ?? new PgPool({ connectionString: databaseUrl, max: 10 });
     globalForDb.__nmllPool = pool;
     return drizzlePg(pool, { schema });
   }
+
+  // No DATABASE_URL. Local development uses embedded Postgres; on Vercel this
+  // only happens for preview deployments, where an ephemeral database in /tmp
+  // is acceptable. Production must have DATABASE_URL — fail loudly with a
+  // clear message instead of serving an empty, vanishing database.
+  if (process.env.VERCEL_ENV === "production") {
+    throw new Error(
+      "DATABASE_URL is missing or empty. Set it under Vercel → Project → Settings → Environment Variables, then redeploy.",
+    );
+  }
+  fs.mkdirSync(DATA_DIR, { recursive: true });
 
   // Local: embedded Postgres file.
   if (!globalForDb.__nmllPglite) {
