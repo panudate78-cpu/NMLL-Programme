@@ -86,6 +86,9 @@ export const photos = pgTable(
     mimeType: text("mime_type").default(""),
     featured: boolean("featured").notNull().default(false),
     includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    // Set when this picture was extracted from a submission during the
+    // "Add to programme" review — deletion of that submission cascades here.
+    sourceSubmissionId: integer("source_submission_id"),
     visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
@@ -250,6 +253,9 @@ export const submissions = pgTable(
     // Set on approval: which archive table/record this became.
     resultEntity: text("result_entity").notNull().default(""),
     resultId: integer("result_id"),
+    // The draft timeline event approval auto-created (null when approval
+    // found an existing event or created none) — lets deletion cascade.
+    timelineEventId: integer("timeline_event_id"),
     createdAt: integer("created_at").notNull().default(now),
     reviewedAt: integer("reviewed_at"),
     // Second review: set when an admin adds this contribution to the

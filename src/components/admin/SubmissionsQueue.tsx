@@ -102,7 +102,12 @@ export function SubmissionsQueue({
           body: JSON.stringify({ status: "rejected", reviewNotes: notes[id] ?? "" }),
         });
       } else {
-        if (!confirm("Delete this submission permanently?")) return;
+        const row = rows.find((r) => Number(r.id) === id);
+        const created = row && (String(row.resultEntity ?? "") || row.timelineEventId);
+        const msg = created
+          ? `Delete this submission AND everything approval created from it (the ${String(row!.resultEntity || "archive")} record, its draft timeline entry and any programme images)?\n\nOK = delete both · Cancel = keep both.`
+          : "Delete this submission permanently?";
+        if (!confirm(msg)) return;
         res = await fetch(`/api/submissions/${id}`, { method: "DELETE" });
       }
       const data = await res.json().catch(() => ({}));

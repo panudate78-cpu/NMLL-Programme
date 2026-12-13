@@ -220,6 +220,15 @@ export async function POST(req: Request, ctx: Ctx) {
       }
     }
 
+    // Persist the link so deleting this submission can cascade to exactly
+    // the draft event approval created (never a pre-existing one).
+    if (timelineEventId !== null) {
+      await db
+        .update(submissions)
+        .set({ timelineEventId })
+        .where(eq(submissions.id, sub.id));
+    }
+
     const createdCount =
       entityId === null
         ? 0
