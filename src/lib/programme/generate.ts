@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { people, photos, stories, sponsors, timelineEvents } from "@/db/schema";
 import { logActivity } from "@/lib/api";
 import { addPage, addSection, getPages, touchProgramme } from "./store";
@@ -40,77 +40,82 @@ function chunk<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
-function hasPage(programmeId: number, generatedFrom: string): boolean {
-  return getPages(programmeId).some((p) => p.generatedFrom === generatedFrom);
+async function hasPage(programmeId: number, generatedFrom: string): Promise<boolean> {
+  const pages = await getPages(programmeId);
+  return pages.some((p) => p.generatedFrom === generatedFrom);
 }
 
-function createPage(
+async function createPage(
   programmeId: number,
   pageType: PageType,
   title: string,
   generatedFrom: string,
   sections: Section[],
   subtitle = "",
-): void {
-  const page = addPage({ programmeId, pageType, title, subtitle, generatedFrom });
-  sections.forEach((s, i) => addSection(page.id, s, i));
+): Promise<void> {
+  const page = await addPage({ programmeId, pageType, title, subtitle, generatedFrom });
+  for (const [i, s] of sections.entries()) {
+    await addSection(page.id, s, i);
+  }
 }
 
-export function runGeneration(programmeId: number, req: GenerateRequest): GenerateResult {
+export async function runGeneration(programmeId: number, req: GenerateRequest): Promise<GenerateResult> {
+  const db = await getDb();
   const result: GenerateResult = { created: 0, skipped: 0, messages: [] };
 
   switch (req.kind) {
     case "decade": {
-      generateDecade(programmeId, req.decade, result);
+      await generateDecade(programmeId, req.decade, result);
       break;
     }
     case "gallery": {
-      generateGallery(programmeId, req.decade, result);
+      await generateGallery(programmeId, req.decade, result);
       break;
     }
     case "sponsors": {
-      generateSponsors(programmeId, result);
+      await generateSponsors(programmeId, result);
       break;
     }
     case "timeline": {
-      generateTimeline(programmeId, result);
+      await generateTimeline(programmeId, result);
       break;
     }
     case "memories": {
-      generateMemories(programmeId, result);
+      await generateMemories(programmeId, result);
       break;
     }
     case "contributors": {
-      generateByRole(programmeId, "contributors", result);
+      await generateByRole(programmeId, "contributors", result);
       break;
     }
     case "volunteers": {
-      generateByRole(programmeId, "volunteers", result);
+      await generateByRole(programmeId, "volunteers", result);
       break;
     }
     case "cover": {
-      generateCover(programmeId, result);
+      await generateCover(programmeId, result);
       break;
     }
     case "full": {
-      generateFull(programmeId, result);
+      await generateFull(programmeId, result);
       break;
     }
   }
 
-  if (result.created > 0) touchProgramme(programmeId);
-  logActivity("generated", "programme", programmeId, `${result.created} page(s) generated`);
+  if (result.created > 0) await touchProgramme(programmeId);
+  await logActivity("generated", "programme", programmeId, `${result.created} page(s) generated`);
   return result;
 }
 
 // ─── Decade ─────────────────────────────────────────────────────────────────
 
-function generateDecade(programmeId: number, decade: string, result: GenerateResult): void {
+async function generateDecade(programmeId: number, decade: string, result: GenerateResult): Promise<void> {
+  const db = await getDb();
   if (!isDecade(decade)) {
     result.messages.push(`"${decade}" is not a decade (use e.g. 1970s).`);
     return;
   }
-  if (hasPage(programmeId, `decade:${decade}`)) {
+  if (await hasPage(programmeId, `decade:${decade}`)) {
     result.skipped++;
     result.messages.push(`${decade} section already exists.`);
     return;
@@ -119,26 +124,23 @@ function generateDecade(programmeId: number, decade: string, result: GenerateRes
   const start = decadeStart(decade);
   const end = start + 9;
 
-  const events = db
+  const events = await db
     .select()
     .from(timelineEvents)
     .where(eq(timelineEvents.decade, decade))
-    .orderBy(asc(timelineEvents.year), asc(timelineEvents.month))
-    .all();
+    .orderBy(asc(timelineEvents.year), asc(timelineEvents.month));
 
-  const photosOfDecade = db
+  const photosOfDecade = await db
     .select()
     .from(photos)
     .where(eq(photos.decade, decade))
-    .orderBy(desc(photos.featured), desc(photos.year))
-    .all();
+    .orderBy(desc(photos.featured), desc(photos.year));
 
-  const decadeStories = db
+  const decadeStories = await db
     .select()
     .from(stories)
     .where(and(gte(stories.year, start), lte(stories.year, end)))
-    .orderBy(asc(stories.year))
-    .all();
+    .orderBy(asc(stories.year));
 
   if (!events.length && !photosOfDecade.length && !decadeStories.length) {
     result.messages.push(`No archive material found for ${decade}.`);
@@ -164,16 +166,17 @@ function generateDecade(programmeId: number, decade: string, result: GenerateRes
       data: { source: "decade", decade, storyIds: decadeStories.map((s) => s.id), limit: 3 },
     });
 
-  createPage(programmeId, "decade", `The ${decade}`, `decade:${decade}`, sections, decade);
+  await createPage(programmeId, "decade", `The ${decade}`, `decade:${decade}`, sections, decade);
   result.created++;
   result.messages.push(`${decade} section created.`);
 
-  if (photosOfDecade.length) generateGallery(programmeId, decade, result);
+  if (photosOfDecade.length) await generateGallery(programmeId, decade, result);
 }
 
-function generateGallery(programmeId: number, decade: string | undefined, result: GenerateResult): void {
+async function generateGallery(programmeId: number, decade: string | undefined, result: GenerateResult): Promise<void> {
+  const db = await getDb();
   const marker = decade ? `gallery:${decade}` : "gallery:assets";
-  if (hasPage(programmeId, marker)) {
+  if (await hasPage(programmeId, marker)) {
     result.skipped++;
     result.messages.push(`Gallery page${decade ? ` for ${decade}` : ""} already exists.`);
     return;
@@ -181,21 +184,19 @@ function generateGallery(programmeId: number, decade: string | undefined, result
 
   let photoRows: (typeof photos.$inferSelect)[] = [];
   if (decade && isDecade(decade)) {
-    photoRows = db
+    photoRows = await db
       .select()
       .from(photos)
       .where(eq(photos.decade, decade))
-      .orderBy(desc(photos.featured), desc(photos.year))
-      .all();
+      .orderBy(desc(photos.featured), desc(photos.year));
   } else {
-    photoRows = db
+    photoRows = await db
       .select()
       .from(photos)
       .where(eq(photos.includeInProgramme, true))
-      .orderBy(desc(photos.featured), desc(photos.year))
-      .all();
+      .orderBy(desc(photos.featured), desc(photos.year));
     if (!photoRows.length) {
-      photoRows = db.select().from(photos).orderBy(desc(photos.createdAt)).limit(12).all();
+      photoRows = await db.select().from(photos).orderBy(desc(photos.createdAt)).limit(12);
     }
   }
 
@@ -205,8 +206,8 @@ function generateGallery(programmeId: number, decade: string | undefined, result
   }
 
   const pagesOfPhotos = chunk(photoRows, 12);
-  pagesOfPhotos.slice(0, 4).forEach((group, i) => {
-    createPage(
+  for (const [i, group] of pagesOfPhotos.slice(0, 4).entries()) {
+    await createPage(
       programmeId,
       "gallery",
       decade ? `${decade} in photographs` : "Photograph gallery",
@@ -220,26 +221,26 @@ function generateGallery(programmeId: number, decade: string | undefined, result
       decade ?? "",
     );
     result.created++;
-  });
+  }
   result.messages.push(`Gallery created from ${photoRows.length} photographs.`);
 }
 
 // ─── Sponsors ───────────────────────────────────────────────────────────────
 
-function generateSponsors(programmeId: number, result: GenerateResult): void {
-  if (hasPage(programmeId, "sponsors")) {
+async function generateSponsors(programmeId: number, result: GenerateResult): Promise<void> {
+  const db = await getDb();
+  if (await hasPage(programmeId, "sponsors")) {
     result.skipped++;
     result.messages.push("Sponsor section already exists.");
     return;
   }
 
-  let rows = db
+  let rows = await db
     .select()
     .from(sponsors)
     .where(eq(sponsors.includeInProgramme, true))
-    .orderBy(sponsors.sponsorshipPackage, sponsors.businessName)
-    .all();
-  if (!rows.length) rows = db.select().from(sponsors).orderBy(sponsors.sponsorshipPackage, sponsors.businessName).all();
+    .orderBy(sponsors.sponsorshipPackage, sponsors.businessName);
+  if (!rows.length) rows = await db.select().from(sponsors).orderBy(sponsors.sponsorshipPackage, sponsors.businessName);
 
   if (!rows.length) {
     result.messages.push("No sponsors in the archive yet.");
@@ -247,8 +248,8 @@ function generateSponsors(programmeId: number, result: GenerateResult): void {
   }
 
   const groups = chunk(rows, 6);
-  groups.forEach((group, i) => {
-    createPage(
+  for (const [i, group] of groups.entries()) {
+    await createPage(
       programmeId,
       "sponsor",
       i === 0 ? "Our Sponsors" : `Our Sponsors (${i + 1})`,
@@ -261,10 +262,10 @@ function generateSponsors(programmeId: number, result: GenerateResult): void {
       ],
     );
     result.created++;
-  });
+  }
 
   if (rows.length > 6) {
-    createPage(
+    await createPage(
       programmeId,
       "sponsor",
       "With Thanks",
@@ -284,33 +285,32 @@ function generateSponsors(programmeId: number, result: GenerateResult): void {
 
 // ─── Timeline ───────────────────────────────────────────────────────────────
 
-function generateTimeline(programmeId: number, result: GenerateResult): void {
-  if (hasPage(programmeId, "timeline")) {
+async function generateTimeline(programmeId: number, result: GenerateResult): Promise<void> {
+  const db = await getDb();
+  if (await hasPage(programmeId, "timeline")) {
     result.skipped++;
     result.messages.push("Timeline already exists.");
     return;
   }
 
-  let rows = db
+  let rows = await db
     .select()
     .from(timelineEvents)
     .where(eq(timelineEvents.includeInProgramme, true))
-    .orderBy(asc(timelineEvents.year), asc(timelineEvents.month))
-    .all();
+    .orderBy(asc(timelineEvents.year), asc(timelineEvents.month));
   if (!rows.length)
-    rows = db
+    rows = await db
       .select()
       .from(timelineEvents)
-      .orderBy(asc(timelineEvents.year), asc(timelineEvents.month))
-      .all();
+      .orderBy(asc(timelineEvents.year), asc(timelineEvents.month));
 
   if (!rows.length) {
     result.messages.push("No timeline events in the archive yet.");
     return;
   }
 
-  chunk(rows, 14).forEach((group, i) => {
-    createPage(
+  for (const [i, group] of chunk(rows, 14).entries()) {
+    await createPage(
       programmeId,
       "timeline",
       i === 0 ? "Our History" : `Our History (${i + 1})`,
@@ -323,34 +323,34 @@ function generateTimeline(programmeId: number, result: GenerateResult): void {
       ],
     );
     result.created++;
-  });
+  }
   result.messages.push(`Timeline created from ${rows.length} events.`);
 }
 
 // ─── Memories ───────────────────────────────────────────────────────────────
 
-function generateMemories(programmeId: number, result: GenerateResult): void {
-  if (hasPage(programmeId, "memories")) {
+async function generateMemories(programmeId: number, result: GenerateResult): Promise<void> {
+  const db = await getDb();
+  if (await hasPage(programmeId, "memories")) {
     result.skipped++;
     result.messages.push("Memories section already exists.");
     return;
   }
 
-  let rows = db
+  let rows = await db
     .select()
     .from(stories)
     .where(eq(stories.includeInProgramme, true))
-    .orderBy(desc(stories.featured), desc(stories.year))
-    .all();
-  if (!rows.length) rows = db.select().from(stories).orderBy(desc(stories.createdAt)).all();
+    .orderBy(desc(stories.featured), desc(stories.year));
+  if (!rows.length) rows = await db.select().from(stories).orderBy(desc(stories.createdAt));
 
   if (!rows.length) {
     result.messages.push("No stories collected yet.");
     return;
   }
 
-  chunk(rows, 3).forEach((group, i) => {
-    createPage(
+  for (const [i, group] of chunk(rows, 3).entries()) {
+    await createPage(
       programmeId,
       "memories",
       i === 0 ? "Memories" : `Memories (${i + 1})`,
@@ -358,15 +358,20 @@ function generateMemories(programmeId: number, result: GenerateResult): void {
       [{ kind: "story", data: { source: "manual", storyIds: group.map((s) => s.id), limit: 3 } }],
     );
     result.created++;
-  });
+  }
   result.messages.push(`Memories section created from ${rows.length} stories.`);
 }
 
 // ─── People ─────────────────────────────────────────────────────────────────
 
-function generateByRole(programmeId: number, kind: "contributors" | "volunteers", result: GenerateResult): void {
+async function generateByRole(
+  programmeId: number,
+  kind: "contributors" | "volunteers",
+  result: GenerateResult,
+): Promise<void> {
+  const db = await getDb();
   const marker = kind;
-  if (hasPage(programmeId, marker)) {
+  if (await hasPage(programmeId, marker)) {
     result.skipped++;
     result.messages.push(`${kind} page already exists.`);
     return;
@@ -374,7 +379,7 @@ function generateByRole(programmeId: number, kind: "contributors" | "volunteers"
 
   const wantedRoles = kind === "volunteers" ? ["Volunteer", "Committee Member"] : null;
 
-  let rows = db.select().from(people).orderBy(people.lastName, people.firstName).all();
+  let rows = await db.select().from(people).orderBy(people.lastName, people.firstName);
   if (kind === "contributors") {
     const flagged = rows.filter((p) => p.includeInProgramme);
     if (flagged.length) rows = flagged;
@@ -387,7 +392,7 @@ function generateByRole(programmeId: number, kind: "contributors" | "volunteers"
     return;
   }
 
-  createPage(
+  await createPage(
     programmeId,
     kind === "volunteers" ? "volunteer" : "contributors",
     kind === "volunteers" ? "Our Volunteers" : "Contributors",
@@ -411,22 +416,24 @@ function generateByRole(programmeId: number, kind: "contributors" | "volunteers"
 
 // ─── Cover ──────────────────────────────────────────────────────────────────
 
-function generateCover(programmeId: number, result: GenerateResult): void {
-  if (hasPage(programmeId, "cover")) {
+async function generateCover(programmeId: number, result: GenerateResult): Promise<void> {
+  const db = await getDb();
+  if (await hasPage(programmeId, "cover")) {
     result.skipped++;
     result.messages.push("Cover already exists.");
     return;
   }
+  const heroRows = await db
+    .select()
+    .from(photos)
+    .where(eq(photos.includeInProgramme, true))
+    .orderBy(desc(photos.featured), desc(photos.createdAt))
+    .limit(1);
   const hero =
-    db
-      .select()
-      .from(photos)
-      .where(eq(photos.includeInProgramme, true))
-      .orderBy(desc(photos.featured), desc(photos.createdAt))
-      .limit(1)
-      .get() ?? db.select().from(photos).orderBy(desc(photos.createdAt)).limit(1).get();
+    heroRows[0] ??
+    (await db.select().from(photos).orderBy(desc(photos.createdAt)).limit(1))[0];
 
-  createPage(
+  await createPage(
     programmeId,
     "cover",
     "Front Cover",
@@ -445,11 +452,12 @@ function generateCover(programmeId: number, result: GenerateResult): void {
 
 // ─── Full programme ─────────────────────────────────────────────────────────
 
-function generateFull(programmeId: number, result: GenerateResult): void {
-  generateCover(programmeId, result);
+async function generateFull(programmeId: number, result: GenerateResult): Promise<void> {
+  const db = await getDb();
+  await generateCover(programmeId, result);
 
-  if (!hasPage(programmeId, "welcome")) {
-    createPage(
+  if (!(await hasPage(programmeId, "welcome"))) {
+    await createPage(
       programmeId,
       "welcome",
       "Welcome",
@@ -469,35 +477,30 @@ function generateFull(programmeId: number, result: GenerateResult): void {
     result.created++;
   }
 
-  generateTimeline(programmeId, result);
+  await generateTimeline(programmeId, result);
 
-  const decadesWithContent = db
-    .select({ decade: timelineEvents.decade, n: sql<number>`count(*)` })
+  const decadeRows = await db
+    .select({ decade: timelineEvents.decade, n: sql<number>`count(*)::int` })
     .from(timelineEvents)
-    .groupBy(timelineEvents.decade)
-    .all()
-    .map((r) => r.decade)
-    .filter(isDecade)
-    .sort();
+    .groupBy(timelineEvents.decade);
+  const decadesWithContent = decadeRows.map((r) => r.decade).filter(isDecade).sort();
 
-  const photoDecades = db
-    .select({ decade: photos.decade, n: sql<number>`count(*)` })
+  const photoDecadeRows = await db
+    .select({ decade: photos.decade, n: sql<number>`count(*)::int` })
     .from(photos)
-    .groupBy(photos.decade)
-    .all()
-    .map((r) => r.decade)
-    .filter(isDecade);
+    .groupBy(photos.decade);
+  const photoDecades = photoDecadeRows.map((r) => r.decade).filter(isDecade);
 
   for (const decade of Array.from(new Set([...decadesWithContent, ...photoDecades])).sort()) {
-    generateDecade(programmeId, decade, result);
+    await generateDecade(programmeId, decade, result);
   }
 
   generateSponsors(programmeId, result);
   generateMemories(programmeId, result);
   generateByRole(programmeId, "contributors", result);
 
-  if (!hasPage(programmeId, "back-cover")) {
-    createPage(
+  if (!await hasPage(programmeId, "back-cover")) {
+    await createPage(
       programmeId,
       "back-cover",
       "Back Cover",

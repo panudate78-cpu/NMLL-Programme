@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyRow, TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { FormDialog } from "./FormDialog";
-import type { EntityConfig } from "@/lib/entities";
+import { ENTITY_CONFIGS, type EntityConfig, type EntityKey } from "@/lib/entities";
 import { cn, formatMoney, truncate } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
 
 interface Props {
-  config: EntityConfig;
+  /** Which collection to manage — the config (with its functions) stays
+   *  client-side; only plain data crosses the server/client boundary. */
+  entityKey: EntityKey;
   rows: Row[];
 }
 
@@ -47,6 +49,15 @@ function CellValue({ row, name, render, config }: { row: Row; name: string; rend
       );
     }
     if (!value) return <span className="text-muted-foreground">—</span>;
+    if (name === "visibility") {
+      const label = {
+        admin_only: "Admin Only",
+        programme: "Programme Only",
+        future_public: "Future Public",
+      }[String(value)] ?? String(value);
+      const variant = value === "future_public" ? "success" : value === "programme" ? "gold" : "secondary";
+      return <Badge variant={variant}>{label}</Badge>;
+    }
     if (name === "documentType") {
       const label = { newspaper: "Newspaper", programme: "Programme", "team-sheet": "Team sheet", "sponsor-info": "Sponsor info", "volunteer-info": "Volunteer info", other: "Other" }[
         String(value)
@@ -78,7 +89,8 @@ function CellValue({ row, name, render, config }: { row: Row; name: string; rend
   return <span>{String(value)}</span>;
 }
 
-export function EntityView({ config, rows }: Props) {
+export function EntityView({ entityKey, rows }: Props) {
+  const config = ENTITY_CONFIGS[entityKey];
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");

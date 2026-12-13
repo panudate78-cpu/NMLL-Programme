@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { stories } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 
@@ -9,7 +9,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(stories).where(eq(stories.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(stories).where(eq(stories.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
   try {
     const body = await readJson<Record<string, unknown>>(req);
@@ -23,8 +25,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     if (body.featured !== undefined) patch.featured = Boolean(body.featured);
     if (body.includeInProgramme !== undefined) patch.includeInProgramme = Boolean(body.includeInProgramme);
-    const updated = db.update(stories).set(patch).where(eq(stories.id, row.id)).returning().get();
-    logActivity("updated", "story", row.id, updated?.title ?? row.title);
+    if (body.visibility !== undefined) patch.visibility = String(body.visibility);
+    const updated = (await db.update(stories).set(patch).where(eq(stories.id, row.id)).returning())[0];
+    await logActivity("updated", "story", row.id, updated?.title ?? row.title);
     return ok(updated);
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Update failed", 500);
@@ -33,9 +36,11 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
 export async function DELETE(_req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(stories).where(eq(stories.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(stories).where(eq(stories.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
-  db.delete(stories).where(eq(stories.id, row.id)).run();
-  logActivity("deleted", "story", row.id, row.title);
+  await db.delete(stories).where(eq(stories.id, row.id));
+  await logActivity("deleted", "story", row.id, row.title);
   return ok({ ok: true });
 }

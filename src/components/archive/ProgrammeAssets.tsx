@@ -23,12 +23,12 @@ interface Props {
 }
 
 const KIND_META: Record<AssetItem["kind"], { label: string; icon: React.ElementType; href: string; endpoint: string }> = {
-  photos: { label: "Photographs", icon: Camera, href: "/archive/photos", endpoint: "/api/photos" },
-  timeline: { label: "Timeline events", icon: ScrollText, href: "/archive/timeline", endpoint: "/api/timeline" },
-  stories: { label: "Memories", icon: HeartHandshake, href: "/archive/stories", endpoint: "/api/stories" },
-  people: { label: "People", icon: UserSquare2, href: "/archive/people", endpoint: "/api/people" },
-  sponsors: { label: "Sponsors", icon: Ticket, href: "/archive/sponsors", endpoint: "/api/sponsors" },
-  documents: { label: "Documents", icon: FileText, href: "/archive/documents", endpoint: "/api/documents" },
+  photos: { label: "Photographs", icon: Camera, href: "/admin/archive/photos", endpoint: "/api/photos" },
+  timeline: { label: "Timeline events", icon: ScrollText, href: "/admin/archive/timeline", endpoint: "/api/timeline" },
+  stories: { label: "Memories", icon: HeartHandshake, href: "/admin/archive/stories", endpoint: "/api/stories" },
+  people: { label: "People", icon: UserSquare2, href: "/admin/archive/people", endpoint: "/api/people" },
+  sponsors: { label: "Sponsors", icon: Ticket, href: "/admin/archive/sponsors", endpoint: "/api/sponsors" },
+  documents: { label: "Documents", icon: FileText, href: "/admin/archive/documents", endpoint: "/api/documents" },
 };
 
 export function ProgrammeAssets({ items }: Props) {
@@ -78,10 +78,10 @@ export function ProgrammeAssets({ items }: Props) {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link href="/archive/photos">Add more content</Link>
+            <Link href="/admin/archive/photos">Add more content</Link>
           </Button>
           <Button variant="gold" size="sm" asChild>
-            <Link href="/programme">
+            <Link href="/admin/programme">
               <PenTool className="size-4" /> Build the programme
             </Link>
           </Button>
@@ -99,13 +99,13 @@ export function ProgrammeAssets({ items }: Props) {
             </p>
             <div className="mt-5 flex justify-center gap-2">
               <Button variant="outline" size="sm" asChild>
-                <Link href="/archive/photos">Photographs</Link>
+                <Link href="/admin/archive/photos">Photographs</Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/archive/timeline">Timeline</Link>
+                <Link href="/admin/archive/timeline">Timeline</Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/archive/sponsors">Sponsors</Link>
+                <Link href="/admin/archive/sponsors">Sponsors</Link>
               </Button>
             </div>
           </CardContent>

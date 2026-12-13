@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
+
+export const metadata = {
+  title: { default: "New Malden Little League Archive", template: "%s — NMLL Archive" },
+  description:
+    "Preserving the history of New Malden Little League Football since 1978. Contributions build the official NMLL 50th Anniversary Programme.",
+};
+
+/**
+ * Public face of the project: Home, About, Contribute, Contact and
+ * (optionally) Timeline Highlights. Archive management lives under /admin.
+ */
+export default function PublicLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-navy-950">
+      <PublicSiteHeader />
+      <main className="flex-1">{children}</main>
+      <footer className="border-t border-navy-950/10 bg-white/60">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-navy-950/60 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/nmll-league-logo.jpeg"
+              alt="New Malden Little League Football"
+              width={2046}
+              height={1982}
+              className="h-16 w-auto shrink-0"
+            />
+            <div>
+              <div className="font-display font-semibold text-navy-950">
+                New Malden Little League Archive
+              </div>
+              <div className="mt-1">Preserving the history of NMLL football since 1978.</div>
+            </div>
+          </div>
+          <div className="flex gap-5">
+            <Link href="/contribute" className="hover:text-navy-950">
+              Contribute
+            </Link>
+            <Link href="/contact" className="hover:text-navy-950">
+              Contact
+            </Link>
+            <span className="text-navy-950/40">nmllarchive.co.uk</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

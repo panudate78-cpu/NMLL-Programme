@@ -41,7 +41,7 @@ export function CreateProgrammeDialog({ trigger }: Props) {
       if (!res.ok) throw new Error(data.error ?? "Failed");
       toast.success("Programme created");
       setOpen(false);
-      router.push(`/programme/${data.id}`);
+      router.push(`/admin/programme/${data.id}`);
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to create programme");

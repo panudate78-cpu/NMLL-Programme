@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, ensureMigrated } from "@/db";
+import { getDb } from "@/db";
 import { activity } from "@/db/schema";
 
 export function ok<T>(data: T, init?: ResponseInit | number) {
@@ -20,15 +20,15 @@ export async function readJson<T = Record<string, unknown>>(req: Request): Promi
   }
 }
 
-export function logActivity(
-  action: "created" | "updated" | "deleted" | "generated" | "exported" | "seeded",
+export async function logActivity(
+  action: "created" | "updated" | "deleted" | "generated" | "exported" | "seeded" | "reviewed",
   entity: string,
   entityId: number | null,
   label: string,
-) {
+): Promise<void> {
   try {
-    ensureMigrated();
-    db.insert(activity).values({ action, entity, entityId, label }).run();
+    const db = await getDb();
+    await db.insert(activity).values({ action, entity, entityId, label });
   } catch {
     // Activity logging must never break the main operation.
   }

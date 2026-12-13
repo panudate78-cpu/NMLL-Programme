@@ -1,0 +1,234 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/utils";
+
+type Row = Record<string, unknown>;
+
+const TYPE_LABELS: Record<string, string> = {
+  photograph: "Photograph",
+  "programme-scan": "Programme scan",
+  "team-sheet": "Team sheet",
+  story: "Story",
+  memory: "Memory",
+  newspaper: "Newspaper article",
+  document: "Historical document",
+  "sponsor-info": "Sponsor information",
+  video: "Video link",
+  contact: "Contact message",
+};
+
+const STATUS_BADGE: Record<string, { label: string; variant: "success" | "secondary" | "danger" | "gold" }> = {
+  pending: { label: "Pending", variant: "gold" },
+  approved: { label: "Approved", variant: "success" },
+  rejected: { label: "Rejected", variant: "danger" },
+};
+
+function fileHref(row: Row): string | null {
+  const path = String(row.filePath ?? "");
+  return path ? `/api/files/${path}` : null;
+}
+
+export function SubmissionsQueue({
+  rows,
+  counts,
+}: {
+  rows: Row[];
+  counts: { pending: number; approved: number; rejected: number };
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<number | null>(null);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+
+  async function act(id: number, action: "approve" | "reject" | "reset" | "delete") {
+    setBusy(id);
+    try {
+      let res: Response;
+      if (action === "approve") {
+        res = await fetch(`/api/submissions/${id}/approve`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reviewNotes: notes[id] ?? "" }),
+        });
+      } else if (action === "reset") {
+        res = await fetch(`/api/submissions/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "pending" }),
+        });
+      } else if (action === "reject") {
+        res = await fetch(`/api/submissions/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "rejected", reviewNotes: notes[id] ?? "" }),
+        });
+      } else {
+        if (!confirm("Delete this submission permanently?")) return;
+        res = await fetch(`/api/submissions/${id}`, { method: "DELETE" });
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Request failed");
+      toast.success(
+        action === "approve"
+          ? data.resultEntity
+            ? `Approved — added to the archive as ${data.resultEntity} #${data.resultId}`
+            : "Approved"
+          : action === "reject"
+            ? "Rejected"
+            : action === "reset"
+              ? "Moved back to pending"
+              : "Deleted",
+      );
+      router.refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Action failed");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">Submissions</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Every contribution from the public website enters this queue first. Nothing becomes an
+            archive record — or anything public — until you approve it.
+          </p>
+        </div>
+        <div className="flex gap-2 text-sm">
+          <Badge variant="gold">Pending {counts.pending}</Badge>
+          <Badge variant="success">Approved {counts.approved}</Badge>
+          <Badge variant="secondary">Rejected {counts.rejected}</Badge>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/submissions">All</Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/submissions?status=pending">Pending</Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/submissions?status=approved">Approved</Link>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/submissions?status=rejected">Rejected</Link>
+        </Button>
+      </div>
+
+      {rows.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            No submissions here yet. Contributions from the public Contribute page will appear in
+            this queue.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {rows.map((row) => {
+            const id = Number(row.id);
+            const status = String(row.status ?? "pending");
+            const badge = STATUS_BADGE[status] ?? STATUS_BADGE.pending;
+            const file = fileHref(row);
+            return (
+              <Card key={id}>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">{TYPE_LABELS[String(row.type)] ?? String(row.type)}</Badge>
+                      <Badge variant={badge.variant}>{badge.label}</Badge>
+                      {row.year ? <Badge variant="secondary">{String(row.year)}</Badge> : null}
+                      {String(row.type) !== "contact" ? (
+                        <Badge variant={row.permissionGranted ? "success" : "danger"}>
+                          {row.permissionGranted ? "Permission granted" : "No publication permission"}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <span className="text-xs text-muted-foreground">{formatDate(Number(row.createdAt))}</span>
+                  </div>
+                  <CardTitle className="text-base">
+                    {String(row.title || "Untitled contribution")}
+                  </CardTitle>
+                  <CardDescription>
+                    From {String(row.contributorName || "Anonymous")} · {String(row.email)}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {row.description ? (
+                    <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                      {String(row.description)}
+                    </p>
+                  ) : null}
+                  {row.videoUrl ? (
+                    <a
+                      href={String(row.videoUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block break-all text-sm text-primary underline-offset-2 hover:underline"
+                    >
+                      {String(row.videoUrl)}
+                    </a>
+                  ) : null}
+                  {file ? (
+                    <a href={file} target="_blank" rel="noreferrer" className="text-sm text-primary underline-offset-2 hover:underline">
+                      View attached file ({String(row.originalFilename ?? "download")})
+                    </a>
+                  ) : null}
+                  {status === "approved" && row.resultEntity ? (
+                    <p className="text-xs text-muted-foreground">
+                      Archive record: {String(row.resultEntity)} #{String(row.resultId)}
+                    </p>
+                  ) : null}
+                  {row.reviewNotes ? (
+                    <p className="text-xs text-muted-foreground">Notes: {String(row.reviewNotes)}</p>
+                  ) : null}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      placeholder="Review notes…"
+                      value={notes[id] ?? ""}
+                      onChange={(e) => setNotes((n) => ({ ...n, [id]: e.target.value }))}
+                      className="h-8 max-w-xs"
+                    />
+                    {status !== "approved" ? (
+                      <Button size="sm" disabled={busy === id} onClick={() => act(id, "approve")}>
+                        Approve
+                      </Button>
+                    ) : null}
+                    {status !== "rejected" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy === id}
+                        onClick={() => act(id, "reject")}
+                      >
+                        Reject
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="outline" disabled={busy === id} onClick={() => act(id, "reset")}>
+                        Reset to pending
+                      </Button>
+                    )}
+                    <Button size="sm" variant="ghost" disabled={busy === id} onClick={() => act(id, "delete")}>
+                      Delete
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

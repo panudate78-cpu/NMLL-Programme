@@ -1,0 +1,170 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+const TYPES = [
+  { value: "photograph", label: "Photograph" },
+  { value: "programme-scan", label: "Programme scan" },
+  { value: "team-sheet", label: "Team sheet" },
+  { value: "story", label: "Story" },
+  { value: "memory", label: "Memory" },
+  { value: "newspaper", label: "Newspaper article" },
+  { value: "document", label: "Historical document" },
+  { value: "sponsor-info", label: "Sponsor information" },
+  { value: "video", label: "Video (external link only)" },
+];
+
+export function ContributeForm() {
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [type, setType] = useState("photograph");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      fd.set("type", type);
+      const res = await fetch("/api/submissions", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Something went wrong — please try again.");
+      setDone(true);
+      form.reset();
+      toast.success("Thank you — your contribution has been received for review.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Submission failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="py-8 text-center">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-600">
+          ✓
+        </div>
+        <h2 className="mt-4 font-display text-xl font-semibold">Thank you!</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-navy-950/65">
+          Your contribution has been received and is waiting for review by the archive team. If we
+          need anything else, we will email you.
+        </p>
+        <Button className="mt-6" variant="outline" onClick={() => setDone(false)}>
+          Send another contribution
+        </Button>
+      </div>
+    );
+  }
+
+  const isVideo = type === "video";
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-5">
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="type">What are you sending?</Label>
+          <select
+            id="type"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          >
+            {TYPES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="year">Year (if you know it)</Label>
+          <Input id="year" name="year" type="number" placeholder="e.g. 1985" min={1970} max={2030} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="contributorName">Your name</Label>
+          <Input id="contributorName" name="contributorName" placeholder="How should we credit you?" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address *</Label>
+          <Input id="email" name="email" type="email" required placeholder="you@example.co.uk" />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="title">Title</Label>
+        <Input id="title" name="title" placeholder="e.g. Finals day at the Rec, 1994" />
+      </div>
+
+      {isVideo ? (
+        <div className="space-y-2">
+          <Label htmlFor="videoUrl">External video URL *</Label>
+          <Input
+            id="videoUrl"
+            name="videoUrl"
+            type="url"
+            required
+            placeholder="https://www.youtube.com/watch?v=… (or Google Drive / OneDrive link)"
+          />
+          <p className="text-xs text-navy-950/50">
+            We keep links only — video files themselves are never uploaded or stored.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor="file">File (optional for stories and memories)</Label>
+          <Input id="file" name="file" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv" />
+          <p className="text-xs text-navy-950/50">
+            Photographs, scans and documents up to 50 MB. Stories and memories can be sent without a
+            file.
+          </p>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          name="description"
+          rows={5}
+          placeholder={
+            isVideo
+              ? "What does this video show? Where and when was it filmed?"
+              : "What is happening? Who is in it? Anything you remember…"
+          }
+        />
+      </div>
+
+      <div className="rounded-lg border border-navy-950/10 bg-[#faf8f4] p-4">
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            name="permissionGranted"
+            value="true"
+            required
+            className="mt-0.5 size-4 shrink-0 accent-[#1a3a2a]"
+          />
+          <span>
+            I give permission for the information and pictures I am submitting to be used in
+            New Malden Little League publications, online or in print — including the 50th
+            Anniversary Programme, the archive website and NMLL social media.
+          </span>
+        </label>
+      </div>
+
+      <p className="text-xs leading-relaxed text-navy-950/50">
+        Submissions are private until reviewed. We never publish children&apos;s names, current
+        player information or your contact details.
+      </p>
+
+      <Button type="submit" disabled={submitting} className="w-full md:w-auto">
+        {submitting ? "Sending…" : "Send contribution"}
+      </Button>
+    </form>
+  );
+}

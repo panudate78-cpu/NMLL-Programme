@@ -23,9 +23,8 @@ build/
 # OS Files
 .DS_Store
 Thumbs.db
-# Local data
-/data/*.db
-/data/*.db-*
+# Local data (SQLite legacy files + PGlite database)
+/data/
 /uploads/*
 !/uploads/.gitkeep
 

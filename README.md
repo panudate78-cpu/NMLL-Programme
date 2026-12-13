@@ -1,119 +1,165 @@
 # NMLL 50th Anniversary Archive
 
-**The central historical archive, content management and programme generation system for New Malden Little League's first 50 years.**
+The central historical archive, content management and programme generation system for
+New Malden Little League's first 50 years — preserving NMLL history since 1978 and building
+the official **50th Anniversary Programme (2028)**.
 
-Over the next two years the club is collecting photographs, videos, newspaper articles, programme scans, team sheets, sponsor information, volunteer information, former player information and historical memories. This system is the single source of truth for all of it — and the printed 50th Anniversary programme is **generated from the archive**, never built from scratch.
+**Live domain:** [nmllarchive.co.uk](https://nmllarchive.co.uk) — deployed on **Vercel** with a
+**Neon** Postgres database.
 
 ## Core concept
 
-Every archive item is entered **once**. From that single record the system can generate:
+Enter each photograph, story, person, sponsor or document **once**. Tick *Include in Programme*
+and the record becomes a **Programme Asset**. The Programme Builder then generates pages —
+decades, galleries, timelines, sponsors, volunteers, contributors — straight from the archive.
+The archive, not a design tool, is the source of truth for the programme.
 
-- programme pages
-- timeline pages
-- sponsor pages
-- volunteer pages
-- website content
-- anniversary content
+The site has two halves:
 
-Tick **Include in Programme** on any record and it lands in *Programme Assets* — the collection the builder turns into pages. Assets can be accumulated slowly over the two-year collection period.
+| Public website (`/`) | Admin system (`/admin`) |
+| --- | --- |
+| Home, About, Contribute, Contact, Timeline Highlights | Dashboard, archive collections, submissions queue, Programme Assets, Programme Builder |
+| Contribution portal — the main public feature | Primary workspace; Programme Builder is admin-only |
+| Only ever shows content explicitly marked *Future Public Archive* | Everything private by default |
+
+There are intentionally **no public archive browsing pages** yet. The archive becomes the
+league's permanent digital history after the 2028 anniversary.
 
 ## Tech stack
 
-| Layer | Choice |
-| --- | --- |
-| Framework | Next.js (App Router) + TypeScript |
-| Styling | Tailwind CSS 4 + shadcn-style UI components |
-| Database | SQLite (local file `data/nmll.db`) via Drizzle ORM |
-| File storage | Local disk (`uploads/`) served through `/api/files/*` |
-| PDF engine | `@react-pdf/renderer` — server-side, print-ready A4, no browser needed |
-| Drag & drop | `@dnd-kit` for pages and content blocks |
+- **Next.js 16** (App Router, Turbopack), **TypeScript**, **Tailwind v4**
+- **Drizzle ORM** on **Postgres everywhere**:
+  - Production (Vercel): **Neon** via `DATABASE_URL`
+  - Local development: embedded Postgres via **PGlite** (pure WASM — no install, no native build)
+    persisted to `data/nmll.pglite`
+- **shadcn/ui**-style components (Radix primitives, lucide icons)
+- Local file storage in `uploads/`, served through `/api/files/...`
+- **PDF export** with `@react-pdf/renderer` (A4, built from archive content)
 
 ## Running it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev     # http://localhost:3000  (PGlite local database, auto-migrated)
+npm run build
+npm run start
+npm run lint
+npm run typecheck
 ```
 
-The first visit seeds a demo archive (founding history 1978–2026, 16 photographs, 19 timeline events, 8 memories, 15 people, 10 sponsors, 6 documents) **and** a fully generated example programme, so every screen is usable immediately. Real data always wins: seeding only runs while the archive is completely empty.
+On first run the local database is created and migrated from `drizzle/` — it starts **empty**.
+There is no demo or sample content: the archive only ever holds real, factual material entered
+by the club (no placeholder images, no generated stories). If a database previously ran an
+older demo seed, clear it once with `scripts/purge-demo-content.sql`.
 
-Other scripts:
+**Production environment variables:**
 
-```bash
-npm run typecheck  # tsc --noEmit
-npm run lint       # eslint
-npm run build      # production build
-```
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Neon Postgres connection string (switches the app from PGlite to Neon) |
+| `ADMIN_PASSWORD` | Optional. When set, HTTP Basic auth (username `admin`) protects `/admin` and all APIs except the public `POST /api/submissions` intake |
+
+Migrations in `drizzle/` run automatically on boot in both environments. Generate new ones with
+`npx drizzle-kit generate`.
+
+## Contribution system (most important public feature)
+
+`/contribute` accepts: photographs, programme scans, team sheets, stories, memories, newspaper
+articles, historical documents, sponsor information and video links. Fields: contributor name,
+email, year, title, description and an optional file.
+
+- Every submission lands in the **moderation queue** at `/admin/submissions` with status
+  *pending* — **nothing becomes an archive record or appears publicly automatically**.
+- **Approve** creates the matching archive record (always as *Admin Only*); **Reject** keeps it
+  out with review notes. Contact messages arrive through the same queue.
+- **Videos are links only** — YouTube / Google Drive / OneDrive URLs stored in the `videos`
+  table. Video files are rejected by the intake and never hosted locally.
+
+## Visibility & safeguarding
+
+Every content record (photos, timeline, stories, people, sponsors, documents, videos) carries a
+`visibility` column:
+
+- `admin_only` — **default**, private to the admin system
+- `programme` — designated for the 50th Anniversary Programme
+- `future_public` — approved for the public archive **after** the anniversary
+
+The public site only ever reads `future_public` rows (currently the Timeline Highlights page).
+Safeguarding rules for this youth football organisation: children's names, current player data
+and personal contact information are never exposed publicly; publication always requires an
+explicit, moderated approval. Set `ADMIN_PASSWORD` in production so the admin area and its APIs
+are access-controlled.
 
 ## Where things live
 
 ```
 src/
-├── app/
-│   ├── page.tsx                     # Archive dashboard (widgets, activity, quick add)
-│   ├── archive/
-│   │   ├── photos/                  # Photo grid: upload, edit, tag, star for programme
-│   │   ├── timeline/                # Dedicated visual timeline — click any entry to edit
-│   │   ├── stories/                 # Historical memories
-│   │   ├── people/                  # Players, managers, coaches, committee, volunteers, referees
-│   │   ├── sponsors/                # Packages, payments, adverts, logos
-│   │   └── documents/               # Newspaper cuttings, programme scans, team sheets
-│   ├── programme-assets/            # Everything ticked "Include in Programme"
-│   ├── programme/                   # Programme list + builder ([id])
-│   ├── library/                     # Global search across all collections
-│   └── api/                         # REST endpoints (CRUD, search, stats, generation, PDF export)
-├── components/
-│   ├── ui/                          # Button, Card, Dialog, Table, Select… (shadcn-style)
-│   ├── archive/                     # EntityView, FormDialog, TimelineView (schema-driven)
-│   └── programme/builder/           # Builder: page list, canvas, properties, pickers, generation
-├── db/
-│   ├── schema.ts                    # Drizzle schema — the archive data model
-│   └── index.ts                     # SQLite connection + auto-migration
-└── lib/
-    ├── entities.ts                  # Schema-driven config per collection (forms, tables, search)
-    ├── queries.ts                   # Dashboard stats + global search
-    ├── seed.ts                      # Demo archive + example programme (only when empty)
-    └── programme/
-        ├── sections.ts              # Content-block model + page types
-        ├── store.ts                 # Programme/page/section persistence
-        ├── generate.ts              # AUTO PAGE GENERATION from archive records
-        ├── resolve.ts               # Turns block references into real archive content
-        └── pdf.tsx                  # PDF export engine (A4, print-ready)
+  app/
+    (public)/            # public site: /, /about, /contribute, /contact, /timeline-highlights
+    admin/               # admin system: dashboard, archive/*, submissions, programme*, library
+      layout.tsx         # wraps the admin area in the AppShell
+    api/                 # REST endpoints (see below)
+  components/
+    ui/                  # shadcn-style primitives
+    public/              # public header + contribution/contact forms
+    admin/               # submissions moderation queue
+    archive/             # EntityView, FormDialog, TimelineView, ProgrammeAssets…
+    programme/builder/   # Programme Builder (pages, sections, properties, generation)
+  db/
+    schema.ts            # single source of truth — all tables (Drizzle, pg-core)
+    index.ts             # PGlite (local) / Neon (production) connection + migrations
+  lib/
+    entities.ts          # schema-driven entity configs (forms, tables, search)
+    queries.ts           # getStats, global search
+    seed.ts              # no-op (archive starts empty; no demo content)
+    uploads.ts           # local file storage helpers
+    programme/           # sections, store, generators, resolver, PDF renderer
+  proxy.ts               # opt-in ADMIN_PASSWORD gate for /admin and APIs (Next 16 proxy)
+drizzle/                 # generated SQL migrations (Postgres)
+uploads/                 # local file storage (photos/, documents/, submissions/)
+data/                    # local PGlite database (gitignored)
 ```
 
-## Database structure
+### API surface
 
-- **timeline_events** — year, month, title, description, decade, source, featured, include_in_programme
-- **photos** — title, year, decade, description, tags, people, teams, contributor, filepath, featured, include_in_programme
-- **documents** — title, year, document_type, contributor, description, filepath, include_in_programme
-- **stories** — title, year, submitted_by, story_text, featured, include_in_programme
-- **people** — first_name, last_name, years_involved, role, notes, include_in_programme
-- **sponsors** — business_name, contact, email, phone, package, amount (pence), paid, advert_received, logo, website, include_in_programme
-- **programmes / programme_pages / programme_sections** — the builder; sections store `{ kind, data }` JSON that *references* archive ids
-- **media, activity** — uploads index and audit log
+- Archive CRUD: `GET/POST /api/{timeline,photos,documents,stories,people,sponsors,videos}`,
+  `PATCH/DELETE /api/<entity>/[id]`
+- Intake & moderation: `POST /api/submissions` (public), `GET /api/submissions`,
+  `PATCH/DELETE /api/submissions/[id]`, `POST /api/submissions/[id]/approve`
+- Search & stats: `GET /api/search?q=`, `GET /api/stats`, `GET /api/activity`
+- Files: `GET /api/files/<path>`
+- Programme: `GET/POST /api/programmes`, `GET/PATCH/DELETE /api/programmes/[id]`,
+  `POST .../{generate,pages,reorder}`, `GET .../export[?inline=1]`
+- Builder: `PATCH/DELETE /api/pages/[pageId]`, `POST /api/pages/[pageId]/sections`,
+  `POST .../sections/reorder`, `PATCH/DELETE /api/sections/[sectionId]`
 
-Migrations live in `drizzle/` and apply automatically on boot.
+Legacy URLs (`/archive/...`, `/programme`, `/library`) redirect to their `/admin/...`
+equivalents.
 
 ## Programme Builder
 
-- **Page types:** Cover, Welcome, Timeline, Decade, Historical Feature, Team Page, Sponsor Page, Volunteer Page, Gallery, Memories, Contributors, Contents, Feature, Back Cover.
-- **Smart content blocks** (not a blank canvas): text, pull quote, photograph, photo gallery, timeline, decade opener, memories, people list, sponsor adverts, sponsor thank-yous, statistics strip, crest, divider, contents.
-- **Drag & drop:** reorder pages in the sidebar and content blocks on the page canvas.
-- **Auto page generation** (toolbar → *Generate*): whole programme, cover, timeline, sponsor section, memories, contributors, volunteers, gallery, or any single decade (decade opener + chronology + memories + photo gallery, pulling events/photos/stories dated in that decade).
-- Blocks reference archive ids — editing the archive later updates the programme automatically.
-- **Export PDF** renders the same resolved content to a print-ready A4 PDF server-side.
+Admin-only. Every programme is **generated from the archive**, then edited in place — no
+drag-and-drop canvas, no "Canva clone": **smart content blocks** (text, quote, photo,
+photo-grid, timeline, decade intro, story, people list, sponsor grid/list, stats, crest,
+divider, contents) with auto layouts over a fixed set of A4 page types (cover, contents,
+welcome, timeline, decade, historical feature, team, sponsor, volunteer, gallery, memories,
+contributors, feature, back cover).
+
+- Generation kinds: `decade`, `gallery`, `sponsors`, `timeline`, `memories`, `contributors`,
+  `volunteers`, `cover`, `full` — idempotent ("already exists" instead of duplicates).
+- Section data stores `{ kind, data }` JSON referencing archive IDs, so regenerated content
+  always reflects the latest archive records.
+- `GET /api/programmes/[id]/export` renders the whole programme to PDF (`?inline=1` for
+  browser printing). The same `resolvePages()` pipeline feeds the on-screen preview, so what
+  you see is what exports.
 
 ## Search
 
-Global search (top bar and `/library`) covers photographs, people, documents, stories, sponsors and timeline events in one query, with keyboard navigation and deep links straight into the edit dialog.
+Global search (admin header) queries all collections via case-insensitive Postgres `ILIKE` and
+deep-links into the exact record (`/admin/archive/<kind>?edit=<id>`).
 
 ## Backup
 
-Everything that matters is two paths:
-
-```
-data/nmll.db      # the entire archive database
-uploads/          # every uploaded file
-```
-
-Copy both to preserve the archive.
+- Production: Neon ships continuous backup / PITR — use the Neon console.
+- Local: copy `data/nmll.pglite/` (database) and `uploads/` (files). The SQLite-era
+  `data/nmll.db` files, if present, are obsolete and unused.

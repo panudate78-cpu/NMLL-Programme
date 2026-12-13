@@ -1,46 +1,50 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { programmePages, programmeSections, programmes } from "@/db/schema";
 import type { LoadedSection, PageType, ProgrammePage, Section, SectionKind } from "./sections";
 
-export function listProgrammes() {
-  return db.select().from(programmes).orderBy(desc(programmes.updatedAt)).all();
+export async function listProgrammes() {
+  const db = await getDb();
+  return db.select().from(programmes).orderBy(desc(programmes.updatedAt));
 }
 
-export function getProgramme(id: number) {
-  return db.select().from(programmes).where(eq(programmes.id, id)).get();
+export async function getProgramme(id: number) {
+  const db = await getDb();
+  const rows = await db.select().from(programmes).where(eq(programmes.id, id)).limit(1);
+  return rows[0];
 }
 
-export function getPages(programmeId: number): ProgrammePage[] {
-  const pages = db
+export async function getPages(programmeId: number): Promise<ProgrammePage[]> {
+  const db = await getDb();
+  const pages = await db
     .select()
     .from(programmePages)
     .where(eq(programmePages.programmeId, programmeId))
-    .orderBy(asc(programmePages.position), asc(programmePages.id))
-    .all();
+    .orderBy(asc(programmePages.position), asc(programmePages.id));
 
-  const sectionRows = db
+  const sectionRows = await db
     .select()
     .from(programmeSections)
     .innerJoin(programmePages, eq(programmeSections.pageId, programmePages.id))
     .where(eq(programmePages.programmeId, programmeId))
-    .orderBy(asc(programmeSections.position), asc(programmeSections.id))
-    .all();
+    .orderBy(asc(programmeSections.position), asc(programmeSections.id));
 
   const byPage = new Map<number, LoadedSection[]>();
   for (const row of sectionRows) {
-    const list = byPage.get(row.programme_sections.pageId) ?? [];
+    const pageId = row.programme_pages.id;
+    const section = row.programme_sections;
+    const list = byPage.get(pageId) ?? [];
     try {
-      const data = JSON.parse(row.programme_sections.data) as Section["data"];
+      const data = JSON.parse(section.data) as Section["data"];
       list.push({
-        kind: row.programme_sections.kind,
+        kind: section.kind,
         data,
-        sectionId: row.programme_sections.id,
+        sectionId: section.id,
       } as LoadedSection);
     } catch {
       /* skip corrupt section */
     }
-    byPage.set(row.programme_sections.pageId, list);
+    byPage.set(pageId, list);
   }
 
   return pages.map((p) => ({
@@ -56,18 +60,18 @@ export function getPages(programmeId: number): ProgrammePage[] {
   }));
 }
 
-export function nextPosition(programmeId: number): number {
-  const last = db
+export async function nextPosition(programmeId: number): Promise<number> {
+  const db = await getDb();
+  const rows = await db
     .select({ position: programmePages.position })
     .from(programmePages)
     .where(eq(programmePages.programmeId, programmeId))
     .orderBy(desc(programmePages.position))
-    .limit(1)
-    .get();
-  return (last?.position ?? -1) + 1;
+    .limit(1);
+  return (rows[0]?.position ?? -1) + 1;
 }
 
-export function addPage(input: {
+export async function addPage(input: {
   programmeId: number;
   pageType: PageType;
   title?: string;
@@ -75,16 +79,17 @@ export function addPage(input: {
   generatedFrom?: string;
   position?: number;
   showPageNumber?: boolean;
-}): ProgrammePage {
-  const position = input.position ?? nextPosition(input.programmeId);
+}): Promise<ProgrammePage> {
+  const db = await getDb();
+  const position = input.position ?? (await nextPosition(input.programmeId));
   // shift pages down if inserting in the middle
   if (input.position !== undefined) {
-    db.update(programmePages)
+    await db
+      .update(programmePages)
       .set({ position: sql`${programmePages.position} + 1` })
-      .where(eq(programmePages.programmeId, input.programmeId))
-      .run();
+      .where(eq(programmePages.programmeId, input.programmeId));
   }
-  const page = db
+  const inserted = await db
     .insert(programmePages)
     .values({
       programmeId: input.programmeId,
@@ -95,8 +100,8 @@ export function addPage(input: {
       showPageNumber: input.showPageNumber ?? true,
       position,
     })
-    .returning()
-    .get();
+    .returning();
+  const page = inserted[0];
   return {
     id: page.id,
     programmeId: page.programmeId,
@@ -110,58 +115,56 @@ export function addPage(input: {
   };
 }
 
-export function addSection(pageId: number, section: Section, position?: number): void {
-  const count =
-    db
-      .select({ n: programmeSections.id })
-      .from(programmeSections)
-      .where(eq(programmeSections.pageId, pageId))
-      .all().length ?? 0;
-  db.insert(programmeSections)
-    .values({
-      pageId,
-      kind: section.kind,
-      data: JSON.stringify(section.data),
-      position: position ?? count,
-    })
-    .run();
+export async function addSection(pageId: number, section: Section, position?: number): Promise<void> {
+  const db = await getDb();
+  const existing = await db
+    .select({ id: programmeSections.id })
+    .from(programmeSections)
+    .where(eq(programmeSections.pageId, pageId));
+  await db.insert(programmeSections).values({
+    pageId,
+    kind: section.kind,
+    data: JSON.stringify(section.data),
+    position: position ?? existing.length,
+  });
 }
 
-export function updateSection(sectionId: number, patch: { data?: unknown; position?: number; kind?: SectionKind }): boolean {
-  const row = db.select().from(programmeSections).where(eq(programmeSections.id, sectionId)).get();
-  if (!row) return false;
+export async function updateSection(
+  sectionId: number,
+  patch: { data?: unknown; position?: number; kind?: SectionKind },
+): Promise<boolean> {
+  const db = await getDb();
+  const rows = await db.select().from(programmeSections).where(eq(programmeSections.id, sectionId)).limit(1);
+  if (!rows[0]) return false;
   const values: Partial<typeof programmeSections.$inferInsert> = {};
   if (patch.data !== undefined) values.data = JSON.stringify(patch.data);
   if (patch.position !== undefined) values.position = patch.position;
   if (patch.kind !== undefined) values.kind = patch.kind;
-  db.update(programmeSections).set(values).where(eq(programmeSections.id, sectionId)).run();
+  await db.update(programmeSections).set(values).where(eq(programmeSections.id, sectionId));
   return true;
 }
 
-export function touchProgramme(programmeId: number): void {
-  db.update(programmes)
-    .set({ updatedAt: Math.floor(Date.now() / 1000) })
-    .where(eq(programmes.id, programmeId))
-    .run();
+export async function touchProgramme(programmeId: number): Promise<void> {
+  const db = await getDb();
+  await db
+    .update(programmes)
+    .set({ updatedAt: sql`floor(extract(epoch from now()))::int` })
+    .where(eq(programmes.id, programmeId));
 }
 
-export function reorderSections(pageId: number, sectionIds: number[]): void {
-  sectionIds.forEach((id, index) => {
-    db.update(programmeSections)
-      .set({ position: index })
-      .where(eq(programmeSections.id, id))
-      .run();
-  });
-  const page = db.select().from(programmePages).where(eq(programmePages.id, pageId)).get();
-  if (page) touchProgramme(page.programmeId);
+export async function reorderSections(pageId: number, sectionIds: number[]): Promise<void> {
+  const db = await getDb();
+  for (const [index, id] of sectionIds.entries()) {
+    await db.update(programmeSections).set({ position: index }).where(eq(programmeSections.id, id));
+  }
+  const rows = await db.select().from(programmePages).where(eq(programmePages.id, pageId)).limit(1);
+  if (rows[0]) await touchProgramme(rows[0].programmeId);
 }
 
-export function reorderPages(programmeId: number, pageIds: number[]): void {
-  pageIds.forEach((id, index) => {
-    db.update(programmePages)
-      .set({ position: index })
-      .where(eq(programmePages.id, id))
-      .run();
-  });
-  touchProgramme(programmeId);
+export async function reorderPages(programmeId: number, pageIds: number[]): Promise<void> {
+  const db = await getDb();
+  for (const [index, id] of pageIds.entries()) {
+    await db.update(programmePages).set({ position: index }).where(eq(programmePages.id, id));
+  }
+  await touchProgramme(programmeId);
 }

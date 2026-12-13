@@ -6,6 +6,7 @@ import {
   ScrollText,
   Ticket,
   UserSquare2,
+  Video,
 } from "lucide-react";
 
 /**
@@ -39,6 +40,8 @@ export interface EntityField {
   placeholder?: string;
   help?: string;
   span?: 1 | 2;
+  /** Pre-filled value when creating a new record. */
+  defaultValue?: string;
 }
 
 export interface EntityColumn {
@@ -47,7 +50,14 @@ export interface EntityColumn {
   render?: "text" | "badge" | "money" | "year" | "status" | "excerpt";
 }
 
-export type EntityKey = "photos" | "timeline" | "stories" | "people" | "sponsors" | "documents";
+export type EntityKey =
+  | "photos"
+  | "timeline"
+  | "stories"
+  | "people"
+  | "sponsors"
+  | "documents"
+  | "videos";
 
 export interface EntityConfig {
   key: EntityKey;
@@ -102,6 +112,27 @@ const DECADE_OPTIONS = [
 ].map((d) => ({ value: d, label: d }));
 
 const yearField: EntityField = { name: "year", label: "Year", type: "year", placeholder: "e.g. 1983" };
+
+/**
+ * Visibility (safeguarding): every record is private by default and only
+ * becomes eligible for publication when an admin sets it explicitly.
+ */
+export const VISIBILITY_OPTIONS = [
+  { value: "admin_only", label: "Admin Only" },
+  { value: "programme", label: "Programme Only" },
+  { value: "future_public", label: "Future Public Archive" },
+];
+
+const visibilityField: EntityField = {
+  name: "visibility",
+  label: "Visibility",
+  type: "select",
+  options: VISIBILITY_OPTIONS,
+  defaultValue: "admin_only",
+  help: "Admin Only by default. Nothing is ever public automatically.",
+};
+
+const visibilityColumn: EntityColumn = { name: "visibility", label: "Visibility", render: "badge" };
 const programmeFlag: EntityField = {
   name: "includeInProgramme",
   label: "Include in Programme",
@@ -109,7 +140,7 @@ const programmeFlag: EntityField = {
   help: "Adds this item to Programme Assets so it can be placed in the anniversary programme.",
 };
 
-export const ENTITY_CONFIGS: Record<EntityKey, EntityConfig> = {
+export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
   photos: {
     key: "photos",
     singular: "Photograph",
@@ -305,6 +336,38 @@ export const ENTITY_CONFIGS: Record<EntityKey, EntityConfig> = {
     ],
   },
 };
+
+ENTITY_CONFIGS.videos = {
+  key: "videos",
+  singular: "Video link",
+  plural: "Videos",
+  endpoint: "/api/videos",
+  icon: Video,
+  description: "External video links only (YouTube, Google Drive, OneDrive) — no video files are stored.",
+  titleField: "title",
+  subtitle: (r) => (r.year ? String(r.year) : "Undated"),
+  view: "table",
+  emptyHint: "No video links yet. Paste a YouTube, Google Drive or OneDrive link — files are never uploaded.",
+  fields: [
+    { name: "title", label: "Video title", type: "text", required: true, span: 2, placeholder: "e.g. Finals day, 1994" },
+    yearField,
+    { name: "url", label: "External video URL", type: "text", required: true, span: 2, placeholder: "https://www.youtube.com/watch?v=…", help: "YouTube, Google Drive or OneDrive link. Video files are never stored." },
+    { name: "contributor", label: "Contributor", type: "text", placeholder: "Who shared this?" },
+    { name: "description", label: "Description", type: "textarea", span: 2 },
+  ],
+  columns: [
+    { name: "title", label: "Title" },
+    { name: "year", label: "Year", render: "year" },
+    { name: "url", label: "Link", render: "text" },
+    { name: "visibility", label: "Visibility", render: "badge" },
+  ],
+};
+
+// Every content collection carries the safeguarding visibility control.
+for (const cfg of Object.values(ENTITY_CONFIGS)) {
+  if (!cfg.fields.some((f) => f.name === "visibility")) cfg.fields.push(visibilityField);
+  if (!cfg.columns.some((c) => c.name === "visibility")) cfg.columns.push(visibilityColumn);
+}
 
 export const ENTITY_KEYS = Object.keys(ENTITY_CONFIGS) as EntityKey[];
 
