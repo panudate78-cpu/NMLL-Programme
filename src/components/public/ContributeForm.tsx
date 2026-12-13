@@ -16,7 +16,7 @@ const TYPES = [
   { value: "memory", label: "Memory" },
   { value: "newspaper", label: "Newspaper article" },
   { value: "document", label: "Historical document" },
-  { value: "sponsor-info", label: "Sponsor information" },
+  { value: "sponsor-info", label: "Sponsor details (past and present)" },
   { value: "video", label: "Video (external link only)" },
 ];
 

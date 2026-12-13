@@ -20,7 +20,7 @@ const TYPE_LABELS: Record<string, string> = {
   memory: "Memory",
   newspaper: "Newspaper article",
   document: "Historical document",
-  "sponsor-info": "Sponsor information",
+  "sponsor-info": "Sponsor details (past and present)",
   "sponsor-enquiry": "Sponsorship enquiry",
   video: "Video link",
   contact: "Contact message",

@@ -92,7 +92,7 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: "newspaper", label: "Newspaper article" },
   { value: "programme", label: "Programme scan" },
   { value: "team-sheet", label: "Team sheet" },
-  { value: "sponsor-info", label: "Sponsor information" },
+  { value: "sponsor-info", label: "Sponsor details (past and present)" },
   { value: "volunteer-info", label: "Volunteer information" },
   { value: "other", label: "Other document" },
 ];
