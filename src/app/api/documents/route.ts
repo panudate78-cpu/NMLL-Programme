@@ -38,8 +38,10 @@ export async function POST(req: Request) {
           contributor: String(form.get("contributor") ?? ""),
           description: String(form.get("description") ?? ""),
           filepath: saved?.filename ?? String(form.get("filepath") ?? ""),
-          originalFilename: saved?.originalFilename ?? null,
-          mimeType: saved?.mimeType ?? null,
+          originalFilename:
+            saved?.originalFilename ??
+            (String(form.get("originalFilename") ?? "").trim() || null),
+          mimeType: saved?.mimeType ?? (String(form.get("mimeType") ?? "").trim() || null),
           includeInProgramme:
             form.get("includeInProgramme") === "true" || form.get("includeInProgramme") === "on",
           visibility: String(form.get("visibility") ?? "admin_only"),

@@ -50,8 +50,10 @@ export async function POST(req: Request) {
           teams: String(form.get("teams") ?? ""),
           contributor: String(form.get("contributor") ?? ""),
           filepath: saved?.filename ?? String(form.get("filepath") ?? ""),
-          originalFilename: saved?.originalFilename ?? null,
-          mimeType: saved?.mimeType ?? null,
+          originalFilename:
+            saved?.originalFilename ??
+            (String(form.get("originalFilename") ?? "").trim() || null),
+          mimeType: saved?.mimeType ?? (String(form.get("mimeType") ?? "").trim() || null),
           featured: form.get("featured") === "true" || form.get("featured") === "on",
           includeInProgramme:
             form.get("includeInProgramme") === "true" || form.get("includeInProgramme") === "on",

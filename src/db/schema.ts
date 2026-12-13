@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -208,6 +209,14 @@ export const videos = pgTable(
  * Nothing becomes an archive record (or anything public) until an admin
  * approves it — safeguarding requires moderation of every contribution.
  */
+/** A file attached to a submission — the URL points at Vercel Blob storage. */
+export type SubmissionFile = {
+  url: string;
+  originalFilename: string;
+  mimeType: string;
+  size: number;
+};
+
 export const submissions = pgTable(
   "submissions",
   {
@@ -224,6 +233,9 @@ export const submissions = pgTable(
     filePath: text("file_path").notNull().default(""),
     originalFilename: text("original_filename").default(""),
     mimeType: text("mime_type").default(""),
+    // Every attached file (a submission can carry many). The three columns
+    // above mirror the first file for legacy single-file readers.
+    files: jsonb("files").$type<SubmissionFile[]>().notNull().default([]),
     // Videos: external link only (YouTube / Google Drive / OneDrive).
     videoUrl: text("video_url").notNull().default(""),
     // Contributor consents to their submission being used in online or

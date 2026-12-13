@@ -31,9 +31,22 @@ const STATUS_BADGE: Record<string, { label: string; variant: "success" | "second
   rejected: { label: "Rejected", variant: "danger" },
 };
 
-function fileHref(row: Row): string | null {
+function fileLinks(row: Row): { href: string; name: string }[] {
+  const files = Array.isArray(row.files) ? (row.files as Record<string, unknown>[]) : [];
+  if (files.length > 0) {
+    return files.map((f, i) => ({
+      href: String(f.url ?? ""),
+      name: String(f.originalFilename ?? `file ${i + 1}`),
+    }));
+  }
   const path = String(row.filePath ?? "");
-  return path ? `/api/files/${path}` : null;
+  if (!path) return [];
+  return [
+    {
+      href: /^https?:/.test(path) ? path : `/api/files/${path}`,
+      name: String(row.originalFilename ?? "download"),
+    },
+  ];
 }
 
 export function SubmissionsQueue({
@@ -78,7 +91,9 @@ export function SubmissionsQueue({
       toast.success(
         action === "approve"
           ? data.resultEntity
-            ? `Approved — added to the archive as ${data.resultEntity} #${data.resultId}`
+            ? data.resultCount > 1
+              ? `Approved — ${data.resultCount} records added to the archive`
+              : `Approved — added to the archive as ${data.resultEntity} #${data.resultId}`
             : "Approved"
           : action === "reject"
             ? "Rejected"
@@ -139,7 +154,7 @@ export function SubmissionsQueue({
             const id = Number(row.id);
             const status = String(row.status ?? "pending");
             const badge = STATUS_BADGE[status] ?? STATUS_BADGE.pending;
-            const file = fileHref(row);
+            const links = fileLinks(row);
             return (
               <Card key={id}>
                 <CardHeader className="pb-3">
@@ -179,10 +194,30 @@ export function SubmissionsQueue({
                       {String(row.videoUrl)}
                     </a>
                   ) : null}
-                  {file ? (
-                    <a href={file} target="_blank" rel="noreferrer" className="text-sm text-primary underline-offset-2 hover:underline">
-                      View attached file ({String(row.originalFilename ?? "download")})
+                  {links.length === 1 ? (
+                    <a href={links[0].href} target="_blank" rel="noreferrer" className="text-sm text-primary underline-offset-2 hover:underline">
+                      View attached file ({links[0].name})
                     </a>
+                  ) : links.length > 1 ? (
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {links.length} attached files:
+                      </p>
+                      <ul className="space-y-0.5">
+                        {links.map((l, i) => (
+                          <li key={`${l.href}-${i}`}>
+                            <a
+                              href={l.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-sm text-primary underline-offset-2 hover:underline"
+                            >
+                              {i + 1}. {l.name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ) : null}
                   {status === "approved" && row.resultEntity ? (
                     <p className="text-xs text-muted-foreground">

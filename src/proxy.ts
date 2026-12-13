@@ -13,9 +13,12 @@ export function proxy(req: Request) {
   if (!password) return NextResponse.next();
 
   const url = new URL(req.url);
-  const isPublicSubmission =
-    url.pathname === "/api/submissions" && req.method === "POST";
-  if (isPublicSubmission) return NextResponse.next();
+  // Public intake: contribution submissions plus the direct-to-storage upload
+  // token exchange used by the Contribute form (POST only — GET stays gated).
+  const isPublicIntake =
+    (url.pathname === "/api/submissions" || url.pathname === "/api/upload") &&
+    req.method === "POST";
+  if (isPublicIntake) return NextResponse.next();
 
   // Decode the incoming header instead of encoding the expected one, so an
   // unusual password (colons, non-Latin characters) can never throw inside

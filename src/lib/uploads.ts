@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { del } from "@vercel/blob";
 import { UPLOAD_DIR } from "@/db";
+import type { SubmissionFile } from "@/db/schema";
 
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 const DOC_EXT = new Set([".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt", ".rtf"]);
@@ -19,6 +21,53 @@ function kindFor(ext: string, mime: string): SavedFile["kind"] {
   if (ext === ".mp4" || ext === ".mov" || ext === ".webm" || mime.startsWith("video/")) return "video";
   if (DOC_EXT.has(ext)) return "document";
   return "other";
+}
+
+/** True when a Vercel Blob store is linked (BLOB_READ_WRITE_TOKEN is set). */
+export function blobEnabled(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+/** True for URLs hosted in a Vercel Blob store. */
+export function isBlobUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Parse and validate the `files` JSON field produced by client-side direct
+ * uploads. Only Vercel Blob URLs are accepted — the bytes never pass through
+ * the server, and video files are rejected (links only, per club policy).
+ */
+export function parseStoredFiles(raw: string): SubmissionFile[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("Invalid files payload");
+  }
+  if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 200) {
+    throw new Error("Invalid files payload");
+  }
+  return parsed.map((f) => {
+    const rec = (f ?? {}) as Record<string, unknown>;
+    const url = String(rec.url ?? "");
+    if (!isBlobUrl(url)) throw new Error("Invalid file URL");
+    const mimeType = String(rec.mimeType ?? "application/octet-stream");
+    if (mimeType.startsWith("video/")) {
+      throw new Error("Video contributions must be a link — video files are not accepted");
+    }
+    return {
+      url,
+      originalFilename: String(rec.originalFilename ?? "file").slice(0, 200),
+      mimeType,
+      size: Number(rec.size) || 0,
+    };
+  });
 }
 
 /** Persist an uploaded file into /uploads and return its metadata. */
@@ -60,7 +109,13 @@ export function uploadUrl(rel: string | null | undefined): string {
 }
 
 export function deleteUpload(rel: string | null | undefined) {
-  if (!rel || /^(https?:|data:)/.test(rel)) return;
+  if (!rel || /^data:/.test(rel)) return;
+  if (/^https?:/.test(rel)) {
+    // Blob-hosted files: remove the object from the store (best effort —
+    // the caller is synchronous, so the delete races the response).
+    if (isBlobUrl(rel)) void del(rel).catch(() => {});
+    return;
+  }
   const abs = path.join(UPLOAD_DIR, rel);
   if (abs.startsWith(UPLOAD_DIR) && fs.existsSync(abs)) {
     fs.unlinkSync(abs);

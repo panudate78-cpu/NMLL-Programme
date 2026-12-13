@@ -1,8 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { submissions } from "@/db/schema";
+import { submissions, type SubmissionFile } from "@/db/schema";
 import { fail, logActivity, ok } from "@/lib/api";
-import { saveUpload } from "@/lib/uploads";
+import { parseStoredFiles, saveUpload } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -58,16 +58,34 @@ export async function POST(req: Request) {
       return fail("Please give your contribution a title or description");
     }
 
+    // Files arrive one of two ways: client-side direct uploads to Vercel Blob
+    // (`files` JSON — many at once, bytes never touch the server), or the
+    // legacy single `file` part (local development / storage not configured).
     const file = form.get("file");
+    const filesJson = String(form.get("files") ?? "").trim();
     let saved: Awaited<ReturnType<typeof saveUpload>> | null = null;
-    if (file instanceof File && file.size > 0) {
+    let stored: SubmissionFile[] = [];
+    if (type === "video" && (filesJson || (file instanceof File && file.size > 0))) {
       // Guard: no video files ever enter the system — links only.
-      if (file.type.startsWith("video/") || type === "video") {
+      return fail("Video contributions must be a link — video files are not accepted");
+    }
+    if (filesJson) {
+      stored = parseStoredFiles(filesJson);
+    } else if (file instanceof File && file.size > 0) {
+      if (file.type.startsWith("video/")) {
         return fail("Video contributions must be a link — video files are not accepted");
       }
       saved = await saveUpload(file, "submissions");
+      stored = [
+        {
+          url: saved.filename,
+          originalFilename: saved.originalFilename,
+          mimeType: saved.mimeType,
+          size: saved.size,
+        },
+      ];
     }
-    if (type !== "video" && !saved && !description && !title) {
+    if (type !== "video" && stored.length === 0 && !description && !title) {
       return fail("Please attach a file or describe your contribution");
     }
 
@@ -82,9 +100,10 @@ export async function POST(req: Request) {
           year: year && Number.isFinite(year) ? year : null,
           title: title || (saved ? saved.originalFilename : type === "contact" ? "Contact message" : ""),
           description,
-          filePath: saved?.filename ?? "",
-          originalFilename: saved?.originalFilename ?? null,
-          mimeType: saved?.mimeType ?? null,
+          filePath: stored[0]?.url ?? "",
+          originalFilename: stored[0]?.originalFilename ?? null,
+          mimeType: stored[0]?.mimeType ?? null,
+          files: stored,
           videoUrl: type === "video" ? videoUrl : "",
           permissionGranted: type === "contact" ? false : permissionGranted,
           status: "pending",

@@ -20,6 +20,22 @@ export async function readJson<T = Record<string, unknown>>(req: Request): Promi
   }
 }
 
+/** Parse a multipart/form-data body: string fields plus an optional `file`. */
+export async function readMultipart(
+  req: Request,
+): Promise<{ fields: Record<string, string>; file: File | null }> {
+  const form = await req.formData();
+  const fields: Record<string, string> = {};
+  for (const [k, v] of form.entries()) if (typeof v === "string") fields[k] = v;
+  const f = form.get("file");
+  return { fields, file: f instanceof File && f.size > 0 ? f : null };
+}
+
+/** True when the request body is multipart/form-data. */
+export function isMultipart(req: Request): boolean {
+  return (req.headers.get("content-type") ?? "").includes("multipart/form-data");
+}
+
 export async function logActivity(
   action: "created" | "updated" | "deleted" | "generated" | "exported" | "seeded" | "reviewed",
   entity: string,

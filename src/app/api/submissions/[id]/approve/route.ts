@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { documents, photos, sponsors, stories, submissions, videos } from "@/db/schema";
+import type { SubmissionFile } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -27,26 +28,50 @@ export async function POST(req: Request, ctx: Ctx) {
     let entity = "";
     let entityId: number | null = null;
 
+    // Every file attached to this submission: the multi-file `files` array,
+    // or the legacy single filePath column. Approval creates ONE archive
+    // record per file (photographs and documents), so a batch of 30 photos
+    // becomes 30 moderated photo records from a single queue entry.
+    const files: SubmissionFile[] =
+      Array.isArray(sub.files) && sub.files.length > 0
+        ? sub.files
+        : sub.filePath
+          ? [
+              {
+                url: sub.filePath,
+                originalFilename: sub.originalFilename ?? "",
+                mimeType: sub.mimeType ?? "",
+                size: 0,
+              },
+            ]
+          : [];
+
     switch (sub.type) {
       case "photograph": {
-        const rec = (
-          await db
-            .insert(photos)
-            .values({
-              title: sub.title || "Untitled photograph",
-              year,
-              decade: year ? `${Math.floor(year / 10) * 10}s` : "",
-              description: sub.description,
-              contributor: sub.contributorName,
-              filepath: sub.filePath,
-              originalFilename: sub.originalFilename,
-              mimeType: sub.mimeType,
-              visibility: "admin_only",
-            })
-            .returning()
-        )[0];
-        entity = "photo";
-        entityId = rec.id;
+        const base = sub.title || "Untitled photograph";
+        for (let i = 0; i < Math.max(files.length, 1); i++) {
+          const f = files[i];
+          const rec = (
+            await db
+              .insert(photos)
+              .values({
+                title: files.length > 1 ? `${base} (${i + 1}/${files.length})` : base,
+                year,
+                decade: year ? `${Math.floor(year / 10) * 10}s` : "",
+                description: sub.description,
+                contributor: sub.contributorName,
+                filepath: f?.url ?? "",
+                originalFilename: f?.originalFilename || null,
+                mimeType: f?.mimeType || null,
+                visibility: "admin_only",
+              })
+              .returning()
+          )[0];
+          if (i === 0) {
+            entity = "photo";
+            entityId = rec.id;
+          }
+        }
         break;
       }
       case "programme-scan":
@@ -61,24 +86,30 @@ export async function POST(req: Request, ctx: Ctx) {
               : sub.type === "newspaper"
                 ? "newspaper"
                 : "other";
-        const rec = (
-          await db
-            .insert(documents)
-            .values({
-              title: sub.title || sub.originalFilename || "Contributed document",
-              year,
-              documentType: docType,
-              contributor: sub.contributorName,
-              description: sub.description,
-              filepath: sub.filePath,
-              originalFilename: sub.originalFilename,
-              mimeType: sub.mimeType,
-              visibility: "admin_only",
-            })
-            .returning()
-        )[0];
-        entity = "document";
-        entityId = rec.id;
+        const base = sub.title || sub.originalFilename || "Contributed document";
+        for (let i = 0; i < Math.max(files.length, 1); i++) {
+          const f = files[i];
+          const rec = (
+            await db
+              .insert(documents)
+              .values({
+                title: files.length > 1 ? `${base} (${i + 1}/${files.length})` : base,
+                year,
+                documentType: docType,
+                contributor: sub.contributorName,
+                description: sub.description,
+                filepath: f?.url ?? "",
+                originalFilename: f?.originalFilename || null,
+                mimeType: f?.mimeType || null,
+                visibility: "admin_only",
+              })
+              .returning()
+          )[0];
+          if (i === 0) {
+            entity = "document";
+            entityId = rec.id;
+          }
+        }
         break;
       }
       case "story":
@@ -158,13 +189,27 @@ export async function POST(req: Request, ctx: Ctx) {
         .returning()
     )[0];
 
+    const createdCount =
+      entityId === null
+        ? 0
+        : entity === "photo" || entity === "document"
+          ? Math.max(files.length, 1)
+          : 1;
     await logActivity(
       "reviewed",
       "submission",
       sub.id,
-      entityId !== null ? `approved → ${entity} #${entityId}` : `approved (${sub.type})`,
+      entityId !== null
+        ? `approved → ${entity} #${entityId}${createdCount > 1 ? ` (+${createdCount - 1} more)` : ""}`
+        : `approved (${sub.type})`,
     );
-    return ok({ ok: true, submission: updated, resultEntity: entity, resultId: entityId });
+    return ok({
+      ok: true,
+      submission: updated,
+      resultEntity: entity,
+      resultId: entityId,
+      resultCount: createdCount,
+    });
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Approval failed", 500);
   }
