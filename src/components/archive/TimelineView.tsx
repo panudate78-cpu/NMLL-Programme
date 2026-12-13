@@ -21,7 +21,6 @@ export function TimelineView({ rows }: Props) {
   const [decade, setDecade] = useState<string>("all");
   const [editing, setEditing] = useState<Row | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [expanded, setExpanded] = useState<number | null>(null);
 
   const config = ENTITY_CONFIGS.timeline;
 
@@ -126,7 +125,6 @@ export function TimelineView({ rows }: Props) {
             <div className="absolute top-2 bottom-2 left-[86px] w-px bg-border" />
 
             {filtered.map((row) => {
-              const isExpanded = expanded === row.id;
               return (
                 <div key={String(row.id)} className="group relative mb-1 flex gap-0">
                   <div className="w-[86px] shrink-0 pt-3 text-right">
@@ -148,13 +146,14 @@ export function TimelineView({ rows }: Props) {
                   </div>
 
                   <button
-                    onClick={() => setExpanded(isExpanded ? null : Number(row.id))}
+                    onClick={() => openEdit(row)}
+                    title="Open entry"
                     className="flex-1 cursor-pointer rounded-xl border border-border bg-card px-4 py-3 text-left transition-all hover:border-primary/40 hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="text-sm leading-snug font-semibold">{String(row.title)}</h3>
-                        <p className={cn("mt-1 text-sm leading-relaxed text-muted-foreground", !isExpanded && "line-clamp-2")}>
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                           {String(row.description)}
                         </p>
                         {row.source ? (
