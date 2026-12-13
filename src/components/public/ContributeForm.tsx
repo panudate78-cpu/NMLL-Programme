@@ -20,6 +20,29 @@ const TYPES = [
   { value: "video", label: "Video (external link only)" },
 ];
 
+/** Reject with `message` if `promise` has not settled within `ms`. */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise.finally(() => {
+      if (timer) clearTimeout(timer);
+    }),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    }),
+  ]);
+}
+
+// The direct-to-storage leg can stall silently (the Blob client retries
+// transient errors up to 10 times with backoff — minutes of dead air), and a
+// wedged serverless call never resolves on its own. Cap both so the button
+// always moves: storage gets 30 s before we fall back, the final POST45 s.
+const BLOB_UPLOAD_TIMEOUT_MS = 30_000;
+const SUBMIT_TIMEOUT_MS = 45_000;
+// Serverless request bodies are capped at 4.5 MB — keep the direct-send
+// fallback comfortably under it (multipart overhead included).
+const DIRECT_FALLBACK_MAX_BYTES = 4 * 1024 * 1024;
+
 export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean }) {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -37,13 +60,39 @@ export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean 
       if (blobEnabled && chosen.length > 0) {
         // Files go straight to durable cloud storage; this request only
         // carries the resulting URLs (tiny body, safe for any batch size).
-        fd.delete("file");
-        const stored = await uploadFilesToBlob(chosen, "contributions", (d, total) =>
-          setUploadNote(`Uploading ${d} of ${total} files…`),
-        );
-        fd.set("files", JSON.stringify(stored));
+        // The note appears immediately so the button never sits dead on
+        // "Sending…" while the first bytes are in the air.
+        setUploadNote(chosen.length > 1 ? "Uploading your files…" : "Uploading your file…");
+        try {
+          const stored = await withTimeout(
+            uploadFilesToBlob(chosen, "contributions", (d, total) =>
+              setUploadNote(`Uploading ${d} of ${total} files…`),
+            ),
+            BLOB_UPLOAD_TIMEOUT_MS,
+            "Direct upload timed out",
+          );
+          fd.delete("file");
+          fd.set("files", JSON.stringify(stored));
+        } catch (blobErr) {
+          // Storage stalled or failed — send the bytes through the form
+          // itself when they fit under the request cap. The server saves
+          // these to its own filesystem, so this path never touches Blob.
+          const totalBytes = chosen.reduce((n, f) => n + f.size, 0);
+          if (totalBytes > DIRECT_FALLBACK_MAX_BYTES) {
+            throw new Error(
+              "Uploading your files is taking too long, and they are too large to send any other way — please try again in a moment, or send fewer or smaller files.",
+            );
+          }
+          console.warn("Direct-to-storage upload failed; falling back to form upload", blobErr);
+          setUploadNote("Sending your files…");
+          // The form's own `file` parts are still in `fd` — they go with the request.
+        }
       }
-      const res = await fetch("/api/submissions", { method: "POST", body: fd });
+      const res = await withTimeout(
+        fetch("/api/submissions", { method: "POST", body: fd }),
+        SUBMIT_TIMEOUT_MS,
+        "The server took too long to respond — please check your connection and try again.",
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Something went wrong — please try again.");
       setDone(true);
