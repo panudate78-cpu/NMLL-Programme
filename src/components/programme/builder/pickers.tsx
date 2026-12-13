@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { fileUrl } from "@/lib/file-url";
 import { cn, formatYear } from "@/lib/utils";
 
 export type PickKind = "photos" | "events" | "stories" | "people" | "sponsors";
@@ -134,7 +135,7 @@ export function RecordPicker({ kind, open, onClose, selected, multi = true, onPi
                       {kind === "photos" && r.filepath ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={`/api/files/${r.filepath}`}
+                          src={fileUrl(String(r.filepath ?? ""))}
                           alt=""
                           className="size-9 shrink-0 rounded object-cover"
                           onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}

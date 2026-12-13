@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EmptyRow, TBody, TD, TH, THead, TR, Table } from "@/components/ui/table";
 import { FormDialog } from "./FormDialog";
 import { ENTITY_CONFIGS, type EntityConfig, type EntityKey } from "@/lib/entities";
+import { fileUrl } from "@/lib/file-url";
 import { cn, formatMoney, truncate } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
@@ -222,7 +223,7 @@ export function EntityView({ entityKey, rows }: Props) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/api/files/${String(row.filepath)}`}
+                    src={fileUrl(String(row.filepath ?? ""))}
                     alt={String(row.title ?? "")}
                     className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     onError={(e) => {
