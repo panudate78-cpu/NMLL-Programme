@@ -22,10 +22,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-navy-950/60 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <Image
-              src="/nmll-league-logo.jpeg"
+              src="/nmll-league-logo.png"
               alt="New Malden Little League Football"
-              width={2046}
-              height={1982}
+              width={1024}
+              height={992}
               className="h-16 w-auto shrink-0"
             />
             <div>

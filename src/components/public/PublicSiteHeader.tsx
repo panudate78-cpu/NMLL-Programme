@@ -20,10 +20,10 @@ export function PublicSiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
         <Link href="/" className="flex shrink-0 items-center" aria-label="NMLL Archive home">
           <Image
-            src="/nmll-archive-logo.webp"
-            alt="NMLL Archive — preserving the history of New Malden Little League"
-            width={3448}
-            height={1248}
+            src="/nmll-league-logo.png"
+            alt="New Malden Little League"
+            width={1024}
+            height={992}
             className="h-9 w-auto md:h-11"
           />
         </Link>
