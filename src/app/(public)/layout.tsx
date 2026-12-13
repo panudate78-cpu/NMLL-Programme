@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
+import { SiteBackdrop } from "@/components/public/SiteBackdrop";
 
 export const metadata = {
   title: { default: "New Malden Little League Archive", template: "%s — NMLL Archive" },
@@ -16,6 +17,7 @@ export const metadata = {
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#faf8f4] text-navy-950">
+      <SiteBackdrop />
       <PublicSiteHeader />
       <main className="flex-1">{children}</main>
       <footer className="border-t border-navy-950/10 bg-white/60">

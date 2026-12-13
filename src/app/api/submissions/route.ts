@@ -17,6 +17,7 @@ const ALLOWED_TYPES = new Set([
   "sponsor-info",
   "video",
   "contact",
+  "sponsor-enquiry",
 ]);
 
 /**
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
 
     const contributorName = String(form.get("contributorName") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
+    const phone = String(form.get("phone") ?? "").trim();
     const title = String(form.get("title") ?? "").trim();
     const description = String(form.get("description") ?? "").trim();
     const videoUrl = String(form.get("videoUrl") ?? "").trim();
@@ -44,8 +46,9 @@ export async function POST(req: Request) {
       return fail("A valid email address is required");
     }
     // Contributions must include consent for use in online or physical
-    // publications. Contact messages are correspondence only.
-    if (type !== "contact" && !permissionGranted) {
+    // publications. Contact messages and sponsorship enquiries are
+    // correspondence only — they never become archive content.
+    if (type !== "contact" && type !== "sponsor-enquiry" && !permissionGranted) {
       return fail(
         "Please grant permission for your submission to be used in NMLL publications",
       );
@@ -98,14 +101,24 @@ export async function POST(req: Request) {
           contributorName,
           email,
           year: year && Number.isFinite(year) ? year : null,
-          title: title || (saved ? saved.originalFilename : type === "contact" ? "Contact message" : ""),
+          title:
+            title ||
+            (saved
+              ? saved.originalFilename
+              : type === "contact"
+                ? "Contact message"
+                : type === "sponsor-enquiry"
+                  ? "Sponsorship enquiry"
+                  : ""),
           description,
+          phone,
           filePath: stored[0]?.url ?? "",
           originalFilename: stored[0]?.originalFilename ?? null,
           mimeType: stored[0]?.mimeType ?? null,
           files: stored,
           videoUrl: type === "video" ? videoUrl : "",
-          permissionGranted: type === "contact" ? false : permissionGranted,
+          permissionGranted:
+            type === "contact" || type === "sponsor-enquiry" ? false : permissionGranted,
           status: "pending",
         })
         .returning()

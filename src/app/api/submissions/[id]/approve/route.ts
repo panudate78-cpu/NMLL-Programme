@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { documents, photos, sponsors, stories, submissions, videos } from "@/db/schema";
+import { documents, photos, sponsors, stories, submissions, timelineEvents, videos } from "@/db/schema";
 import type { SubmissionFile } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 
@@ -189,6 +189,36 @@ export async function POST(req: Request, ctx: Ctx) {
         .returning()
     )[0];
 
+    // Approved with a year? Drop ONE draft timeline event per submission
+    // (never per file) so both the admin timeline and the programme's decade
+    // generator see it. admin_only until an admin explicitly publishes it.
+    // Sponsor records and correspondence (entity "" / "sponsor") are skipped.
+    let timelineEventId: number | null = null;
+    if (year && entity && entity !== "sponsor") {
+      const eventTitle = sub.title || "Untitled contribution";
+      const decade = `${Math.floor(year / 10) * 10}s`;
+      const existing = await db
+        .select({ id: timelineEvents.id })
+        .from(timelineEvents)
+        .where(and(eq(timelineEvents.title, eventTitle), eq(timelineEvents.year, year)))
+        .limit(1);
+      if (existing.length === 0) {
+        const ev = (
+          await db
+            .insert(timelineEvents)
+            .values({
+              title: eventTitle,
+              year,
+              decade,
+              description: sub.description,
+              visibility: "admin_only",
+            })
+            .returning()
+        )[0];
+        timelineEventId = ev.id;
+      }
+    }
+
     const createdCount =
       entityId === null
         ? 0
@@ -209,6 +239,7 @@ export async function POST(req: Request, ctx: Ctx) {
       resultEntity: entity,
       resultId: entityId,
       resultCount: createdCount,
+      timelineEventId,
     });
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Approval failed", 500);

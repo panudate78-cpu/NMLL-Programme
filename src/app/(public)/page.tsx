@@ -39,6 +39,31 @@ const WHO_WE_WANT = [
   "Sponsors and supporters",
 ];
 
+const GALLERY: { src: string; alt: string; wide?: boolean; fit?: string }[] = [
+  {
+    src: "/gallery/finals-day-02.webp",
+    alt: "Teams and families gather on the pitch as the finals day presentations get under way",
+    wide: true,
+  },
+  {
+    src: "/gallery/finals-day-01.webp",
+    alt: "Players in light blue collect certificates and trophies at the finals day presentation",
+  },
+  {
+    src: "/gallery/finals-day-03.webp",
+    alt: "A young team in green shows off their trophies at finals day",
+  },
+  {
+    src: "/gallery/finals-day-05.webp",
+    alt: "A navy and yellow kit team poses with their trophies and goalkeeper",
+  },
+  {
+    src: "/gallery/finals-day-07.webp",
+    alt: "A runners-up trophy on the grass, engraved Junior Plate 25/26",
+    fit: "object-bottom",
+  },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -193,6 +218,28 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Finals day gallery */}
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <h2 className="font-display text-2xl font-semibold">Finals day</h2>
+        <p className="mt-2 max-w-2xl text-navy-950/65">
+          Scenes from last season&apos;s finals day — teams, trophies and presentations across the
+          league.
+        </p>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          {GALLERY.map((img) => (
+            <div key={img.src} className={img.wide ? "col-span-2" : ""}>
+              <Image
+                src={img.src}
+                alt={img.alt}
+                width={1400}
+                height={933}
+                className={`aspect-[4/3] w-full rounded-xl object-cover ${img.fit ?? ""}`}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* How the project works */}
       <section className="mx-auto max-w-5xl px-6 py-16">
         <h2 className="font-display text-2xl font-semibold">The project so far</h2>
@@ -259,12 +306,18 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <div className="mt-8">
-            <a
-              href="mailto:website.nmll@gmail.com?subject=NMLL%20sponsorship"
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/sponsors"
               className="inline-flex items-center gap-2 rounded-full bg-navy-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy-900"
             >
-              <Mail size={15} /> Enquire about sponsorship
+              Sponsor enquiry form
+            </Link>
+            <a
+              href="mailto:website.nmll@gmail.com?subject=NMLL%20sponsorship"
+              className="inline-flex items-center gap-2 rounded-full border border-navy-950/20 px-6 py-3 text-sm font-semibold text-navy-950 transition hover:bg-navy-950/5"
+            >
+              <Mail size={15} /> Email us instead
             </a>
           </div>
         </div>
