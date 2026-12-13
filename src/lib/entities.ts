@@ -73,6 +73,8 @@ export interface EntityConfig {
   /** Rendered as a card grid instead of a table. */
   view: "grid" | "table";
   upload?: boolean;
+  /** Allow selecting many files at once (Photos, Documents). */
+  uploadMultiple?: boolean;
   emptyHint: string;
 }
 
@@ -152,7 +154,9 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     subtitle: (r) => [r.year ?? "Undated", r.contributor].filter(Boolean).join(" · "),
     view: "grid",
     upload: true,
-    emptyHint: "No photographs yet. Upload the first one — originals are stored locally in /uploads.",
+    uploadMultiple: true,
+    emptyHint:
+      "No photographs yet. Upload the first one — originals are kept in durable cloud storage.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, placeholder: "e.g. First team line-up, 1978", span: 2 },
       yearField,
@@ -317,13 +321,14 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       .join(" · "),
     view: "table",
     upload: true,
+    uploadMultiple: true,
     emptyHint: "No documents yet. Scan or photograph newspaper cuttings and programme pages.",
     fields: [
       { name: "title", label: "Title", type: "text", required: true, span: 2, placeholder: "e.g. League celebrates ten years" },
       yearField,
       { name: "documentType", label: "Document type", type: "select", options: DOCUMENT_TYPE_OPTIONS },
       { name: "contributor", label: "Contributor", type: "text", placeholder: "Who provided this?" },
-      { name: "file", label: "File", type: "file", accept: ".pdf,image/*,video/*,.doc,.docx,.txt,.csv" },
+      { name: "file", label: "File", type: "file", accept: ".pdf,image/*,.doc,.docx,.txt,.csv" },
       { name: "description", label: "Description", type: "textarea", span: 2 },
       programmeFlag,
     ],

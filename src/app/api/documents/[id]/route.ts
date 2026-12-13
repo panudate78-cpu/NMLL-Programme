@@ -27,6 +27,15 @@ export async function PATCH(req: Request, ctx: Ctx) {
         patch.filepath = saved.filename;
         patch.originalFilename = saved.originalFilename;
         patch.mimeType = saved.mimeType;
+      } else if (form.has("filepath")) {
+        // Replace with a file already in Blob storage (client-side upload).
+        const next = String(form.get("filepath") ?? "").trim();
+        if (next && next !== row.filepath) {
+          if (row.filepath) deleteUpload(row.filepath);
+          patch.filepath = next;
+          patch.originalFilename = String(form.get("originalFilename") ?? "").trim() || null;
+          patch.mimeType = String(form.get("mimeType") ?? "").trim() || null;
+        }
       }
       if (form.has("title")) patch.title = String(form.get("title"));
       if (form.has("description")) patch.description = String(form.get("description"));

@@ -1,0 +1,1 @@
+ALTER TABLE "submissions" ADD COLUMN "files" jsonb DEFAULT '[]' NOT NULL;

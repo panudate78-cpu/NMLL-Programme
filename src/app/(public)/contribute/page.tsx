@@ -18,7 +18,7 @@ export default function ContributePage() {
         the archive team before anything is added — nothing appears publicly on its own.
       </p>
       <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
-        <ContributeForm />
+        <ContributeForm blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
       </div>
       <p className="mt-6 text-sm text-navy-950/55">
         Prefer email? Write to us via the{" "}

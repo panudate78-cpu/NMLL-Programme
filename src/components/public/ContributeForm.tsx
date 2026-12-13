@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { uploadFilesToBlob } from "@/lib/client-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,10 +20,12 @@ const TYPES = [
   { value: "video", label: "Video (external link only)" },
 ];
 
-export function ContributeForm() {
+export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean }) {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [type, setType] = useState("photograph");
+  const [chosen, setChosen] = useState<File[]>([]);
+  const [uploadNote, setUploadNote] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,16 +34,27 @@ export function ContributeForm() {
       const form = e.currentTarget;
       const fd = new FormData(form);
       fd.set("type", type);
+      if (blobEnabled && chosen.length > 0) {
+        // Files go straight to durable cloud storage; this request only
+        // carries the resulting URLs (tiny body, safe for any batch size).
+        fd.delete("file");
+        const stored = await uploadFilesToBlob(chosen, "contributions", (d, total) =>
+          setUploadNote(`Uploading ${d} of ${total} files…`),
+        );
+        fd.set("files", JSON.stringify(stored));
+      }
       const res = await fetch("/api/submissions", { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Something went wrong — please try again.");
       setDone(true);
       form.reset();
+      setChosen([]);
       toast.success("Thank you — your contribution has been received for review.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Submission failed");
     } finally {
       setSubmitting(false);
+      setUploadNote("");
     }
   }
 
@@ -117,11 +131,25 @@ export function ContributeForm() {
         </div>
       ) : (
         <div className="space-y-2">
-          <Label htmlFor="file">File (optional for stories and memories)</Label>
-          <Input id="file" name="file" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv" />
+          <Label htmlFor="file">
+            {blobEnabled
+              ? "Files (optional for stories and memories)"
+              : "File (optional for stories and memories)"}
+          </Label>
+          <Input
+            id="file"
+            name="file"
+            type="file"
+            multiple={blobEnabled}
+            accept="image/*,.pdf,.doc,.docx,.txt,.csv"
+            onChange={(e) => setChosen(Array.from(e.target.files ?? []))}
+          />
           <p className="text-xs text-navy-950/50">
-            Photographs, scans and documents up to 50 MB. Stories and memories can be sent without a
-            file.
+            {blobEnabled
+              ? "Select as many photographs, scans or documents as you like — up to 50 MB each."
+              : "Photographs, scans and documents up to 50 MB."}{" "}
+            Stories and memories can be sent without files.
+            {chosen.length > 1 ? ` ${chosen.length} files selected.` : ""}
           </p>
         </div>
       )}
@@ -163,7 +191,7 @@ export function ContributeForm() {
       </p>
 
       <Button type="submit" disabled={submitting} className="w-full md:w-auto">
-        {submitting ? "Sending…" : "Send contribution"}
+        {submitting ? uploadNote || "Sending…" : "Send contribution"}
       </Button>
     </form>
   );

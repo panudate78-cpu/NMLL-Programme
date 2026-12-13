@@ -136,6 +136,27 @@ data/                    # local PGlite database (gitignored)
 Legacy URLs (`/archive/...`, `/programme`, `/library`) redirect to their `/admin/...`
 equivalents.
 
+## Attachments & file storage
+
+Files (contributions, photographs, documents, sponsor logos) are stored **client-direct in
+Vercel Blob** — durable, instance-independent storage that survives Vercel's `/tmp` recycling:
+
+- The browser uploads straight to Blob via `upload()` from `@vercel/blob/client`, authorised
+  by a short-lived token minted by `POST /api/upload` (`handleUpload`). Only the resulting
+  URLs are sent to our API routes — request bodies stay tiny (serverless request bodies are
+  capped at 4.5 MB, so a batch of photos can never travel through a function).
+- **To enable:** Vercel Dashboard → Storage → create a *Blob* store → connect it to this
+  project (Vercel injects `BLOB_READ_WRITE_TOKEN` automatically) → **redeploy**. The public
+  Contribute page reads the flag at build time.
+- **Until then** every upload falls back to local disk (`saveUpload`). On Vercel that is
+  `/tmp`, which is wiped whenever the instance recycles — fine for trying things out, not
+  for anything you want to keep.
+- **Batches:** with Blob connected, the Contribute form and the admin Photos/Documents
+  dialogs accept many files at once (up to 200 per submission, 50 MB each). Approving a
+  photo/document submission creates **one archive record per attached file**.
+- Moderation is unchanged: every submission lands in the queue first, nothing becomes an
+  archive record or public automatically.
+
 ## Programme Builder
 
 Admin-only. Every programme is **generated from the archive**, then edited in place — no

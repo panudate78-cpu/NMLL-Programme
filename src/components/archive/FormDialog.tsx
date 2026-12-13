@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { uploadFilesToBlob } from "@/lib/client-upload";
 import type { EntityConfig, EntityField } from "@/lib/entities";
 import { cn } from "@/lib/utils";
 
@@ -46,12 +48,29 @@ function initialValues(config: EntityConfig, row: Row | null): Row {
 
 export function FormDialog({ config, row, onClose, onSaved }: Props) {
   const [values, setValues] = useState<Row>(() => initialValues(config, row));
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [blobReady, setBlobReady] = useState(false);
+  const [uploadNote, setUploadNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const isEdit = Boolean(row);
   const set = (name: string, v: unknown) => setValues((prev) => ({ ...prev, [name]: v }));
+
+  // Ask the server whether direct-to-storage uploads are configured (a Blob
+  // store is connected) — that enables multi-file selection in this dialog.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/upload")
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d: { enabled?: boolean }) => {
+        if (alive) setBlobReady(Boolean(d.enabled));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,25 +86,63 @@ export function FormDialog({ config, row, onClose, onSaved }: Props) {
       const hasFile = config.fields.some((f) => f.type === "file");
       const useMultipart = hasFile || config.upload;
 
-      let res: Response;
+      let data: Row = {};
+      let created = 0;
       if (useMultipart) {
         const fd = new FormData();
         for (const f of config.fields) {
           const v = values[f.name];
-          if (f.type === "file") {
-            if (file) fd.append("file", file);
-            continue;
-          }
+          if (f.type === "file") continue;
           if (f.type === "checkbox") {
             fd.append(f.name, v ? "true" : "false");
             continue;
           }
           fd.append(f.name, v === null || v === undefined ? "" : String(v));
         }
-        res = await fetch(isEdit ? `${config.endpoint}/${row!.id}` : config.endpoint, {
-          method: isEdit ? "PATCH" : "POST",
-          body: fd,
-        });
+        if (files.length > 0 && blobReady) {
+          // Direct-to-storage: file bytes go straight to Vercel Blob and only
+          // the resulting URLs ride along in these (tiny) requests.
+          const uploaded = await uploadFilesToBlob(files, config.key, (d, total) =>
+            setUploadNote(`Uploading ${d} of ${total} files…`),
+          );
+          if (isEdit || uploaded.length === 1) {
+            const u = uploaded[0];
+            fd.set("filepath", u.url);
+            fd.set("originalFilename", u.originalFilename);
+            fd.set("mimeType", u.mimeType);
+            const r = await fetch(isEdit ? `${config.endpoint}/${row!.id}` : config.endpoint, {
+              method: isEdit ? "PATCH" : "POST",
+              body: fd,
+            });
+            data = (await r.json().catch(() => ({}))) as Row;
+            if (!r.ok) throw new Error(String(data.error ?? `Request failed (${r.status})`));
+          } else {
+            // Bulk create: one archive record per uploaded file.
+            for (let i = 0; i < uploaded.length; i++) {
+              const u = uploaded[i];
+              fd.set("filepath", u.url);
+              fd.set("originalFilename", u.originalFilename);
+              fd.set("mimeType", u.mimeType);
+              const r = await fetch(config.endpoint, { method: "POST", body: fd });
+              const body = (await r.json().catch(() => ({}))) as Row;
+              if (!r.ok) {
+                throw new Error(
+                  String(body.error ?? `Upload ${i + 1} of ${uploaded.length} failed (${r.status})`),
+                );
+              }
+              data = body;
+              created = i + 1;
+            }
+          }
+        } else {
+          if (files[0]) fd.append("file", files[0]);
+          const r = await fetch(isEdit ? `${config.endpoint}/${row!.id}` : config.endpoint, {
+            method: isEdit ? "PATCH" : "POST",
+            body: fd,
+          });
+          data = (await r.json().catch(() => ({}))) as Row;
+          if (!r.ok) throw new Error(String(data.error ?? `Request failed (${r.status})`));
+        }
       } else {
         const body: Row = {};
         for (const f of config.fields) {
@@ -96,15 +153,16 @@ export function FormDialog({ config, row, onClose, onSaved }: Props) {
             body[f.name] = n === "" ? null : Number(n);
           } else body[f.name] = values[f.name] ?? "";
         }
-        res = await fetch(isEdit ? `${config.endpoint}/${row!.id}` : config.endpoint, {
+        const r = await fetch(isEdit ? `${config.endpoint}/${row!.id}` : config.endpoint, {
           method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
+        data = (await r.json().catch(() => ({}))) as Row;
+        if (!r.ok) throw new Error(String(data.error ?? `Request failed (${r.status})`));
       }
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+      if (created > 1) toast.success(`Added ${created} ${config.plural}`);
       onSaved(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -150,11 +208,19 @@ export function FormDialog({ config, row, onClose, onSaved }: Props) {
             <Input
               type="file"
               accept={f.accept}
+              multiple={config.uploadMultiple && blobReady}
               className="cursor-pointer"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
             />
-            {file && <span className="shrink-0 text-xs text-muted-foreground">{file.name}</span>}
-            {!file && row && String(row.filepath ?? row.logo ?? "") ? (
+            {files.length > 1 ? (
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {files.length} files selected
+              </span>
+            ) : files.length === 1 ? (
+              <span className="shrink-0 truncate text-xs text-muted-foreground">
+                {files[0].name}
+              </span>
+            ) : row && String(row.filepath ?? row.logo ?? "") ? (
               <span className="shrink-0 text-xs text-muted-foreground">current file kept</span>
             ) : null}
           </div>
@@ -251,7 +317,11 @@ export function FormDialog({ config, row, onClose, onSaved }: Props) {
             </Button>
             <Button type="submit" disabled={saving}>
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {isEdit ? "Save changes" : `Add ${config.singular.toLowerCase()}`}
+              {saving && uploadNote
+                ? uploadNote
+                : isEdit
+                  ? "Save changes"
+                  : `Add ${config.singular.toLowerCase()}`}
             </Button>
           </DialogFooter>
         </form>
