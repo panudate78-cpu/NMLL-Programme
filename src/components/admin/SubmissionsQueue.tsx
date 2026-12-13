@@ -21,6 +21,7 @@ const TYPE_LABELS: Record<string, string> = {
   newspaper: "Newspaper article",
   document: "Historical document",
   "sponsor-info": "Sponsor information",
+  "sponsor-enquiry": "Sponsorship enquiry",
   video: "Video link",
   contact: "Contact message",
 };
@@ -176,6 +177,7 @@ export function SubmissionsQueue({
                   </CardTitle>
                   <CardDescription>
                     From {String(row.contributorName || "Anonymous")} · {String(row.email)}
+                    {row.phone ? <> · {String(row.phone)}</> : null}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">

@@ -226,6 +226,8 @@ export const submissions = pgTable(
     type: text("type").notNull().default("document"),
     contributorName: text("contributor_name").notNull().default(""),
     email: text("email").notNull().default(""),
+    // Phone — captured for sponsorship enquiries so the league can call back.
+    phone: text("phone").notNull().default(""),
     year: integer("year"),
     title: text("title").notNull().default(""),
     description: text("description").notNull().default(""),
