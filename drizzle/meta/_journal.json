@@ -29,6 +29,13 @@
       "when": 1797194800000,
       "tag": "0003_submission-phone",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797201600000,
+      "tag": "0004_sponsor-year",
+      "breakpoints": true
     }
   ]
 }

@@ -92,7 +92,7 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: "newspaper", label: "Newspaper article" },
   { value: "programme", label: "Programme scan" },
   { value: "team-sheet", label: "Team sheet" },
-  { value: "sponsor-info", label: "Sponsor information" },
+  { value: "sponsor-info", label: "Sponsor details (past and present)" },
   { value: "volunteer-info", label: "Volunteer information" },
   { value: "other", label: "Other document" },
 ];
@@ -286,6 +286,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     emptyHint: "No sponsors yet. Sponsor pages in the programme are built from this list.",
     fields: [
       { name: "businessName", label: "Business name", type: "text", required: true, span: 2 },
+      yearField,
       { name: "contactName", label: "Contact name", type: "text" },
       { name: "email", label: "Email", type: "text", placeholder: "contact@example.co.uk" },
       { name: "phone", label: "Phone", type: "text" },
@@ -300,6 +301,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     ],
     columns: [
       { name: "businessName", label: "Business" },
+      { name: "year", label: "Year", render: "year" },
       { name: "sponsorshipPackage", label: "Package", render: "badge" },
       { name: "amount", label: "Amount", render: "money" },
       { name: "paid", label: "Payment", render: "status" },

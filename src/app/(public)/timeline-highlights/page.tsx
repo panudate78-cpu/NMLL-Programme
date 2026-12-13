@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { timelineEvents } from "@/db/schema";
+import { sponsors, timelineEvents } from "@/db/schema";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,14 @@ export default async function TimelineHighlightsPage() {
     .where(eq(timelineEvents.visibility, "future_public"))
     .orderBy(desc(timelineEvents.year))
     .limit(50);
+  // Past and present sponsors approved for publication — business name and
+  // year only; contact details never leave the admin archive.
+  const sponsorRows = await db
+    .select({ id: sponsors.id, businessName: sponsors.businessName, year: sponsors.year })
+    .from(sponsors)
+    .where(eq(sponsors.visibility, "future_public"))
+    .orderBy(asc(sponsors.year), asc(sponsors.businessName))
+    .limit(200);
 
   return (
     <div className="relative overflow-hidden">
@@ -65,6 +73,29 @@ export default async function TimelineHighlightsPage() {
             ))}
           </ol>
         )}
+
+        {sponsorRows.length > 0 ? (
+          <div className="mt-14 border-t border-navy-950/10 pt-10">
+            <div className="text-xs font-semibold tracking-widest text-gold uppercase">Sponsors</div>
+            <h2 className="mt-2 font-display text-xl font-semibold">With thanks to our sponsors</h2>
+            <p className="mt-2 text-sm leading-relaxed text-navy-950/70">
+              Businesses who have backed New Malden Little League — past and present.
+            </p>
+            <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+              {sponsorRows.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex items-baseline justify-between gap-4 border-b border-navy-950/5 py-2 text-[15px]"
+                >
+                  <span className="font-medium text-navy-950">{s.businessName}</span>
+                  {s.year ? (
+                    <span className="shrink-0 text-xs text-navy-950/45">{String(s.year)}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </div>
   );
