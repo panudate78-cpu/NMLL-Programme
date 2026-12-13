@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { fileUrl } from "@/lib/file-url";
+import { AddToProgrammeDialog } from "./AddToProgrammeDialog";
 import { formatDate } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
@@ -32,6 +33,18 @@ const STATUS_BADGE: Record<string, { label: string; variant: "success" | "second
   approved: { label: "Approved", variant: "success" },
   rejected: { label: "Rejected", variant: "danger" },
 };
+
+/** Types with a second review: the "Add to programme" button. */
+const PROGRAMME_TYPES = new Set([
+  "photograph",
+  "programme-scan",
+  "team-sheet",
+  "newspaper",
+  "document",
+  "story",
+  "memory",
+  "sponsor-info",
+]);
 
 function fileLinks(row: Row): { href: string; name: string }[] {
   const files = Array.isArray(row.files) ? (row.files as Record<string, unknown>[]) : [];
@@ -64,6 +77,7 @@ export function SubmissionsQueue({
   const router = useRouter();
   const [busy, setBusy] = useState<number | null>(null);
   const [notes, setNotes] = useState<Record<number, string>>({});
+  const [progRow, setProgRow] = useState<Row | null>(null);
 
   async function act(id: number, action: "approve" | "reject" | "reset" | "delete") {
     setBusy(id);
@@ -121,7 +135,8 @@ export function SubmissionsQueue({
           <h1 className="font-display text-2xl font-semibold tracking-tight">Submissions</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Every contribution from the public website enters this queue first. Nothing becomes an
-            archive record — or anything public — until you approve it.
+            archive record — or anything public — until you approve it. Approved contributions then
+            get a second review: <span className="font-medium">Add to programme</span>.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             <span className="font-medium">Safeguarding cut-off:</span> names may stay in material
@@ -177,6 +192,9 @@ export function SubmissionsQueue({
                         <Badge variant={row.permissionGranted ? "success" : "danger"}>
                           {row.permissionGranted ? "Permission granted" : "No publication permission"}
                         </Badge>
+                      ) : null}
+                      {row.programmeAddedAt ? (
+                        <Badge variant="gold">In programme</Badge>
                       ) : null}
                     </div>
                     <span className="text-xs text-muted-foreground">{formatDate(Number(row.createdAt))}</span>
@@ -251,6 +269,20 @@ export function SubmissionsQueue({
                         Approve
                       </Button>
                     ) : null}
+                    {status === "approved" && PROGRAMME_TYPES.has(String(row.type)) ? (
+                      <Button
+                        size="sm"
+                        variant="gold"
+                        onClick={() => setProgRow(row)}
+                        title={
+                          row.programmeAddedAt
+                            ? "Already in the programme — add more pictures if needed"
+                            : "Second review: add this contribution to the Programme Builder"
+                        }
+                      >
+                        {row.programmeAddedAt ? "Add more to programme" : "Add to programme"}
+                      </Button>
+                    ) : null}
                     {status !== "rejected" ? (
                       <Button
                         size="sm"
@@ -275,6 +307,17 @@ export function SubmissionsQueue({
           })}
         </div>
       )}
+
+      {progRow ? (
+        <AddToProgrammeDialog
+          row={progRow}
+          onClose={() => setProgRow(null)}
+          onDone={() => {
+            setProgRow(null);
+            router.refresh();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
