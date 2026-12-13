@@ -10,6 +10,7 @@ import {
   Trophy,
   Video,
 } from "lucide-react";
+import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 const LOOKING_FOR = [
   { icon: Camera, label: "Team photographs and action shots" },
@@ -41,18 +42,18 @@ const WHO_WE_WANT = [
 export default function HomePage() {
   return (
     <>
-      {/* Header banner — the NMLL Archive logo, scaled for desktop, tablet and mobile */}
+      {/* Header banner — the NMLL Archive logo, compact so the page opens on the content */}
       <section className="border-b border-navy-950/10 bg-white">
-        <div className="mx-auto max-w-4xl px-5 pt-10 pb-14 md:px-8 md:pt-14 md:pb-16">
+        <div className="mx-auto max-w-4xl px-5 pt-8 pb-12 md:px-8 md:pt-10 md:pb-14">
           <Image
             src="/nmll-archive-logo.webp"
             alt="NMLL Archive — preserving the history of New Malden Little League, established 1978"
             width={3448}
             height={1248}
             priority
-            className="mx-auto h-auto w-full max-w-2xl"
+            className="mx-auto h-auto w-full max-w-[320px] md:max-w-md"
           />
-          <div className="mx-auto mt-10 max-w-2xl text-center">
+          <div className="mx-auto mt-8 max-w-2xl text-center">
             <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
               Since 1978 · Preparing for the 50th Anniversary, 2028
             </p>
@@ -84,9 +85,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Finals day — real NMLL football from last season */}
+      <section className="border-b border-navy-950/10 bg-white">
+        <div className="mx-auto max-w-5xl px-6 pt-6 pb-8 md:pt-8 md:pb-10">
+          <div className="relative overflow-hidden rounded-2xl">
+            <Image
+              src="/finals-day-presentation.webp"
+              alt="Finals day — Senior League winners collect their trophies beside the New Malden Little League gazebos"
+              width={1600}
+              height={1146}
+              className="h-[48vw] max-h-[440px] min-h-[200px] w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/5 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
+                Finals day
+              </p>
+              <p className="mt-1 font-display text-base text-white md:text-lg">
+                Last season&apos;s Senior League winners
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 50th Anniversary Celebration, summer 2028 */}
-      <section className="bg-navy-950 text-white">
-        <div className="mx-auto max-w-5xl px-6 py-16">
+      <section className="relative overflow-hidden bg-navy-950 text-white">
+        <PhotoBacking tone="dark" opacity={0.28} />
+        <div className="relative mx-auto max-w-5xl px-6 py-16">
           <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
             50th Anniversary Celebration · Summer 2028
           </p>
@@ -116,29 +142,33 @@ export default function HomePage() {
       </section>
 
       {/* What we're looking for */}
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="font-display text-2xl font-semibold">What we&apos;re looking for</h2>
-        <p className="mt-2 max-w-2xl text-navy-950/65">
-          We would love to hear from anyone who has been involved with the league since its
-          formation in 1978. Every contribution is reviewed by the archive team before it is added —
-          nothing is published automatically, and safeguarding always comes first.
-        </p>
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LOOKING_FOR.map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="flex items-center gap-3 rounded-xl border border-navy-950/10 bg-white p-4"
-            >
-              <Icon size={18} className="shrink-0 text-gold" />
-              <span className="text-sm font-medium">{label}</span>
-            </div>
-          ))}
+      <section className="relative overflow-hidden">
+        <PhotoBacking tone="warm" opacity={0.13} />
+        <div className="relative mx-auto max-w-5xl px-6 py-16">
+          <h2 className="font-display text-2xl font-semibold">What we&apos;re looking for</h2>
+          <p className="mt-2 max-w-2xl text-navy-950/65">
+            We would love to hear from anyone who has been involved with the league since its
+            formation in 1978. Every contribution is reviewed by the archive team before it is added —
+            nothing is published automatically, and safeguarding always comes first.
+          </p>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {LOOKING_FOR.map(({ icon: Icon, label }) => (
+              <div
+                key={label}
+                className="flex items-center gap-3 rounded-xl border border-navy-950/10 bg-white p-4"
+              >
+                <Icon size={18} className="shrink-0 text-gold" />
+                <span className="text-sm font-medium">{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Who we'd particularly like to hear from */}
-      <section className="border-y border-navy-950/10 bg-white/70">
-        <div className="mx-auto max-w-5xl px-6 py-16">
+      <section className="relative overflow-hidden border-y border-navy-950/10 bg-white/70">
+        <PhotoBacking tone="white" opacity={0.13} />
+        <div className="relative mx-auto max-w-5xl px-6 py-16">
           <h2 className="font-display text-2xl font-semibold">
             We&apos;d particularly like to hear from
           </h2>
@@ -194,9 +224,56 @@ export default function HomePage() {
         </p>
       </section>
 
+      {/* Sponsorship — the programme and the costs of running the league */}
+      <section className="border-t border-navy-950/10 bg-white">
+        <div className="mx-auto max-w-5xl px-6 py-16">
+          <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+            Support the league
+          </p>
+          <h2 className="mt-3 font-display text-2xl font-semibold">
+            Help pay for the Programme — and the game itself
+          </h2>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-navy-950/65">
+            We are looking for sponsors to help pay for the 50th Anniversary Programme — sponsors
+            receive their own section in the programme — and to help with the other costs related
+            to running the whole organisation: kits, equipment and everything it takes to keep New
+            Malden Little League playing.
+          </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-gold/40 bg-gold/5 p-6">
+              <BookOpen size={18} className="text-gold" />
+              <h3 className="mt-3 font-display text-lg font-semibold">A section in the Programme</h3>
+              <p className="mt-2 text-sm leading-relaxed text-navy-950/70">
+                Sponsors help cover the cost of the official NMLL 50th Anniversary Programme and
+                receive their own section inside it — a lasting place in the league&apos;s history.
+              </p>
+            </div>
+            <div className="rounded-xl border border-navy-950/10 bg-white p-6">
+              <HeartHandshake size={18} className="text-gold" />
+              <h3 className="mt-3 font-display text-lg font-semibold">
+                Kits, equipment &amp; running costs
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-navy-950/70">
+                Contributions also help with the other costs of running the whole organisation —
+                kits, equipment and the day-to-day of grassroots football for another generation.
+              </p>
+            </div>
+          </div>
+          <div className="mt-8">
+            <a
+              href="mailto:website.nmll@gmail.com?subject=NMLL%20sponsorship"
+              className="inline-flex items-center gap-2 rounded-full bg-navy-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy-900"
+            >
+              <Mail size={15} /> Enquire about sponsorship
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
-      <section className="border-t border-navy-950/10 bg-white/70">
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center">
+      <section className="relative overflow-hidden border-t border-navy-950/10 bg-white/70">
+        <PhotoBacking tone="white" opacity={0.14} />
+        <div className="relative mx-auto max-w-3xl px-6 py-16 text-center">
           <h2 className="font-display text-3xl font-semibold">Have something to share?</h2>
           <p className="mx-auto mt-3 max-w-xl text-navy-950/65">
             Memories, photographs, videos or historical items relating to New Malden Little League
