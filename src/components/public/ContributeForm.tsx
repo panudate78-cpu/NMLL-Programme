@@ -36,12 +36,16 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 // The direct-to-storage leg can stall silently (the Blob client retries
 // transient errors up to 10 times with backoff — minutes of dead air), and a
 // wedged serverless call never resolves on its own. Cap both so the button
-// always moves: storage gets 30 s before we fall back, the final POST45 s.
+// always moves: storage gets 30 s before we give up, the final POST45 s.
 const BLOB_UPLOAD_TIMEOUT_MS = 30_000;
 const SUBMIT_TIMEOUT_MS = 45_000;
-// Serverless request bodies are capped at 4.5 MB — keep the direct-send
-// fallback comfortably under it (multipart overhead included).
-const DIRECT_FALLBACK_MAX_BYTES = 4 * 1024 * 1024;
+// Serverless request bodies are capped at 4.5 MB — keep direct sending
+// comfortably under it (multipart overhead included). Small contributions
+// (the common case) skip the storage round trip entirely and travel inside
+// the single POST: one request instead of token + upload + submit, which is
+// what makes a 248 KB file feel instant. Batches over this limit go
+// straight to Blob storage client-side, where size is uncapped.
+const DIRECT_MAX_BYTES = 4 * 1024 * 1024;
 
 export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean }) {
   const [submitting, setSubmitting] = useState(false);
@@ -57,11 +61,17 @@ export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean 
       const form = e.currentTarget;
       const fd = new FormData(form);
       fd.set("type", type);
-      if (blobEnabled && chosen.length > 0) {
-        // Files go straight to durable cloud storage; this request only
-        // carries the resulting URLs (tiny body, safe for any batch size).
-        // The note appears immediately so the button never sits dead on
-        // "Sending…" while the first bytes are in the air.
+      const totalBytes = chosen.reduce((n, f) => n + f.size, 0);
+      if (chosen.length > 0 && totalBytes <= DIRECT_MAX_BYTES) {
+        // Small contributions ride inside this one POST — the server stores
+        // them durably (Blob when linked). One round trip instead of
+        // token + upload + submit, so small files send almost instantly.
+        setUploadNote(chosen.length > 1 ? "Sending your files…" : "Sending your file…");
+      } else if (blobEnabled && chosen.length > 0) {
+        // Over the request cap: bytes go straight to durable cloud storage;
+        // this request only carries the resulting URLs (tiny body, safe for
+        // any batch size). The note appears immediately so the button never
+        // sits dead on "Sending…" while the first bytes are in the air.
         setUploadNote(chosen.length > 1 ? "Uploading your files…" : "Uploading your file…");
         try {
           const stored = await withTimeout(
@@ -74,18 +84,10 @@ export function ContributeForm({ blobEnabled = false }: { blobEnabled?: boolean 
           fd.delete("file");
           fd.set("files", JSON.stringify(stored));
         } catch (blobErr) {
-          // Storage stalled or failed — send the bytes through the form
-          // itself when they fit under the request cap. The server saves
-          // these to its own filesystem, so this path never touches Blob.
-          const totalBytes = chosen.reduce((n, f) => n + f.size, 0);
-          if (totalBytes > DIRECT_FALLBACK_MAX_BYTES) {
-            throw new Error(
-              "Uploading your files is taking too long, and they are too large to send any other way — please try again in a moment, or send fewer or smaller files.",
-            );
-          }
-          console.warn("Direct-to-storage upload failed; falling back to form upload", blobErr);
-          setUploadNote("Sending your files…");
-          // The form's own `file` parts are still in `fd` — they go with the request.
+          console.warn("Direct-to-storage upload failed", blobErr);
+          throw new Error(
+            "Uploading your files is taking too long, and they are too large to send any other way — please try again in a moment, or send fewer or smaller files.",
+          );
         }
       }
       const res = await withTimeout(
