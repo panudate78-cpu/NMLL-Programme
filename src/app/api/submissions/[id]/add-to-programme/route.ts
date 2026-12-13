@@ -64,6 +64,7 @@ export async function POST(req: Request, ctx: Ctx) {
               originalFilename: saved.originalFilename,
               mimeType: saved.mimeType,
               includeInProgramme: true,
+              sourceSubmissionId: sub.id,
               visibility: "admin_only",
             })
             .returning()
