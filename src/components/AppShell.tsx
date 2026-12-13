@@ -1,0 +1,150 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import {
+  Camera,
+  FolderCheck,
+  LayoutDashboard,
+  Library,
+  ScrollText,
+  Ticket,
+  UserSquare2,
+  HeartHandshake,
+  FileText,
+  PenTool,
+  BookOpen,
+} from "lucide-react";
+import { GlobalSearch } from "./GlobalSearch";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: ReactNode;
+}
+
+const ARCHIVE: NavItem[] = [
+  { href: "/archive/photos", label: "Photographs", icon: <Camera size={15} /> },
+  { href: "/archive/timeline", label: "Timeline", icon: <ScrollText size={15} /> },
+  { href: "/archive/stories", label: "Stories", icon: <HeartHandshake size={15} /> },
+  { href: "/archive/people", label: "People", icon: <UserSquare2 size={15} /> },
+  { href: "/archive/sponsors", label: "Sponsors", icon: <Ticket size={15} /> },
+  { href: "/archive/documents", label: "Documents", icon: <FileText size={15} /> },
+];
+
+const PROGRAMME: NavItem[] = [
+  { href: "/programme-assets", label: "Programme Assets", icon: <FolderCheck size={15} /> },
+  { href: "/programme", label: "Programme Builder", icon: <PenTool size={15} /> },
+];
+
+function NavSection({ title, items, pathname }: { title: string; items: NavItem[]; pathname: string }) {
+  return (
+    <div className="mb-5">
+      <div className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-white/35 uppercase">
+        {title}
+      </div>
+      <nav className="flex flex-col gap-0.5">
+        {items.map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
+                active
+                  ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_#b8860b] text-white"
+                  : "text-white/60 hover:bg-white/5 hover:text-white/90",
+              )}
+            >
+              <span className={cn("shrink-0", active ? "text-gold" : "text-white/40")}>{item.icon}</span>
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-navy-950/40 bg-navy-950 text-white">
+        <Link href="/" className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-gold font-display text-sm font-bold text-gold">
+            50
+          </div>
+          <div className="min-w-0">
+            <div className="truncate font-display text-[13px] leading-tight font-semibold">
+              New Malden Little League
+            </div>
+            <div className="truncate text-[10px] tracking-wider text-white/45 uppercase">
+              Anniversary Archive
+            </div>
+          </div>
+        </Link>
+
+        <div className="flex-1 overflow-y-auto px-2.5 pt-4">
+          <nav className="mb-5 flex flex-col gap-0.5">
+            <Link
+              href="/"
+              className={cn(
+                "flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
+                pathname === "/"
+                  ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_#b8860b]"
+                  : "text-white/60 hover:bg-white/5 hover:text-white/90",
+              )}
+            >
+              <span className={pathname === "/" ? "text-gold" : "text-white/40"}>
+                <LayoutDashboard size={15} />
+              </span>
+              Dashboard
+            </Link>
+            <Link
+              href="/library"
+              className={cn(
+                "flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
+                pathname.startsWith("/library")
+                  ? "bg-white/10 text-white shadow-[inset_2px_0_0_0_#b8860b]"
+                  : "text-white/60 hover:bg-white/5 hover:text-white/90",
+              )}
+            >
+              <span className={pathname.startsWith("/library") ? "text-gold" : "text-white/40"}>
+                <Library size={15} />
+              </span>
+              Search &amp; Library
+            </Link>
+          </nav>
+
+          <NavSection title="Archive" items={ARCHIVE} pathname={pathname} />
+          <NavSection title="Programme" items={PROGRAMME} pathname={pathname} />
+        </div>
+
+        <div className="border-t border-white/10 px-4 py-3 text-[10px] leading-relaxed text-white/35">
+          <div className="flex items-center gap-1.5 font-medium text-white/55">
+            <BookOpen size={11} /> Single source of truth
+          </div>
+          <div className="mt-1">SQLite · local files · since 1978</div>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-4 border-b border-border bg-card/80 px-6 backdrop-blur">
+          <GlobalSearch />
+          <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="hidden md:inline">50th Anniversary Project</span>
+            <span className="rounded-full border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-gold-foreground uppercase">
+              Est. 1978
+            </span>
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto">{children}</main>
+      </div>
+    </div>
+  );
+}
