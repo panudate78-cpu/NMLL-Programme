@@ -1,37 +1,62 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
-  sqliteTable,
+  pgTable,
+  serial,
   text,
   uniqueIndex,
-} from "drizzle-orm/sqlite-core";
+} from "drizzle-orm/pg-core";
 
 /**
- * NMLL 50th Anniversary Archive — SQLite schema (Drizzle ORM)
+ * NMLL 50th Anniversary Archive — Postgres schema (Drizzle ORM).
  *
  * One source of truth. Every archive record is entered once and can then be
- * pulled into programme pages, timeline spreads, sponsor pages and the
- * generated website content.
+ * pulled into programme pages, timeline spreads, sponsor pages and — after the
+ * 2028 anniversary — the future public archive.
+ *
+ * Dialect: Postgres everywhere.
+ *   - Local development: embedded Postgres file via PGlite (data/nmll.pglite)
+ *   - Production (Vercel): Neon Postgres via DATABASE_URL
+ *
+ * VISIBILITY (safeguarding)
+ * Every content record carries a visibility status, defaulting to admin_only:
+ *   admin_only    — private to the admin system (default)
+ *   programme     — designated for the 50th Anniversary Programme
+ *   future_public — approved for the public archive AFTER the anniversary
+ * Nothing is ever public automatically. The public website only ever reads
+ * future_public rows.
  */
 
-const now = sql`(unixepoch())`;
+export type Visibility = "admin_only" | "programme" | "future_public";
+
+export const VISIBILITIES: { value: Visibility; label: string }[] = [
+  { value: "admin_only", label: "Admin Only" },
+  { value: "programme", label: "Programme Only" },
+  { value: "future_public", label: "Future Public Archive" },
+];
+
+/** Unix seconds (integer) — shared by every timestamp in the archive. */
+const now = sql`floor(extract(epoch from now()))::int`;
+
+const visibilityCol = () =>
+  text("visibility").notNull().default("admin_only");
 
 // ─── Timeline events ────────────────────────────────────────────────────────
-export const timelineEvents = sqliteTable(
+export const timelineEvents = pgTable(
   "timeline_events",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     year: integer("year").notNull(),
     month: integer("month"),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
     decade: text("decade").notNull(),
     source: text("source").default(""),
-    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    featured: boolean("featured").notNull().default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
@@ -39,10 +64,10 @@ export const timelineEvents = sqliteTable(
 );
 
 // ─── Photos ─────────────────────────────────────────────────────────────────
-export const photos = sqliteTable(
+export const photos = pgTable(
   "photos",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     title: text("title").notNull(),
     // Legacy / original capture year. May be unknown.
     year: integer("year"),
@@ -58,10 +83,9 @@ export const photos = sqliteTable(
     filepath: text("filepath").notNull().default(""),
     originalFilename: text("original_filename").default(""),
     mimeType: text("mime_type").default(""),
-    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    featured: boolean("featured").notNull().default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
@@ -73,10 +97,10 @@ export const photos = sqliteTable(
 );
 
 // ─── Documents (newspaper articles, scans, team sheets, programmes) ─────────
-export const documents = sqliteTable(
+export const documents = pgTable(
   "documents",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     title: text("title").notNull(),
     year: integer("year"),
     documentType: text("document_type").notNull().default("newspaper"),
@@ -85,9 +109,8 @@ export const documents = sqliteTable(
     filepath: text("filepath").notNull().default(""),
     originalFilename: text("original_filename").default(""),
     mimeType: text("mime_type").default(""),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
@@ -95,18 +118,17 @@ export const documents = sqliteTable(
 );
 
 // ─── Stories / memories ─────────────────────────────────────────────────────
-export const stories = sqliteTable(
+export const stories = pgTable(
   "stories",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     title: text("title").notNull(),
     year: integer("year"),
     submittedBy: text("submitted_by").notNull().default(""),
     storyText: text("story_text").notNull().default(""),
-    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    featured: boolean("featured").notNull().default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
@@ -114,10 +136,10 @@ export const stories = sqliteTable(
 );
 
 // ─── People ─────────────────────────────────────────────────────────────────
-export const people = sqliteTable(
+export const people = pgTable(
   "people",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull().default(""),
     // Free text, e.g. "1978 – 1986"
@@ -125,46 +147,103 @@ export const people = sqliteTable(
     // "Player", "Manager", "Coach", "Committee Member", "Volunteer", "Referee", "Sponsor"
     role: text("role").notNull().default("Player"),
     notes: text("notes").notNull().default(""),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    // People records frequently name children — admin_only unless explicitly approved.
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
-  (t) => [
-    index("people_role_idx").on(t.role),
-    index("people_last_idx").on(t.lastName),
-  ],
+  (t) => [index("people_role_idx").on(t.role), index("people_last_idx").on(t.lastName)],
 );
 
 // ─── Sponsors ───────────────────────────────────────────────────────────────
-export const sponsors = sqliteTable(
+export const sponsors = pgTable(
   "sponsors",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     businessName: text("business_name").notNull(),
     contactName: text("contact_name").notNull().default(""),
     email: text("email").notNull().default(""),
     phone: text("phone").notNull().default(""),
     sponsorshipPackage: text("sponsorship_package").notNull().default("Bronze"),
     amount: integer("amount").notNull().default(0), // pence
-    paid: integer("paid", { mode: "boolean" }).notNull().default(false),
-    advertReceived: integer("advert_received", { mode: "boolean" }).notNull().default(false),
+    paid: boolean("paid").notNull().default(false),
+    advertReceived: boolean("advert_received").notNull().default(false),
     logo: text("logo").notNull().default(""),
     website: text("website").notNull().default(""),
     notes: text("notes").notNull().default(""),
-    includeInProgramme: integer("include_in_programme", { mode: "boolean" })
-      .notNull()
-      .default(false),
+    includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    // Contact details live here — admin_only unless the club approves business-only publication.
+    visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
   (t) => [index("sponsors_package_idx").on(t.sponsorshipPackage)],
 );
 
+// ─── Videos (external links only — never files) ─────────────────────────────
+/**
+ * Videos are NOT stored in the database or hosted locally. Only the link is
+ * kept (YouTube, Google Drive, OneDrive…). Playback happens on the provider.
+ */
+export const videos = pgTable(
+  "videos",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    year: integer("year"),
+    description: text("description").notNull().default(""),
+    url: text("url").notNull().default(""),
+    contributor: text("contributor").notNull().default(""),
+    visibility: visibilityCol(),
+    createdAt: integer("created_at").notNull().default(now),
+    updatedAt: integer("updated_at").notNull().default(now),
+  },
+  (t) => [index("videos_year_idx").on(t.year)],
+);
+
+// ─── Contribution submissions (public intake → moderation queue) ────────────
+/**
+ * Everything submitted through the public Contribute page lands here first.
+ * Nothing becomes an archive record (or anything public) until an admin
+ * approves it — safeguarding requires moderation of every contribution.
+ */
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: serial("id").primaryKey(),
+    // photograph | programme-scan | team-sheet | story | memory | newspaper |
+    // document | sponsor-info | video | contact
+    type: text("type").notNull().default("document"),
+    contributorName: text("contributor_name").notNull().default(""),
+    email: text("email").notNull().default(""),
+    year: integer("year"),
+    title: text("title").notNull().default(""),
+    description: text("description").notNull().default(""),
+    // Uploaded file (photos, scans, articles…) — stored in uploads/submissions/.
+    filePath: text("file_path").notNull().default(""),
+    originalFilename: text("original_filename").default(""),
+    mimeType: text("mime_type").default(""),
+    // Videos: external link only (YouTube / Google Drive / OneDrive).
+    videoUrl: text("video_url").notNull().default(""),
+    // pending | approved | rejected
+    status: text("status").notNull().default("pending"),
+    reviewNotes: text("review_notes").notNull().default(""),
+    // Set on approval: which archive table/record this became.
+    resultEntity: text("result_entity").notNull().default(""),
+    resultId: integer("result_id"),
+    createdAt: integer("created_at").notNull().default(now),
+    reviewedAt: integer("reviewed_at"),
+  },
+  (t) => [
+    index("submissions_status_idx").on(t.status),
+    index("submissions_created_idx").on(t.createdAt),
+  ],
+);
+
 // ─── Programme builder ──────────────────────────────────────────────────────
-export const programmes = sqliteTable("programmes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const programmes = pgTable("programmes", {
+  id: serial("id").primaryKey(),
   title: text("title").notNull(),
   subtitle: text("subtitle").notNull().default(""),
   year: integer("year").notNull().default(2028),
@@ -174,10 +253,10 @@ export const programmes = sqliteTable("programmes", {
   updatedAt: integer("updated_at").notNull().default(now),
 });
 
-export const programmePages = sqliteTable(
+export const programmePages = pgTable(
   "programme_pages",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     programmeId: integer("programme_id")
       .notNull()
       .references(() => programmes.id, { onDelete: "cascade" }),
@@ -187,17 +266,17 @@ export const programmePages = sqliteTable(
     subtitle: text("subtitle").notNull().default(""),
     // Which archive records power this page, e.g. { decade: "1970s" }
     generatedFrom: text("generated_from").notNull().default(""),
-    showPageNumber: integer("show_page_number", { mode: "boolean" }).notNull().default(true),
+    showPageNumber: boolean("show_page_number").notNull().default(true),
     createdAt: integer("created_at").notNull().default(now),
     updatedAt: integer("updated_at").notNull().default(now),
   },
   (t) => [index("programme_pages_programme_idx").on(t.programmeId, t.position)],
 );
 
-export const programmeSections = sqliteTable(
+export const programmeSections = pgTable(
   "programme_sections",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     pageId: integer("page_id")
       .notNull()
       .references(() => programmePages.id, { onDelete: "cascade" }),
@@ -211,10 +290,10 @@ export const programmeSections = sqliteTable(
 );
 
 // ─── Media library (any uploaded file, linked to a record) ──────────────────
-export const media = sqliteTable(
+export const media = pgTable(
   "media",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: serial("id").primaryKey(),
     filename: text("filename").notNull(),
     originalFilename: text("original_filename").notNull().default(""),
     mimeType: text("mime_type").notNull().default("application/octet-stream"),
@@ -228,11 +307,11 @@ export const media = sqliteTable(
 );
 
 // ─── Activity log (so volunteers can see what changed) ──────────────────────
-export const activity = sqliteTable(
+export const activity = pgTable(
   "activity",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    action: text("action").notNull(), // created | updated | deleted | generated | exported
+    id: serial("id").primaryKey(),
+    action: text("action").notNull(), // created | updated | deleted | generated | exported | seeded
     entity: text("entity").notNull(), // photo | timeline | sponsor ...
     entityId: integer("entity_id"),
     label: text("label").notNull().default(""),
@@ -247,6 +326,8 @@ export type DocumentRow = typeof documents.$inferSelect;
 export type StoryRow = typeof stories.$inferSelect;
 export type PersonRow = typeof people.$inferSelect;
 export type SponsorRow = typeof sponsors.$inferSelect;
+export type VideoRow = typeof videos.$inferSelect;
+export type SubmissionRow = typeof submissions.$inferSelect;
 export type ProgrammeRow = typeof programmes.$inferSelect;
 export type ProgrammePageRow = typeof programmePages.$inferSelect;
 export type ProgrammeSectionRow = typeof programmeSections.$inferSelect;

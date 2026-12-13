@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { photos } from "@/db/schema";
-import { fail, logActivity, ok, readJson } from "@/lib/api";
+import { fail, logActivity, ok } from "@/lib/api";
 import { saveUpload } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
@@ -13,12 +13,12 @@ export async function GET(req: Request) {
   const conditions = [];
   if (decade) conditions.push(eq(photos.decade, decade));
   if (programmeOnly) conditions.push(eq(photos.includeInProgramme, true));
-  const rows = db
+  const db = await getDb();
+  const rows = await db
     .select()
     .from(photos)
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(desc(photos.year), desc(photos.createdAt))
-    .all();
+    .orderBy(desc(photos.year), desc(photos.createdAt));
   return ok(rows);
 }
 
@@ -36,27 +36,30 @@ export async function POST(req: Request) {
       saved = await saveUpload(file, "photos");
     }
 
-    const inserted = db
-      .insert(photos)
-      .values({
-        title,
-        year: year && Number.isFinite(year) ? year : null,
-        decade,
-        description: String(form.get("description") ?? ""),
-        tags: String(form.get("tags") ?? ""),
-        people: String(form.get("people") ?? ""),
-        teams: String(form.get("teams") ?? ""),
-        contributor: String(form.get("contributor") ?? ""),
-        filepath: saved?.filename ?? String(form.get("filepath") ?? ""),
-        originalFilename: saved?.originalFilename ?? null,
-        mimeType: saved?.mimeType ?? null,
-        featured: form.get("featured") === "true" || form.get("featured") === "on",
-        includeInProgramme:
-          form.get("includeInProgramme") === "true" || form.get("includeInProgramme") === "on",
-      })
-      .returning()
-      .get();
-    logActivity("created", "photo", inserted.id, inserted.title);
+    const db = await getDb();
+    const inserted = (
+      await db
+        .insert(photos)
+        .values({
+          title,
+          year: year && Number.isFinite(year) ? year : null,
+          decade,
+          description: String(form.get("description") ?? ""),
+          tags: String(form.get("tags") ?? ""),
+          people: String(form.get("people") ?? ""),
+          teams: String(form.get("teams") ?? ""),
+          contributor: String(form.get("contributor") ?? ""),
+          filepath: saved?.filename ?? String(form.get("filepath") ?? ""),
+          originalFilename: saved?.originalFilename ?? null,
+          mimeType: saved?.mimeType ?? null,
+          featured: form.get("featured") === "true" || form.get("featured") === "on",
+          includeInProgramme:
+            form.get("includeInProgramme") === "true" || form.get("includeInProgramme") === "on",
+          visibility: String(form.get("visibility") ?? "admin_only"),
+        })
+        .returning()
+    )[0];
+    await logActivity("created", "photo", inserted.id, inserted.title);
     return ok(inserted, 201);
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Upload failed", 500);

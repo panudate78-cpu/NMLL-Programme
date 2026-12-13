@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
-import { db, ensureMigrated, UPLOAD_DIR } from "@/db";
+import { ensureMigrated, getDb, UPLOAD_DIR } from "@/db";
 import {
   documents,
   people,
@@ -218,15 +218,16 @@ const SEED_DOCUMENTS: [string, number, string, string, string][] = [
   ["Rules written on an envelope, 1978", 1978, "other", "Peggy Doyle", "The original rules of the league — ink smudges included."],
 ];
 
-function ensureSeededInternal(): boolean {
-  ensureMigrated();
-  const existing = db.select({ n: timelineEvents.id }).from(timelineEvents).limit(1).all();
+async function ensureSeededInternal(): Promise<boolean> {
+  await ensureMigrated();
+  const db = await getDb();
+  const existing = await db.select({ n: timelineEvents.id }).from(timelineEvents).limit(1);
   if (existing.length > 0) return false;
 
   const now = Math.floor(Date.now() / 1000);
 
   // Timeline
-  db.insert(timelineEvents)
+  await db.insert(timelineEvents)
     .values(
       SEED_EVENTS.map((e) => ({
         year: e.year,
@@ -238,11 +239,10 @@ function ensureSeededInternal(): boolean {
         featured: e.featured ?? false,
         includeInProgramme: e.inProgramme ?? false,
       })),
-    )
-    .run();
+    );
 
   // Photos (with generated archive placeholders)
-  db.insert(photos)
+  await db.insert(photos)
     .values(
       SEED_PHOTOS.map((p, i) => {
         const decade = `${Math.floor(p.year / 10) * 10}s`;
@@ -263,11 +263,10 @@ function ensureSeededInternal(): boolean {
           includeInProgramme: p.inProgramme ?? false,
         };
       }),
-    )
-    .run();
+    );
 
   // Stories
-  db.insert(stories)
+  await db.insert(stories)
     .values(
       SEED_STORIES.map((s) => ({
         title: s.title,
@@ -277,11 +276,10 @@ function ensureSeededInternal(): boolean {
         featured: s.featured,
         includeInProgramme: s.inProgramme,
       })),
-    )
-    .run();
+    );
 
   // People
-  db.insert(people)
+  await db.insert(people)
     .values(
       SEED_PEOPLE.map(([firstName, lastName, yearsInvolved, role, inP]) => ({
         firstName,
@@ -291,11 +289,10 @@ function ensureSeededInternal(): boolean {
         notes: "",
         includeInProgramme: inP,
       })),
-    )
-    .run();
+    );
 
   // Sponsors
-  db.insert(sponsors)
+  await db.insert(sponsors)
     .values(
       SEED_SPONSORS.map(([businessName, contactName, email, pkg, amount, paid, advert, inP]) => ({
         businessName,
@@ -311,11 +308,10 @@ function ensureSeededInternal(): boolean {
         notes: "",
         includeInProgramme: inP,
       })),
-    )
-    .run();
+    );
 
   // Documents
-  db.insert(documents)
+  await db.insert(documents)
     .values(
       SEED_DOCUMENTS.map(([title, year, documentType, contributor, description]) => ({
         title,
@@ -326,11 +322,10 @@ function ensureSeededInternal(): boolean {
         filepath: "",
         includeInProgramme: false,
       })),
-    )
-    .run();
+    );
 
   // A fully generated example programme so the builder is never empty.
-  const programme = db
+  const programme = (await db
     .insert(programmes)
     .values({
       title: "New Malden Little League — 50 Years",
@@ -341,23 +336,23 @@ function ensureSeededInternal(): boolean {
       createdAt: now,
       updatedAt: now,
     })
-    .returning()
-    .get();
+    .returning())[0];
 
-  runGeneration(programme.id, { kind: "full" });
+  await runGeneration(programme.id, { kind: "full" });
 
   return true;
 }
 
-let seeded: boolean | null = null;
+let seeded: Promise<boolean> | null = null;
 
-export function ensureSeeded(): boolean {
-  if (seeded !== null) return seeded;
-  try {
-    seeded = ensureSeededInternal();
-  } catch (e) {
-    console.error("Seed failed", e);
-    seeded = false;
+/** Idempotent: resolves true when this call performed the initial seed. */
+export function ensureSeeded(): Promise<boolean> {
+  if (!seeded) {
+    seeded = ensureSeededInternal().catch((e) => {
+      console.error("Seed failed", e);
+      seeded = Promise.resolve(false);
+      return false;
+    });
   }
   return seeded;
 }

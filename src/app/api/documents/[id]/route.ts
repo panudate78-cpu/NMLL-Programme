@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { documents } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 import { deleteUpload, saveUpload } from "@/lib/uploads";
@@ -10,7 +10,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(documents).where(eq(documents.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(documents).where(eq(documents.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
   try {
     const contentType = req.headers.get("content-type") ?? "";
@@ -30,6 +32,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (form.has("description")) patch.description = String(form.get("description"));
       if (form.has("contributor")) patch.contributor = String(form.get("contributor"));
       if (form.has("documentType")) patch.documentType = String(form.get("documentType"));
+      if (form.has("visibility")) patch.visibility = String(form.get("visibility"));
       if (form.has("year")) {
         const y = String(form.get("year") ?? "").trim();
         patch.year = y ? Number(y) : null;
@@ -42,6 +45,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (body.description !== undefined) patch.description = String(body.description);
       if (body.contributor !== undefined) patch.contributor = String(body.contributor);
       if (body.documentType !== undefined) patch.documentType = String(body.documentType);
+      if (body.visibility !== undefined) patch.visibility = String(body.visibility);
       if (body.year !== undefined) {
         const y = body.year === null || body.year === "" ? null : Number(body.year);
         patch.year = y && Number.isFinite(y) ? y : null;
@@ -49,8 +53,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (body.includeInProgramme !== undefined) patch.includeInProgramme = Boolean(body.includeInProgramme);
     }
 
-    const updated = db.update(documents).set(patch).where(eq(documents.id, row.id)).returning().get();
-    logActivity("updated", "document", row.id, updated?.title ?? row.title);
+    const updated = (await db.update(documents).set(patch).where(eq(documents.id, row.id)).returning())[0];
+    await logActivity("updated", "document", row.id, updated?.title ?? row.title);
     return ok(updated);
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Update failed", 500);
@@ -59,10 +63,12 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
 export async function DELETE(_req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(documents).where(eq(documents.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(documents).where(eq(documents.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
-  db.delete(documents).where(eq(documents.id, row.id)).run();
+  await db.delete(documents).where(eq(documents.id, row.id));
   if (row.filepath) deleteUpload(row.filepath);
-  logActivity("deleted", "document", row.id, row.title);
+  await logActivity("deleted", "document", row.id, row.title);
   return ok({ ok: true });
 }

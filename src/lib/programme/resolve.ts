@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, like, lte } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { people, photos, stories, sponsors, timelineEvents } from "@/db/schema";
 import { uploadUrl } from "@/lib/uploads";
 import type { LoadedSection, ProgrammePage, Section } from "./sections";
@@ -109,14 +109,16 @@ const toSponsor = (rows: (typeof sponsors.$inferSelect)[]): ResolvedSponsor[] =>
     advertReceived: Boolean(s.advertReceived),
   }));
 
-function photosByIds(ids: number[]): ResolvedPhoto[] {
+async function photosByIds(ids: number[]): Promise<ResolvedPhoto[]> {
   if (!ids.length) return [];
-  const rows = db.select().from(photos).where(inArray(photos.id, ids)).all();
+  const db = await getDb();
+  const rows = await db.select().from(photos).where(inArray(photos.id, ids));
   const order = new Map(ids.map((id, i) => [id, i]));
   return toPhoto(rows).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
 }
 
-function resolveSection(section: LoadedSection): ResolvedSection {
+async function resolveSection(section: LoadedSection): Promise<ResolvedSection> {
+  const db = await getDb();
   const base = {
     sectionId: section.sectionId,
     kind: section.kind,
@@ -132,8 +134,8 @@ function resolveSection(section: LoadedSection): ResolvedSection {
     case "photo": {
       const d = section.data;
       if (d.photoId) {
-        const row = db.select().from(photos).where(eq(photos.id, d.photoId)).get();
-        base.photos = toPhoto(row ? [row] : []);
+        const rows = await db.select().from(photos).where(eq(photos.id, d.photoId)).limit(1);
+        base.photos = toPhoto(rows);
       } else if (d.src) {
         base.photos = [
           { id: 0, src: d.src, title: "", caption: d.caption ?? "", credit: d.credit ?? "", year: null },
@@ -145,25 +147,23 @@ function resolveSection(section: LoadedSection): ResolvedSection {
       const d = section.data;
       let rows: (typeof photos.$inferSelect)[] = [];
       if (d.source === "manual") {
-        base.photos = photosByIds(d.photoIds);
+        base.photos = await photosByIds(d.photoIds);
         return base;
       }
       if (d.source === "decade" && d.decade) {
-        rows = db
+        rows = await db
           .select()
           .from(photos)
           .where(eq(photos.decade, d.decade))
-          .orderBy(desc(photos.featured), desc(photos.year))
-          .all();
+          .orderBy(desc(photos.featured), desc(photos.year));
       } else if (d.source === "tag" && d.tag) {
-        rows = db.select().from(photos).where(like(photos.tags, `%${d.tag}%`)).all();
+        rows = await db.select().from(photos).where(like(photos.tags, `%${d.tag}%`));
       } else {
-        rows = db
+        rows = await db
           .select()
           .from(photos)
           .where(eq(photos.includeInProgramme, true))
-          .orderBy(desc(photos.featured), desc(photos.createdAt))
-          .all();
+          .orderBy(desc(photos.featured), desc(photos.createdAt));
       }
       base.photos = toPhoto(rows.slice(0, d.limit ?? 12));
       return base;
@@ -171,78 +171,73 @@ function resolveSection(section: LoadedSection): ResolvedSection {
     case "timeline": {
       const d = section.data;
       if (d.source === "manual") {
-        const rows = db.select().from(timelineEvents).where(inArray(timelineEvents.id, d.eventIds)).all();
+        const rows = await db.select().from(timelineEvents).where(inArray(timelineEvents.id, d.eventIds));
         const order = new Map(d.eventIds.map((id, i) => [id, i]));
         base.events = toEvent(rows).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         return base;
       }
-      const rows = db
+      const rows = await db
         .select()
         .from(timelineEvents)
         .where(d.decade ? eq(timelineEvents.decade, d.decade) : undefined)
-        .orderBy(asc(timelineEvents.year), asc(timelineEvents.month))
-        .all();
+        .orderBy(asc(timelineEvents.year), asc(timelineEvents.month));
       base.events = toEvent(rows.slice(0, d.limit ?? 16));
       return base;
     }
     case "story": {
       const d = section.data;
       if (d.source === "manual") {
-        const rows = db.select().from(stories).where(inArray(stories.id, d.storyIds)).all();
+        const rows = await db.select().from(stories).where(inArray(stories.id, d.storyIds));
         const order = new Map(d.storyIds.map((id, i) => [id, i]));
         base.stories = toStory(rows).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         return base;
       }
       if (d.source === "decade" && d.decade) {
         const start = parseInt(d.decade, 10);
-        const rows = db
+        const rows = await db
           .select()
           .from(stories)
           .where(and(gte(stories.year, start), lte(stories.year, start + 9)))
-          .orderBy(asc(stories.year))
-          .all();
+          .orderBy(asc(stories.year));
         base.stories = toStory(rows.slice(0, d.limit ?? 3));
         return base;
       }
-      const rows = db
+      const rows = await db
         .select()
         .from(stories)
         .where(eq(stories.includeInProgramme, true))
-        .orderBy(desc(stories.featured), desc(stories.year))
-        .all();
+        .orderBy(desc(stories.featured), desc(stories.year));
       base.stories = toStory(rows.slice(0, d.limit ?? 3));
       return base;
     }
     case "people-list": {
       const d = section.data;
       if (d.source === "manual") {
-        const rows = db.select().from(people).where(inArray(people.id, d.personIds)).all();
+        const rows = await db.select().from(people).where(inArray(people.id, d.personIds));
         const order = new Map(d.personIds.map((id, i) => [id, i]));
         base.people = toPerson(rows).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         return base;
       }
       if (d.source === "role" && d.role) {
-        const rows = db
+        const rows = await db
           .select()
           .from(people)
           .where(eq(people.role, d.role))
-          .orderBy(people.lastName, people.firstName)
-          .all();
+          .orderBy(people.lastName, people.firstName);
         base.people = toPerson(rows.slice(0, d.limit ?? 60));
         return base;
       }
       if (d.source === "decade" && d.decade) {
         const decadeYear = d.decade.slice(0, 4);
-        const rows = db
+        const rows = (await db
           .select()
           .from(people)
-          .orderBy(people.lastName)
-          .all()
+          .orderBy(people.lastName))
           .filter((p) => p.yearsInvolved.includes(decadeYear));
         base.people = toPerson(rows.slice(0, d.limit ?? 60));
         return base;
       }
-      const rows = db.select().from(people).where(eq(people.includeInProgramme, true)).orderBy(people.lastName).all();
+      const rows = await db.select().from(people).where(eq(people.includeInProgramme, true)).orderBy(people.lastName);
       base.people = toPerson(rows.slice(0, d.limit ?? 60));
       return base;
     }
@@ -250,18 +245,17 @@ function resolveSection(section: LoadedSection): ResolvedSection {
     case "sponsor-list": {
       const d = section.data as { source: string; sponsorIds: number[]; packageFilter?: string; limit?: number };
       if (d.source === "manual" && d.sponsorIds?.length) {
-        const rows = db.select().from(sponsors).where(inArray(sponsors.id, d.sponsorIds)).all();
+        const rows = await db.select().from(sponsors).where(inArray(sponsors.id, d.sponsorIds));
         const order = new Map(d.sponsorIds.map((id, i) => [id, i]));
         base.sponsors = toSponsor(rows).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
         return base;
       }
-      let rows = db
+      let rows = await db
         .select()
         .from(sponsors)
         .where(eq(sponsors.includeInProgramme, true))
-        .orderBy(sponsors.sponsorshipPackage, sponsors.businessName)
-        .all();
-      if (!rows.length) rows = db.select().from(sponsors).orderBy(sponsors.businessName).all();
+        .orderBy(sponsors.sponsorshipPackage, sponsors.businessName);
+      if (!rows.length) rows = await db.select().from(sponsors).orderBy(sponsors.businessName);
       if (d.packageFilter) rows = rows.filter((s) => s.sponsorshipPackage === d.packageFilter);
       base.sponsors = toSponsor(rows.slice(0, d.limit ?? 40));
       return base;
@@ -271,9 +265,14 @@ function resolveSection(section: LoadedSection): ResolvedSection {
   }
 }
 
-export function resolvePages(pages: ProgrammePage[]): ResolvedPage[] {
-  return pages.map((p) => ({
-    ...p,
-    sections: p.sections.map(resolveSection),
-  }));
+export async function resolvePages(pages: ProgrammePage[]): Promise<ResolvedPage[]> {
+  const resolved: ResolvedPage[] = [];
+  for (const p of pages) {
+    const sections: ResolvedSection[] = [];
+    for (const s of p.sections) {
+      sections.push(await resolveSection(s));
+    }
+    resolved.push({ ...p, sections });
+  }
+  return resolved;
 }

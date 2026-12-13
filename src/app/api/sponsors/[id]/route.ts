@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { sponsors } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 
@@ -9,7 +9,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(sponsors).where(eq(sponsors.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(sponsors).where(eq(sponsors.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
   try {
     const body = await readJson<Record<string, unknown>>(req);
@@ -26,8 +28,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (body.website !== undefined) patch.website = String(body.website);
     if (body.notes !== undefined) patch.notes = String(body.notes);
     if (body.includeInProgramme !== undefined) patch.includeInProgramme = Boolean(body.includeInProgramme);
-    const updated = db.update(sponsors).set(patch).where(eq(sponsors.id, row.id)).returning().get();
-    logActivity("updated", "sponsor", row.id, updated?.businessName ?? row.businessName);
+    if (body.visibility !== undefined) patch.visibility = String(body.visibility);
+    const updated = (await db.update(sponsors).set(patch).where(eq(sponsors.id, row.id)).returning())[0];
+    await logActivity("updated", "sponsor", row.id, updated?.businessName ?? row.businessName);
     return ok(updated);
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Update failed", 500);
@@ -36,9 +39,11 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
 export async function DELETE(_req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(sponsors).where(eq(sponsors.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(sponsors).where(eq(sponsors.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
-  db.delete(sponsors).where(eq(sponsors.id, row.id)).run();
-  logActivity("deleted", "sponsor", row.id, row.businessName);
+  await db.delete(sponsors).where(eq(sponsors.id, row.id));
+  await logActivity("deleted", "sponsor", row.id, row.businessName);
   return ok({ ok: true });
 }

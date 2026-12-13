@@ -1,5 +1,5 @@
-import { and, desc, eq, like, or, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { desc, ilike, or, sql } from "drizzle-orm";
+import { getDb } from "@/db";
 import {
   activity,
   documents,
@@ -8,6 +8,7 @@ import {
   sponsors,
   stories,
   timelineEvents,
+  videos,
 } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
 
@@ -17,40 +18,66 @@ export interface Stats {
   stories: number;
   documents: number;
   people: number;
+  videos: number;
   sponsors: number;
   sponsorsPaid: number;
   sponsorTotalPence: number;
   programmePages: number;
   programmeAssets: number;
+  pendingSubmissions: number;
   recentActivity: (typeof activity.$inferSelect)[];
 }
 
-export function getStats(): Stats {
-  ensureSeeded();
-  const photosCount = db.select({ n: sql<number>`count(*)` }).from(photos).all()[0]?.n ?? 0;
-  const timelineCount = db.select({ n: sql<number>`count(*)` }).from(timelineEvents).all()[0]?.n ?? 0;
-  const storiesCount = db.select({ n: sql<number>`count(*)` }).from(stories).all()[0]?.n ?? 0;
-  const docsCount = db.select({ n: sql<number>`count(*)` }).from(documents).all()[0]?.n ?? 0;
-  const peopleCount = db.select({ n: sql<number>`count(*)` }).from(people).all()[0]?.n ?? 0;
-  const sponsorsAll = db
-    .select({
-      n: sql<number>`count(*)`,
-      paid: sql<number>`sum(case when paid then 1 else 0 end)`,
-      total: sql<number>`coalesce(sum(amount), 0)`,
-    })
-    .from(sponsors)
-    .all()[0];
-  const programmePages =
-    db.get<{ n: number }>(sql`select count(*) as n from programme_pages`)?.n ?? 0;
+export async function getStats(): Promise<Stats> {
+  await ensureSeeded();
+  const db = await getDb();
 
-  const assets =
-    (db.select({ n: sql<number>`count(*)` }).from(photos).where(eq(photos.includeInProgramme, true)).all()[0]?.n ?? 0) +
-    (db.select({ n: sql<number>`count(*)` }).from(stories).where(eq(stories.includeInProgramme, true)).all()[0]?.n ?? 0) +
-    (db.select({ n: sql<number>`count(*)` }).from(timelineEvents).where(eq(timelineEvents.includeInProgramme, true)).all()[0]?.n ?? 0) +
-    (db.select({ n: sql<number>`count(*)` }).from(sponsors).where(eq(sponsors.includeInProgramme, true)).all()[0]?.n ?? 0) +
-    (db.select({ n: sql<number>`count(*)` }).from(documents).where(eq(documents.includeInProgramme, true)).all()[0]?.n ?? 0);
+  const count = async (table: "photos" | "timeline_events" | "stories" | "documents" | "people" | "videos") => {
+    const row = await db.execute<{ n: number }>(sql.raw(`select count(*)::int as n from ${table}`));
+    return Number(row.rows[0]?.n ?? 0);
+  };
 
-  const recent = db.select().from(activity).orderBy(desc(activity.createdAt)).limit(8).all();
+  const photosCount = await count("photos");
+  const timelineCount = await count("timeline_events");
+  const storiesCount = await count("stories");
+  const docsCount = await count("documents");
+  const peopleCount = await count("people");
+  const videosCount = await count("videos");
+
+  const sponsorRow = (
+    await db.execute<{ n: number; paid: number; total: number }>(
+      sql`select count(*)::int as n,
+                 coalesce(sum(case when paid then 1 else 0 end), 0)::int as paid,
+                 coalesce(sum(amount), 0)::int as total
+          from sponsors`,
+    )
+  ).rows[0];
+
+  const programmePagesCount = await db.execute<{ n: number }>(
+    sql`select count(*)::int as n from programme_pages`,
+  );
+
+  const programmePages = Number(programmePagesCount.rows[0]?.n ?? 0);
+
+  const assetRows = await db.execute<{ n: number }>(
+    sql`select
+          (select count(*)::int from photos where include_in_programme) +
+          (select count(*)::int from stories where include_in_programme) +
+          (select count(*)::int from timeline_events where include_in_programme) +
+          (select count(*)::int from sponsors where include_in_programme) +
+          (select count(*)::int from documents where include_in_programme) as n`,
+  );
+  const assets = Number(assetRows.rows[0]?.n ?? 0);
+
+  const pendingRow = await db.execute<{ n: number }>(
+    sql`select count(*)::int as n from submissions where status = 'pending'`,
+  );
+
+  const recent = await db
+    .select()
+    .from(activity)
+    .orderBy(desc(activity.createdAt))
+    .limit(10);
 
   return {
     photos: photosCount,
@@ -58,18 +85,27 @@ export function getStats(): Stats {
     stories: storiesCount,
     documents: docsCount,
     people: peopleCount,
-    sponsors: sponsorsAll?.n ?? 0,
-    sponsorsPaid: sponsorsAll?.paid ?? 0,
-    sponsorTotalPence: sponsorsAll?.total ?? 0,
+    videos: videosCount,
+    sponsors: Number(sponsorRow?.n ?? 0),
+    sponsorsPaid: Number(sponsorRow?.paid ?? 0),
+    sponsorTotalPence: Number(sponsorRow?.total ?? 0),
     programmePages,
     programmeAssets: assets,
+    pendingSubmissions: Number(pendingRow.rows[0]?.n ?? 0),
     recentActivity: recent,
   };
 }
 
 // ─── Global search ──────────────────────────────────────────────────────────
 
-export type SearchKind = "photos" | "people" | "documents" | "stories" | "sponsors" | "timeline";
+export type SearchKind =
+  | "photos"
+  | "people"
+  | "documents"
+  | "stories"
+  | "sponsors"
+  | "timeline"
+  | "videos";
 
 export interface SearchResult {
   kind: SearchKind;
@@ -79,109 +115,118 @@ export interface SearchResult {
   href: string;
 }
 
-export function searchAll(q: string): SearchResult[] {
+export async function searchAll(q: string): Promise<SearchResult[]> {
   const term = `%${q.trim()}%`;
   if (!q.trim()) return [];
-  const likeAny = (col: Parameters<typeof like>[0]) => like(col, term);
+  const match = (col: Parameters<typeof ilike>[0]) => ilike(col, term);
 
+  const db = await getDb();
   const results: SearchResult[] = [];
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(photos)
     .where(
       or(
-        likeAny(photos.title),
-        likeAny(photos.description),
-        likeAny(photos.tags),
-        likeAny(photos.people),
-        likeAny(photos.contributor),
-        likeAny(photos.teams),
+        match(photos.title),
+        match(photos.description),
+        match(photos.tags),
+        match(photos.people),
+        match(photos.contributor),
+        match(photos.teams),
       ),
     )
-    .limit(8)
-    .all()) {
+    .limit(8)) {
     results.push({
       kind: "photos",
       id: r.id,
       title: r.title,
       subtitle: [r.year, r.contributor].filter(Boolean).join(" · "),
-      href: `/archive/photos?edit=${r.id}`,
+      href: `/admin/archive/photos?edit=${r.id}`,
     });
   }
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(people)
-    .where(or(likeAny(people.firstName), likeAny(people.lastName), likeAny(people.role), likeAny(people.yearsInvolved), likeAny(people.notes)))
-    .limit(8)
-    .all()) {
+    .where(or(match(people.firstName), match(people.lastName), match(people.role), match(people.yearsInvolved), match(people.notes)))
+    .limit(8)) {
     results.push({
       kind: "people",
       id: r.id,
       title: `${r.firstName} ${r.lastName}`.trim(),
       subtitle: `${r.role}${r.yearsInvolved ? ` · ${r.yearsInvolved}` : ""}`,
-      href: `/archive/people?edit=${r.id}`,
+      href: `/admin/archive/people?edit=${r.id}`,
     });
   }
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(documents)
-    .where(or(likeAny(documents.title), likeAny(documents.description), likeAny(documents.contributor), likeAny(documents.documentType)))
-    .limit(8)
-    .all()) {
+    .where(or(match(documents.title), match(documents.description), match(documents.contributor), match(documents.documentType)))
+    .limit(8)) {
     results.push({
       kind: "documents",
       id: r.id,
       title: r.title,
       subtitle: [r.year, r.documentType].filter(Boolean).join(" · "),
-      href: `/archive/documents?edit=${r.id}`,
+      href: `/admin/archive/documents?edit=${r.id}`,
     });
   }
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(stories)
-    .where(or(likeAny(stories.title), likeAny(stories.storyText), likeAny(stories.submittedBy)))
-    .limit(8)
-    .all()) {
+    .where(or(match(stories.title), match(stories.storyText), match(stories.submittedBy)))
+    .limit(8)) {
     results.push({
       kind: "stories",
       id: r.id,
       title: r.title,
       subtitle: r.submittedBy ? `Shared by ${r.submittedBy}` : "",
-      href: `/archive/stories?edit=${r.id}`,
+      href: `/admin/archive/stories?edit=${r.id}`,
     });
   }
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(sponsors)
-    .where(or(likeAny(sponsors.businessName), likeAny(sponsors.contactName), likeAny(sponsors.sponsorshipPackage)))
-    .limit(8)
-    .all()) {
+    .where(or(match(sponsors.businessName), match(sponsors.contactName), match(sponsors.sponsorshipPackage)))
+    .limit(8)) {
     results.push({
       kind: "sponsors",
       id: r.id,
       title: r.businessName,
       subtitle: [r.sponsorshipPackage, r.contactName].filter(Boolean).join(" · "),
-      href: `/archive/sponsors?edit=${r.id}`,
+      href: `/admin/archive/sponsors?edit=${r.id}`,
     });
   }
 
-  for (const r of db
+  for (const r of await db
     .select()
     .from(timelineEvents)
-    .where(or(likeAny(timelineEvents.title), likeAny(timelineEvents.description), likeAny(timelineEvents.source)))
-    .limit(8)
-    .all()) {
+    .where(or(match(timelineEvents.title), match(timelineEvents.description), match(timelineEvents.source)))
+    .limit(8)) {
     results.push({
       kind: "timeline",
       id: r.id,
       title: r.title,
       subtitle: r.year ? String(r.year) : "",
-      href: `/archive/timeline?edit=${r.id}`,
+      href: `/admin/archive/timeline?edit=${r.id}`,
+    });
+  }
+
+  for (const r of await db
+    .select()
+    .from(videos)
+    .where(or(match(videos.title), match(videos.description), match(videos.url)))
+    .limit(8)) {
+    results.push({
+      kind: "videos",
+      id: r.id,
+      title: r.title,
+      subtitle: r.year ? String(r.year) : "",
+      href: `/admin/archive/videos?edit=${r.id}`,
     });
   }
 

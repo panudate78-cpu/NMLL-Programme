@@ -259,7 +259,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
       {/* Toolbar */}
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
         <Button variant="ghost" size="sm" asChild>
-          <Link href="/programme">
+          <Link href="/admin/programme">
             <ArrowLeft className="size-4" /> Programmes
           </Link>
         </Button>

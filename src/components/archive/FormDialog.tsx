@@ -38,7 +38,7 @@ function initialValues(config: EntityConfig, row: Row | null): Row {
     } else if (f.type === "money") {
       values[f.name] = "";
     } else {
-      values[f.name] = "";
+      values[f.name] = f.defaultValue ?? "";
     }
   }
   return values;

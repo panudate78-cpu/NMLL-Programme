@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { people } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
 
@@ -9,7 +9,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(people).where(eq(people.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(people).where(eq(people.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
   try {
     const body = await readJson<Record<string, unknown>>(req);
@@ -20,8 +22,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (body.role !== undefined) patch.role = String(body.role);
     if (body.notes !== undefined) patch.notes = String(body.notes);
     if (body.includeInProgramme !== undefined) patch.includeInProgramme = Boolean(body.includeInProgramme);
-    const updated = db.update(people).set(patch).where(eq(people.id, row.id)).returning().get();
-    logActivity(
+    if (body.visibility !== undefined) patch.visibility = String(body.visibility);
+    const updated = (await db.update(people).set(patch).where(eq(people.id, row.id)).returning())[0];
+    await logActivity(
       "updated",
       "person",
       row.id,
@@ -35,9 +38,11 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
 export async function DELETE(_req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
-  const row = db.select().from(people).where(eq(people.id, Number(id))).get();
+  const db = await getDb();
+  const rows = await db.select().from(people).where(eq(people.id, Number(id))).limit(1);
+  const row = rows[0];
   if (!row) return fail("Not found", 404);
-  db.delete(people).where(eq(people.id, row.id)).run();
-  logActivity("deleted", "person", row.id, `${row.firstName} ${row.lastName}`.trim());
+  await db.delete(people).where(eq(people.id, row.id));
+  await logActivity("deleted", "person", row.id, `${row.firstName} ${row.lastName}`.trim());
   return ok({ ok: true });
 }

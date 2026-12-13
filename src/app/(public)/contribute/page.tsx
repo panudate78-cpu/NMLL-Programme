@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { ContributeForm } from "@/components/public/ContributeForm";
+
+export const metadata: Metadata = {
+  title: "Contribute",
+  description: "Send photographs, programmes, stories and memories to the NMLL Archive.",
+};
+
+export default function ContributePage() {
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-16">
+      <h1 className="font-display text-3xl font-semibold">Contribute to the archive</h1>
+      <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">
+        Contributions are the heart of this project. Send us photographs, programme scans, team
+        sheets, stories, memories, newspaper articles, historical documents or sponsor information.
+        Every submission is reviewed by the archive team before anything is added — nothing
+        appears publicly on its own.
+      </p>
+      <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
+        <ContributeForm />
+      </div>
+      <p className="mt-6 text-sm text-navy-950/55">
+        Prefer email? Write to us via the{" "}
+        <a href="/contact" className="underline underline-offset-2">
+          contact page
+        </a>{" "}
+        and we will get back to you.
+      </p>
+    </div>
+  );
+}
