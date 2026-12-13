@@ -62,6 +62,39 @@ const GALLERY: { src: string; alt: string; wide?: boolean; fit?: string }[] = [
     alt: "A runners-up trophy on the grass, engraved Junior Plate 25/26",
     fit: "object-bottom",
   },
+  {
+    src: "/gallery/finals-day-15.webp",
+    alt: "Spectators watch the finals day presentations from the edge of the pitch",
+    wide: true,
+  },
+  {
+    src: "/gallery/finals-day-09.webp",
+    alt: "Players in navy and yellow stand with their trophies beside an orange-shirted goalkeeper",
+  },
+  {
+    src: "/gallery/finals-day-10.webp",
+    alt: "Players in maroon lift a shield trophy in celebration beneath the league gazebo",
+  },
+  {
+    src: "/gallery/finals-day-11.webp",
+    alt: "Young players in blue and black stripes line up with their trophies",
+  },
+  {
+    src: "/gallery/finals-day-12.webp",
+    alt: "A maroon team lines up holding trophies as the presentation is announced",
+  },
+  {
+    src: "/gallery/finals-day-13.webp",
+    alt: "Families stand and applaud while players sit on the grass with their trophies",
+  },
+  {
+    src: "/gallery/finals-day-14.webp",
+    alt: "A player in maroon raises two trophies in celebration as team-mates gather round",
+  },
+  {
+    src: "/gallery/finals-day-16.webp",
+    alt: "Players in light blue sit on the grass applauding",
+  },
 ];
 
 export default function HomePage() {
