@@ -159,20 +159,14 @@ Vercel Blob** — durable, instance-independent storage that survives Vercel's `
 
 ## Programme Builder
 
-Admin-only. Every programme is **generated from the archive**, then edited in place — no
-drag-and-drop canvas, no "Canva clone": **smart content blocks** (text, quote, photo,
-photo-grid, timeline, decade intro, story, people list, sponsor grid/list, stats, crest,
-divider, contents) with auto layouts over a fixed set of A4 page types (cover, contents,
-welcome, timeline, decade, historical feature, team, sponsor, volunteer, gallery, memories,
-contributors, feature, back cover).
+Admin-only. The Programme Builder has a **Make the Programme / Generate** feature that pulls content from the archive, then gives you a visual editor to refine the result. It includes **drag-and-drop reordering for both pages and content blocks within a page** (it is not a free-form page-layout canvas).
 
-- Generation kinds: `decade`, `gallery`, `sponsors`, `timeline`, `memories`, `contributors`,
-  `volunteers`, `cover`, `full` — idempotent ("already exists" instead of duplicates).
-- Section data stores `{ kind, data }` JSON referencing archive IDs, so regenerated content
-  always reflects the latest archive records.
-- `GET /api/programmes/[id]/export` renders the whole programme to PDF (`?inline=1` for
-  browser printing). The same `resolvePages()` pipeline feeds the on-screen preview, so what
-  you see is what exports.
+- **Generate everything** drafts the cover, welcome, the programme-flagged timeline, all available decade sections, sponsors, memories, contributors and the back cover. You can also generate just a timeline, one decade, sponsor pages, memories, contributors, volunteers, a gallery or a cover.
+- Timeline sections pull the full set of events marked **Include in Programme**, rather than private/unselected archive events. Decade generation can add an opener, that decade's timeline, memories and gallery.
+- Pages contain reusable **smart content blocks**: text, quotes, photos/photo grids, timelines, decade intros, stories, people lists, sponsor grids/lists, stats, crest, divider and contents. A properties panel lets you change content and layout, add or remove blocks, and insert pages.
+- Generated blocks keep references to archive records, so changes to selected source material can flow through to the programme. Generation is designed to avoid duplicate pages if run again.
+- The builder supports fixed A4 page types (cover, contents, welcome, timeline, decade, historical feature, team, sponsor, volunteer, gallery, memories, contributors, feature, back cover).
+- Reorder pages and blocks with drag-and-drop, preview the programme, then export the whole book as a print-ready PDF. The same page resolver feeds preview and PDF export, so what you see is what exports.
 
 ## Search
 

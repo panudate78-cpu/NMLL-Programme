@@ -37,11 +37,11 @@ One system, three parts, all live at **nmllarchive.co.uk** and built for the **5
 
 ## 3. The Programme Maker
 
-- **Builds the anniversary book straight from our archive** — no retyping, no design skills, no Canva
-- **One click generates a complete first draft**: cover, contents, welcome, timeline, decade spreads (the events, photos and stories from that era), sponsor pages, galleries, memories, contributors and volunteers
-- Then we **arrange pages and content by dragging them into order** — the layouts are already A4 and print-ready
-- **Preview on screen, then download the finished book as a PDF**, ready for printing
-- When the archive is updated, the programme picks up the changes automatically
+- **Make the Programme / Generate** pulls selected archive material into a first draft — no retyping. **Generate everything** creates the cover, welcome, the timeline events marked *Include in Programme*, available decade sections, sponsors, memories, contributors and back cover. You can also generate one part at a time: a decade, timeline, gallery, sponsors, memories, contributors, volunteers or cover.
+- Decade sections can include a decade opener, its timeline, memories and gallery. Other blocks include text, quotes, photos/photo grids, people lists, sponsor lists, stats, crest, divider and contents.
+- **It really is drag-and-drop:** reorder pages in the page list, then reorder content blocks within the selected page. Add, remove and edit pages/blocks in the visual builder; it is a block-based A4 builder, not a free-position design canvas.
+- Archive references keep the programme connected to its source material. The on-screen preview uses the same page resolver as the export, so what you preview is what goes into the PDF.
+- **Preview on screen, then download the A4 PDF**, ready for printing.
 
 ---
 
