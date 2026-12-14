@@ -39,10 +39,10 @@ export function PublicSiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-lg border px-3.5 py-2 font-semibold shadow-sm transition-all",
+                  "rounded-lg border-2 px-3.5 py-2 font-semibold shadow-sm transition-all",
                   active
                     ? "border-navy-950 bg-navy-950 text-white shadow-md"
-                    : "border-navy-950/10 bg-white/80 text-navy-950/75 hover:-translate-y-0.5 hover:border-navy-950/25 hover:bg-white hover:text-navy-950 hover:shadow-md",
+                    : "border-navy-950/70 bg-white/90 text-navy-950 hover:-translate-y-0.5 hover:border-navy-950 hover:bg-white hover:shadow-md",
                 )}
               >
                 {item.label}
@@ -52,7 +52,7 @@ export function PublicSiteHeader() {
           {/* Gold CTA — always stands out (never switches to the active style). */}
           <Link
             href="/register"
-            className="ml-1 rounded-lg border border-gold/80 bg-gold px-4 py-2 font-bold text-navy-950 shadow-md transition-all hover:-translate-y-0.5 hover:bg-gold/80 hover:shadow-lg"
+            className="ml-1 rounded-lg border-2 border-navy-950 bg-gold px-4 py-2 font-bold text-navy-950 shadow-md transition-all hover:-translate-y-0.5 hover:bg-gold/80 hover:shadow-lg"
           >
             Register your interest
           </Link>
