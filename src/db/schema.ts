@@ -316,6 +316,17 @@ export const programmeSections = pgTable(
   (t) => [index("programme_sections_page_idx").on(t.pageId, t.position)],
 );
 
+// ─── Website gallery (simple picture wall — NOT part of the archive) ────────
+// Uploaded straight from /admin/gallery with no form: just pick files.
+// Deliberately has no title/description/visibility — it is site content,
+// not an archived record, and never feeds search or the programme.
+export const galleryImages = pgTable("gallery_images", {
+  id: serial("id").primaryKey(),
+  // Blob URL or path relative to /uploads (see fileUrl).
+  filepath: text("filepath").notNull().default(""),
+  createdAt: integer("created_at").notNull().default(now),
+});
+
 // ─── Media library (any uploaded file, linked to a record) ──────────────────
 export const media = pgTable(
   "media",
@@ -358,5 +369,6 @@ export type SubmissionRow = typeof submissions.$inferSelect;
 export type ProgrammeRow = typeof programmes.$inferSelect;
 export type ProgrammePageRow = typeof programmePages.$inferSelect;
 export type ProgrammeSectionRow = typeof programmeSections.$inferSelect;
+export type GalleryImageRow = typeof galleryImages.$inferSelect;
 export type MediaRow = typeof media.$inferSelect;
 export type ActivityRow = typeof activity.$inferSelect;

@@ -131,14 +131,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               alt={active.alt}
               className="max-h-[78vh] w-auto max-w-full rounded-lg object-contain"
             />
-            <figcaption className="mt-4 flex max-w-2xl flex-col items-center gap-1 text-center">
-              {active.caption || active.alt ? (
-                <p className="text-sm text-white/85">{active.caption || active.alt}</p>
-              ) : null}
-              <span className="flex items-center gap-1.5 text-xs text-white/50">
-                <ZoomIn className="size-3.5" />
-                {index! + 1} / {items.length}
-              </span>
+            <figcaption className="mt-4 flex items-center gap-1.5 text-xs text-white/50">
+              <ZoomIn className="size-3.5" />
+              {index! + 1} / {items.length}
             </figcaption>
           </figure>
         </div>

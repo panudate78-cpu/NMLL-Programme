@@ -37,6 +37,10 @@ const ARCHIVE: NavItem[] = [
   { href: "/admin/archive/videos", label: "Videos", icon: <Video size={15} /> },
 ];
 
+const WEBSITE: NavItem[] = [
+  { href: "/admin/gallery", label: "Gallery", icon: <Camera size={15} /> },
+];
+
 const PROGRAMME: NavItem[] = [
   { href: "/admin/programme-assets", label: "Programme Assets", icon: <FolderCheck size={15} /> },
   { href: "/admin/programme", label: "Programme Builder", icon: <PenTool size={15} /> },
@@ -131,6 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavSection title="Intake" items={INTAKE} pathname={pathname} />
           <NavSection title="Archive" items={ARCHIVE} pathname={pathname} />
           <NavSection title="Programme" items={PROGRAMME} pathname={pathname} />
+          <NavSection title="Website" items={WEBSITE} pathname={pathname} />
         </div>
 
         <div className="border-t border-white/10 px-4 py-3 text-[10px] leading-relaxed text-white/35">
