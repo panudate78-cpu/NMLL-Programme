@@ -32,6 +32,7 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
   const router = useRouter();
   const [manualName, setManualName] = useState("");
   const [manualEmail, setManualEmail] = useState("");
+  const [manualGroupSize, setManualGroupSize] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,12 +46,18 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // consent: true — the admin attests the person agreed (e.g. by phone).
-        body: JSON.stringify({ name: manualName, email: manualEmail, consent: true }),
+        body: JSON.stringify({
+          name: manualName,
+          email: manualEmail,
+          groupSize: manualGroupSize,
+          consent: true,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Could not add that registration");
       setManualName("");
       setManualEmail("");
+      setManualGroupSize("");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add that registration");
@@ -68,7 +75,7 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
   function downloadCsv() {
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [
-      "name,email,connection,era,likely_group,registered",
+      "name,email,connection,era,estimated_attendees,registered",
       ...initialRows.map((r) =>
         [
           esc(r.name),
@@ -90,6 +97,10 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
 
   const th = "px-4 py-2.5 font-semibold";
   const td = "px-4 py-2.5";
+  const estimates = initialRows
+    .map((row) => Number(row.groupSize))
+    .filter((value) => Number.isInteger(value) && value >= 1 && value <= 100);
+  const estimatedAttendance = estimates.reduce((sum, value) => sum + value, 0);
 
   return (
     <div className="space-y-4">
@@ -130,6 +141,25 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
               className="h-9 w-56 rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none"
             />
           </div>
+          <div>
+            <label
+              htmlFor="rsvp-manual-group"
+              className="mb-1 block text-xs font-medium text-navy-950/60"
+            >
+              Est. people
+            </label>
+            <input
+              id="rsvp-manual-group"
+              type="number"
+              min={1}
+              max={100}
+              step={1}
+              value={manualGroupSize}
+              onChange={(e) => setManualGroupSize(e.target.value)}
+              placeholder="e.g. 3"
+              className="h-9 w-28 rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none"
+            />
+          </div>
           <button
             type="submit"
             disabled={busy}
@@ -152,6 +182,12 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
         )}
       </div>
 
+      <p className="rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-navy-950/75">
+        Estimated attendance from numeric responses: <strong>{estimatedAttendance}</strong> people
+        {estimates.length > 0 ? ` across ${estimates.length} registrations` : " — no numeric estimates yet"}.
+        Earlier category-only answers aren&apos;t included in this total.
+      </p>
+
       <div className="overflow-x-auto rounded-xl border border-navy-950/10 bg-white">
         <table className="w-full text-left text-sm">
           <thead>
@@ -161,7 +197,7 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
               <th className={th}>Email</th>
               <th className={th}>Connection</th>
               <th className={th}>Era</th>
-              <th className={th}>Likely group</th>
+              <th className={th}>Estimated people</th>
               <th className={th}>Added</th>
               <th className={`${th} text-right`}>Actions</th>
             </tr>
@@ -198,7 +234,7 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
               <tr>
                 <td colSpan={8} className="px-4 py-10 text-center text-navy-950/50">
                   <Mail size={20} className="mx-auto mb-2 text-navy-950/30" />
-                  No registrations yet — the Contact page form will fill this list.
+                  No registrations yet — the Register your interest page will fill this list.
                 </td>
               </tr>
             )}

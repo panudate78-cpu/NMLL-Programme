@@ -32,7 +32,10 @@ export async function POST(req: Request) {
     if (body.consent !== true) return fail("Please tick the consent box so we can email you");
     const connections = clean(body.connections, 200);
     const era = clean(body.era, 40);
-    const groupSize = clean(body.groupSize, 40);
+    const groupSize = clean(body.groupSize, 3);
+    if (groupSize !== "" && (!/^\d+$/.test(groupSize) || Number(groupSize) < 1 || Number(groupSize) > 100)) {
+      return fail("Enter a whole-number group estimate between 1 and 100");
+    }
     const db = await getDb();
     const inserted = (
       await db

@@ -206,7 +206,7 @@ export const rsvpInterest = pgTable("rsvp_interest", {
   connections: text("connections").notNull().default(""),
   /** Era involved: "1978–1989" … "2020–Present", or "" if skipped. */
   era: text("era").notNull().default(""),
-  /** "Coming solo" / "With a partner" / "Bringing the family", or "". */
+  /** Estimated total people in this registration group; legacy rows may hold prior category labels. */
   groupSize: text("group_size").notNull().default(""),
   /** Explicit marketing consent (required at sign-up; stored with timestamp). */
   consent: integer("consent").notNull().default(0),

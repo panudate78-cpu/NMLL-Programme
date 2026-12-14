@@ -13,8 +13,6 @@ const CONNECTIONS = [
 
 const ERAS = ["1978–1989", "1990–1999", "2000–2009", "2010–2019", "2020–Present"];
 
-const GROUP_SIZES = ["Coming solo", "With a partner", "Bringing the family"];
-
 /**
  * "Register your interest" for the Summer 2028 anniversary — name, email, how
  * the person connects to NMLL, era involved and an optional group-size guess,
@@ -167,22 +165,21 @@ export function RsvpForm() {
         </div>
         <div>
           <label htmlFor="rsvp-group" className="mb-1 block text-xs font-medium text-navy-950/70">
-            How many are you likely to bring?{" "}
+            Estimated total number in your group, including you{" "}
             <span className="text-navy-950/40">(optional)</span>
           </label>
-          <select
+          <input
             id="rsvp-group"
+            type="number"
+            min={1}
+            max={100}
+            step={1}
+            inputMode="numeric"
             value={groupSize}
             onChange={(e) => setGroupSize(e.target.value)}
+            placeholder="e.g. 3"
             className={inputClass}
-          >
-            <option value="">Not sure yet…</option>
-            {GROUP_SIZES.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       </div>
 
