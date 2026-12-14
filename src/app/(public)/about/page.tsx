@@ -3,7 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "The story of New Malden Little League since 1978 — how the league began, and how the 50th Anniversary Archive is preserving its photographs, programmes and memories.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

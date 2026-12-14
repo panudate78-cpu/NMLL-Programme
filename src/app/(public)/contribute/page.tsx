@@ -4,7 +4,9 @@ import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 export const metadata: Metadata = {
   title: "Contribute",
-  description: "Send photographs, programmes, stories and memories to the NMLL Archive.",
+  description:
+    "Send photographs, programmes, stories and memories to the NMLL Archive.",
+  alternates: { canonical: "/contribute" },
 };
 
 export default function ContributePage() {

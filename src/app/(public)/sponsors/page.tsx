@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Sponsor the league",
   description:
     "Sponsor the New Malden Little League — support the 50th Anniversary Programme, kits and equipment.",
+  alternates: { canonical: "/sponsors" },
 };
 
 const STEPS = [

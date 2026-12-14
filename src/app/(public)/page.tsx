@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,6 +12,39 @@ import {
   Video,
 } from "lucide-react";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
+
+export const metadata: Metadata = {
+  // { absolute } so the layout's "%s — NMLL Archive" template doesn't suffix it
+  title: { absolute: "New Malden Little League: 50th Anniversary Archive" },
+  description:
+    "The official archive of New Malden Little League football since 1978. Explore photographs, stories, timeline highlights and sponsor history, and contribute to the 50th Anniversary Programme — a community project preserving half a century of local football.",
+  alternates: { canonical: "/" },
+};
+
+/** Search engines' knowledge panel feed: who we are + what the site is. */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://nmllarchive.co.uk/#organization",
+      name: "New Malden Little League",
+      alternateName: "NMLL",
+      url: "https://nmllarchive.co.uk",
+      logo: "https://nmllarchive.co.uk/nmll-league-logo.png",
+      foundingDate: "1978",
+      description:
+        "New Malden Little League is a community football league established in 1978. This archive preserves its first fifty years of photographs, programmes, stories and memories.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://nmllarchive.co.uk/#website",
+      url: "https://nmllarchive.co.uk",
+      name: "New Malden Little League: 50th Anniversary Archive",
+      publisher: { "@id": "https://nmllarchive.co.uk/#organization" },
+    },
+  ],
+};
 
 const LOOKING_FOR = [
   { icon: Camera, label: "Team photographs and action shots" },
@@ -100,6 +134,10 @@ const GALLERY: { src: string; alt: string; wide?: boolean; fit?: string }[] = [
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
       {/* Header banner — the NMLL Archive logo, compact so the page opens on the content */}
       <section className="border-b border-navy-950/10 bg-white">
         <div className="mx-auto max-w-4xl px-5 pt-8 pb-12 md:px-8 md:pt-10 md:pb-14">
