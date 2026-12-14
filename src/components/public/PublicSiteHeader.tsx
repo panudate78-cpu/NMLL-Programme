@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { HONOURS_UNVEILED } from "@/lib/features";
+import { HONOURS_UNVEILED, TIMELINE_HIGHLIGHTS_SHOWN } from "@/lib/features";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -13,7 +13,9 @@ const NAV = [
   { href: "/about", label: "About" },
   { href: "/contribute", label: "Contribute" },
   { href: "/contact", label: "Contact" },
-  { href: "/timeline-highlights", label: "Timeline Highlights" },
+  ...(TIMELINE_HIGHLIGHTS_SHOWN
+    ? [{ href: "/timeline-highlights", label: "Timeline Highlights" }]
+    : []),
 ];
 
 export function PublicSiteHeader() {
