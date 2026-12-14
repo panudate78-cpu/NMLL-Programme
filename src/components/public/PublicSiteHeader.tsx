@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { HONOURS_UNVEILED } from "@/lib/features";
 
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/honours", label: "Honours" },
+  ...(HONOURS_UNVEILED ? [{ href: "/honours", label: "Honours" }] : []),
   { href: "/about", label: "About" },
   { href: "/contribute", label: "Contribute" },
   { href: "/contact", label: "Contact" },
