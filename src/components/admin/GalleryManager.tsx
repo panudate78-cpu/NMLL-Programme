@@ -2,16 +2,22 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { fileUrl } from "@/lib/file-url";
 import { uploadFilesToBlob } from "@/lib/client-upload";
 
 type Item = { id: number; filepath: string };
+type Failure = { file: File; message: string };
 
 /** Serverless request bodies cap at ~4.5 MB — stay safely under it. */
 const MULTIPART_MAX_BYTES = 4 * 1024 * 1024;
+
+/** Pictures upload in parallel — a312-photo batch must not crawl one
+ *  request at a time. Each file succeeds or fails on its own; a single
+ *  bad file never kills the rest of the batch. */
+const CONCURRENCY = 4;
 
 /** Reject if a promise doesn't settle — a stalled request must never
  *  leave the button spinning forever (that's exactly what happened). */
@@ -35,110 +41,169 @@ function race<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
  *  - files ≤ 4 MB go through POST /api/gallery as multipart — the same
  *    proven route the contribution intake uses in production;
  *  - larger files still go browser → blob directly (they can't fit a
- *    function body), but every step has a hard timeout and a clear error.
+ *    function body), but every step has a hard timeout and a clear error;
+ *  - a storage failure on the server falls back to the direct route for
+ *    that file, visibly ("retrying directly…") instead of silently;
+ *  - files run CONCURRENCY at a time and failures are collected, not
+ *    fatal: the batch finishes, the summary says what failed, and a
+ *    "Retry failed" button re-runs only those.
  */
 export function GalleryManager({ images }: { images: Item[] }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [failed, setFailed] = useState<Failure[]>([]);
+
+  /** One picture end-to-end. Server route first (proven in production);
+   *  if the server reports a storage failure, fall back to the direct
+   *  browser→cloud route for this file. Throws on failure. */
+  async function uploadOne(file: File) {
+    if (file.size > MULTIPART_MAX_BYTES) {
+      // Too big for a function body — straight from the browser to storage.
+      let enabled = false;
+      try {
+        const r = await race(fetch("/api/upload"), 10_000, "Storage check timed out");
+        enabled = Boolean(((await r.json()) as { enabled?: boolean })?.enabled);
+      } catch {
+        enabled = false;
+      }
+      if (!enabled) {
+        throw new Error(
+          `“${file.name}” is larger than 4 MB and direct cloud upload isn’t available right now`,
+        );
+      }
+      const [u] = await race(
+        uploadFilesToBlob([file], "gallery"),
+        120_000,
+        `“${file.name}” timed out — check your connection and try again`,
+      );
+      const res = await race(
+        fetch("/api/gallery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: u.url }),
+        }),
+        30_000,
+        "Saving the uploaded picture timed out",
+      );
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? "Save failed");
+      }
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("files", file);
+    const res = await race(
+      fetch("/api/gallery", { method: "POST", body: fd }),
+      60_000,
+      `“${file.name}” took too long to upload — check your connection and try again`,
+    );
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const message = data.error ?? `Upload failed (${res.status})`;
+      if (/storage/i.test(message)) {
+        // Server-side storage failed — try the direct browser→cloud
+        // route for this file instead (a different path entirely).
+        setNote("Storage hiccup — retrying directly…");
+        const [u] = await race(
+          uploadFilesToBlob([file], "gallery"),
+          120_000,
+          `“${file.name}” timed out — check your connection and try again`,
+        );
+        const res2 = await race(
+          fetch("/api/gallery", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: u.url }),
+          }),
+          30_000,
+          "Saving the uploaded picture timed out",
+        );
+        if (!res2.ok) {
+          const data2 = (await res2.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data2.error ?? message);
+        }
+      } else {
+        throw new Error(message);
+      }
+    }
+  }
+
+  /** Run files CONCURRENCY at a time. Individual failures are collected
+   *  (never thrown) so one bad photo can't abandon the other311. */
+  async function runBatch(files: File[]): Promise<Failure[]> {
+    const total = files.length;
+    let finished = 0;
+    const failures: Failure[] = [];
+    const queue = [...files];
+    setNote(total > 1 ? `Uploading ${total} pictures…` : "Uploading…");
+    const worker = async () => {
+      for (;;) {
+        const file = queue.shift();
+        if (!file) return;
+        try {
+          await uploadOne(file);
+        } catch (err) {
+          failures.push({
+            file,
+            message: err instanceof Error ? err.message : "Upload failed",
+          });
+        }
+        finished += 1;
+        setNote(`Uploading ${finished} of ${total}…`);
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(CONCURRENCY, queue.length) }, () => worker()),
+    );
+    return failures;
+  }
+
+  function report(total: number, failures: Failure[]) {
+    const ok = total - failures.length;
+    if (ok > 0) {
+      toast.success(`${ok} picture${ok === 1 ? "" : "s"} added to the gallery`);
+      router.refresh();
+    }
+    if (failures.length) {
+      setFailed(failures);
+      const more =
+        failures.length > 1 ? ` — plus ${failures.length - 1} more` : "";
+      toast.error(
+        `${failures.length} of ${total} pictures failed: ${failures[0].message}${more}. ` +
+          `Tap “Retry failed” to try just those again.`,
+      );
+    }
+  }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     if (!files.length) return;
     setBusy(true);
+    setFailed([]);
     try {
-      const small = files.filter((f) => f.size <= MULTIPART_MAX_BYTES);
-      const big = files.filter((f) => f.size > MULTIPART_MAX_BYTES);
-      let done = 0;
-      const total = files.length;
-      const bump = () => {
-        done += 1;
-        setNote(`Uploading ${done} of ${total}…`);
-      };
+      const failures = await runBatch(files);
+      report(files.length, failures);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setBusy(false);
+      setNote("");
+    }
+  }
 
-      // --- normal-sized pictures: proven server route, one per request ---
-      for (const file of small) {
-        setNote(`Uploading ${done + 1} of ${total}…`);
-        const fd = new FormData();
-        fd.append("files", file);
-        const res = await race(
-          fetch("/api/gallery", { method: "POST", body: fd }),
-          60_000,
-          `“${file.name}” took too long to upload — check your connection and try again`,
-        );
-        if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as { error?: string };
-          const message = data.error ?? `Upload failed (${res.status})`;
-          if (/storage/i.test(message)) {
-            // Server-side storage failed — try the direct browser→cloud
-            // route for this file instead (a different path entirely).
-            const [u] = await race(
-              uploadFilesToBlob([file], "gallery"),
-              120_000,
-              `“${file.name}” timed out — check your connection and try again`,
-            );
-            const res2 = await race(
-              fetch("/api/gallery", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url: u.url }),
-              }),
-              30_000,
-              "Saving the uploaded picture timed out",
-            );
-            if (!res2.ok) {
-              const data2 = (await res2.json().catch(() => ({}))) as { error?: string };
-              throw new Error(data2.error ?? message);
-            }
-          } else {
-            throw new Error(message);
-          }
-        }
-        bump();
-      }
-
-      // --- oversized pictures: direct to cloud storage, with timeouts ---
-      if (big.length) {
-        let enabled = false;
-        try {
-          const r = await race(fetch("/api/upload"), 10_000, "Storage check timed out");
-          enabled = Boolean(((await r.json()) as { enabled?: boolean })?.enabled);
-        } catch {
-          enabled = false;
-        }
-        if (!enabled) {
-          throw new Error(
-            `“${big[0].name}” is larger than 4 MB and direct cloud upload isn’t available right now`,
-          );
-        }
-        const uploaded = await race(
-          uploadFilesToBlob(big, "gallery", bump),
-          120_000,
-          "Large files timed out — check your connection, or try smaller versions",
-        );
-        for (const u of uploaded) {
-          const res = await race(
-            fetch("/api/gallery", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ url: u.url }),
-            }),
-            30_000,
-            "Saving the uploaded picture timed out",
-          );
-          if (!res.ok) {
-            const data = (await res.json().catch(() => ({}))) as { error?: string };
-            throw new Error(data.error ?? "Save failed");
-          }
-        }
-      }
-
-      toast.success(
-        `${files.length} picture${files.length === 1 ? "" : "s"} added to the gallery`,
-      );
-      router.refresh();
+  async function retryFailed() {
+    if (!failed.length) return;
+    const files = failed.map((f) => f.file);
+    setBusy(true);
+    setFailed([]);
+    try {
+      const failures = await runBatch(files);
+      report(files.length, failures);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -188,6 +253,18 @@ export function GalleryManager({ images }: { images: Item[] }) {
           {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
           {busy ? note || "Uploading…" : "Add pictures"}
         </Button>
+        {failed.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={retryFailed}
+            disabled={busy}
+            className="text-destructive hover:bg-destructive/10"
+          >
+            <RefreshCw className="size-4" />
+            Retry {failed.length} failed
+          </Button>
+        )}
         <p className="text-sm text-muted-foreground">
           Pick as many images as you like — they appear on /gallery straight away. No forms, no
           details needed.
