@@ -4,7 +4,6 @@ export type GalleryItem = {
   alt: string;
   wide?: boolean;
   fit?: string;
-  caption?: string;
 };
 
 /**

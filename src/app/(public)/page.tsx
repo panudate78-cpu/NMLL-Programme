@@ -12,7 +12,6 @@ import {
   Video,
 } from "lucide-react";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
-import { GALLERY } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   // { absolute } so the layout's "%s — NMLL Archive" template doesn't suffix it
@@ -232,54 +231,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Finals day gallery */}
-      <section className="mx-auto max-w-5xl px-6 py-16">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl font-semibold">Finals day</h2>
-          <Link
-            href="/gallery"
-            className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
-          >
-            View full gallery →
-          </Link>
-        </div>
-        <p className="mt-2 max-w-2xl text-navy-950/65">
-          Scenes from last season&apos;s finals day — teams, trophies and presentations across the
-          league.
-        </p>
-        <div className="mt-8 grid grid-cols-2 gap-3 grid-flow-row-dense md:grid-cols-3 md:gap-4">
-          {GALLERY.map((img, i) => {
-            // With 13 photos (≡ 1 mod 3) the last tile would sit alone in
-            // the left column — centre it so the closing row reads as intent.
-            const orphan = i === GALLERY.length - 1 && GALLERY.length % 3 === 1;
-            return (
-              <div
-                key={img.src}
-                className={[
-                  // Wide tiles span 2×2 and stretch: rows are sized by the
-                  // single 4:3 tiles, so a wide tile is exactly as tall as
-                  // two stacked singles — no gaps beside it.
-                  img.wide ? "relative col-span-2 row-span-2" : "",
-                  orphan && !img.wide ? "md:col-start-2" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  width={1400}
-                  height={933}
-                  className={
-                    img.wide
-                      ? "absolute inset-0 h-full w-full rounded-xl object-cover"
-                      : `aspect-[4/3] w-full rounded-xl object-cover ${img.fit ?? ""}`
-                  }
-                />
-              </div>
-            );
-          })}
-        </div>
+      {/* Gallery pointer — the pictures themselves live on /gallery */}
+      <section className="mx-auto max-w-5xl px-6 py-12">
+        <Link
+          href="/gallery"
+          className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-navy-950/10 bg-white px-6 py-5 transition hover:border-gold/50"
+        >
+          <div>
+            <h2 className="font-display text-xl font-semibold">Gallery</h2>
+            <p className="mt-1 text-sm text-navy-950/65">
+              Finals days, presentations and pictures from across the league.
+            </p>
+          </div>
+          <span className="text-sm font-semibold text-gold underline-offset-4 group-hover:underline">
+            View the gallery →
+          </span>
+        </Link>
       </section>
 
       {/* How the project works */}
