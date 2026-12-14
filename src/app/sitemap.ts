@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE = "https://nmllarchive.co.uk";
+const BASE = "https://www.nmllarchive.co.uk";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

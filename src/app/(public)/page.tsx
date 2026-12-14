@@ -27,21 +27,21 @@ const STRUCTURED_DATA = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://nmllarchive.co.uk/#organization",
+      "@id": "https://www.nmllarchive.co.uk/#organization",
       name: "New Malden Little League",
       alternateName: "NMLL",
-      url: "https://nmllarchive.co.uk",
-      logo: "https://nmllarchive.co.uk/nmll-league-logo.png",
+      url: "https://www.nmllarchive.co.uk",
+      logo: "https://www.nmllarchive.co.uk/nmll-league-logo.png",
       foundingDate: "1978",
       description:
         "New Malden Little League is a community football league established in 1978. This archive preserves its first fifty years of photographs, programmes, stories and memories.",
     },
     {
       "@type": "WebSite",
-      "@id": "https://nmllarchive.co.uk/#website",
-      url: "https://nmllarchive.co.uk",
+      "@id": "https://www.nmllarchive.co.uk/#website",
+      url: "https://www.nmllarchive.co.uk",
       name: "New Malden Little League: 50th Anniversary Archive",
-      publisher: { "@id": "https://nmllarchive.co.uk/#organization" },
+      publisher: { "@id": "https://www.nmllarchive.co.uk/#organization" },
     },
   ],
 };

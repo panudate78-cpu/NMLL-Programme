@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   // Absolute base so Open Graph, Twitter and canonical URLs resolve
   // correctly when the link is shared (e.g. on Facebook).
-  metadataBase: new URL("https://nmllarchive.co.uk"),
+  metadataBase: new URL("https://www.nmllarchive.co.uk"),
   title: {
     default: "New Malden Little League: 50th Anniversary Archive",
     template: "%s | NMLL Anniversary Archive",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_GB",
     siteName: "New Malden Little League Anniversary Archive",
-    url: "https://nmllarchive.co.uk",
+    url: "https://www.nmllarchive.co.uk",
     // title / description / image fall back to each page's own values
     // (the app-level opengraph-image supplies the share card picture).
   },
