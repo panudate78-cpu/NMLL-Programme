@@ -19,6 +19,7 @@ import { activity } from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ClearArchiveButton } from "@/components/admin/ClearArchiveButton";
 import { getStats } from "@/lib/queries";
 import { ensureSeeded } from "@/lib/seed";
 import { formatMoney, relativeTime } from "@/lib/utils";
@@ -236,6 +237,20 @@ export default async function DashboardPage() {
               Browse the library <Plus className="size-3.5" />
             </Link>
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* Danger zone — one-click reset while the archive is still test data */}
+      <Card className="mt-6 border-destructive/30">
+        <CardContent className="flex flex-wrap items-center gap-4 p-5">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-base font-semibold">Starting fresh?</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              One click removes every archive record, programme and submission — for clearing test
+              data before the real collection begins. Stored files go too; the activity log is kept.
+            </p>
+          </div>
+          <ClearArchiveButton />
         </CardContent>
       </Card>
     </div>
