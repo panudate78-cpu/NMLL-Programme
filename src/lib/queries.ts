@@ -9,6 +9,7 @@ import {
   stories,
   timelineEvents,
   videos,
+  pageViews,
 } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
 
@@ -25,6 +26,8 @@ export interface Stats {
   programmePages: number;
   programmeAssets: number;
   pendingSubmissions: number;
+  pageViewsTotal: number;
+  pageViewsToday: number;
   recentActivity: (typeof activity.$inferSelect)[];
 }
 
@@ -59,6 +62,15 @@ export async function getStats(): Promise<Stats> {
 
   const programmePages = Number(programmePagesCount.rows[0]?.n ?? 0);
 
+  const viewRows = (
+    await db.execute<{ n: number }>(sql`select coalesce(sum(views), 0)::int as n from page_views`)
+  ).rows;
+  const viewToday = (
+    await db.execute<{ n: number }>(
+      sql`select coalesce(views, 0)::int as n from page_views where day = ${todayKey()}`,
+    )
+  ).rows;
+
   const assetRows = await db.execute<{ n: number }>(
     sql`select
           (select count(*)::int from photos where include_in_programme) +
@@ -92,8 +104,31 @@ export async function getStats(): Promise<Stats> {
     programmePages,
     programmeAssets: assets,
     pendingSubmissions: Number(pendingRow.rows[0]?.n ?? 0),
+    pageViewsTotal: Number(viewRows[0]?.n ?? 0),
+    pageViewsToday: Number(viewToday[0]?.n ?? 0),
     recentActivity: recent,
   };
+}
+
+/** Today's UTC key — matches page_views.day. */
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Count one visit to the public site (called from the public layout).
+ * A plain per-day hit count — no cookies, no personal data. The counter
+ * must never break the page, so failures are swallowed by the caller.
+ */
+export async function trackPageView(): Promise<void> {
+  const db = await getDb();
+  await db
+    .insert(pageViews)
+    .values({ day: todayKey(), views: 1 })
+    .onConflictDoUpdate({
+      target: pageViews.day,
+      set: { views: sql`${pageViews.views} + 1` },
+    });
 }
 
 // ─── Global search ──────────────────────────────────────────────────────────

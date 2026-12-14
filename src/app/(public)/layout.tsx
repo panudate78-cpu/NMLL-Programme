@@ -3,6 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
 import { SiteBackdrop } from "@/components/public/SiteBackdrop";
+import { trackPageView } from "@/lib/queries";
+
+// Visitor counting needs a per-request render of every public page.
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: { default: "New Malden Little League Archive", template: "%s — NMLL Archive" },
@@ -14,7 +18,13 @@ export const metadata = {
  * Public face of the project: Home, About, Contribute, Contact and
  * (optionally) Timeline Highlights. Archive management lives under /admin.
  */
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  // Count the visit — but never let the counter break the page.
+  try {
+    await trackPageView();
+  } catch {
+    /* stats are best-effort */
+  }
   return (
     <div className="flex min-h-screen flex-col bg-[#faf8f4] text-navy-950">
       <SiteBackdrop />
