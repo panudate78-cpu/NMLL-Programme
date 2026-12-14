@@ -71,6 +71,13 @@
       "when": 1797251871234,
       "tag": "0009_kit-sponsors",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797267480111,
+      "tag": "0010_sponsorship-packages",
+      "breakpoints": true
     }
   ]
 }

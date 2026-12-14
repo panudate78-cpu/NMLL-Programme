@@ -189,6 +189,23 @@ export const sponsors = pgTable(
   (t) => [index("sponsors_package_idx").on(t.sponsorshipPackage)],
 );
 
+// ─── Sponsorship packages (admin-only reference data) ────────────────────────
+/**
+ * What each sponsorship tier offers and costs — internal reference shown as
+ * a card at the top of the admin Sponsors page. Never published publicly.
+ * Benefits are one per line.
+ */
+export const sponsorshipPackages = pgTable("sponsorship_packages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Price in pence — 0 means "not set" yet. */
+  price: integer("price").notNull().default(0),
+  benefits: text("benefits").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: integer("created_at").notNull().default(now),
+  updatedAt: integer("updated_at").notNull().default(now),
+});
+
 // ─── Videos (external links only — never files) ─────────────────────────────
 /**
  * Videos are NOT stored in the database or hosted locally. Only the link is
