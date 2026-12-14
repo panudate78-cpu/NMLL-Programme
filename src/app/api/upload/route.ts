@@ -9,6 +9,10 @@ const ALLOWED_TYPES = [
   "image/webp",
   "image/gif",
   "image/avif",
+  // iPhone's default formats — the client MIME map already supports them,
+  // so the token must too or those uploads get rejected.
+  "image/heic",
+  "image/heif",
   "application/pdf",
   "text/plain",
   "text/csv",

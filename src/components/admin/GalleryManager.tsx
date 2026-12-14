@@ -10,10 +10,32 @@ import { uploadFilesToBlob } from "@/lib/client-upload";
 
 type Item = { id: number; filepath: string };
 
+/** Serverless request bodies cap at ~4.5 MB — stay safely under it. */
+const MULTIPART_MAX_BYTES = 4 * 1024 * 1024;
+
+/** Reject if a promise doesn't settle — a stalled request must never
+ *  leave the button spinning forever (that's exactly what happened). */
+function race<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    }),
+  ]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 /**
  * The whole gallery admin: pick images → they appear. No forms, no fields.
- * Uploads go direct to blob when configured (multi-file, no size cap);
- * otherwise each file posts as multipart to /api/gallery.
+ *
+ * Upload strategy (the direct-to-blob client path stalled silently in
+ * production, so):
+ *  - files ≤ 4 MB go through POST /api/gallery as multipart — the same
+ *    proven route the contribution intake uses in production;
+ *  - larger files still go browser → blob directly (they can't fit a
+ *    function body), but every step has a hard timeout and a clear error.
  */
 export function GalleryManager({ images }: { images: Item[] }) {
   const router = useRouter();
@@ -27,34 +49,65 @@ export function GalleryManager({ images }: { images: Item[] }) {
     if (!files.length) return;
     setBusy(true);
     try {
-      // Ask the server whether direct-to-storage uploads are available.
-      let blobReady = false;
-      try {
-        const r = await fetch("/api/upload");
-        blobReady = Boolean((await r.json())?.enabled);
-      } catch {
-        blobReady = false;
+      const small = files.filter((f) => f.size <= MULTIPART_MAX_BYTES);
+      const big = files.filter((f) => f.size > MULTIPART_MAX_BYTES);
+      let done = 0;
+      const total = files.length;
+      const bump = () => {
+        done += 1;
+        setNote(`Uploading ${done} of ${total}…`);
+      };
+
+      // --- normal-sized pictures: proven server route, one per request ---
+      for (const file of small) {
+        setNote(`Uploading ${done + 1} of ${total}…`);
+        const fd = new FormData();
+        fd.append("files", file);
+        const res = await race(
+          fetch("/api/gallery", { method: "POST", body: fd }),
+          60_000,
+          `“${file.name}” took too long to upload — check your connection and try again`,
+        );
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error ?? `Upload failed (${res.status})`);
+        }
+        bump();
       }
 
-      if (blobReady) {
-        const uploaded = await uploadFilesToBlob(files, "gallery", (done, total) =>
-          setNote(`Uploading ${done} of ${total}…`),
+      // --- oversized pictures: direct to cloud storage, with timeouts ---
+      if (big.length) {
+        let enabled = false;
+        try {
+          const r = await race(fetch("/api/upload"), 10_000, "Storage check timed out");
+          enabled = Boolean(((await r.json()) as { enabled?: boolean })?.enabled);
+        } catch {
+          enabled = false;
+        }
+        if (!enabled) {
+          throw new Error(
+            `“${big[0].name}” is larger than 4 MB and direct cloud upload isn’t available right now`,
+          );
+        }
+        const uploaded = await race(
+          uploadFilesToBlob(big, "gallery", bump),
+          120_000,
+          "Large files timed out — check your connection, or try smaller versions",
         );
         for (const u of uploaded) {
-          const res = await fetch("/api/gallery", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: u.url }),
-          });
-          if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? "Save failed");
-        }
-      } else {
-        for (const [i, file] of files.entries()) {
-          setNote(`Uploading ${i + 1} of ${files.length}…`);
-          const fd = new FormData();
-          fd.append("files", file);
-          const res = await fetch("/api/gallery", { method: "POST", body: fd });
-          if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.error ?? "Upload failed");
+          const res = await race(
+            fetch("/api/gallery", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url: u.url }),
+            }),
+            30_000,
+            "Saving the uploaded picture timed out",
+          );
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            throw new Error(data.error ?? "Save failed");
+          }
         }
       }
 
@@ -73,7 +126,7 @@ export function GalleryManager({ images }: { images: Item[] }) {
   async function remove(id: number) {
     if (!window.confirm("Remove this picture from the gallery?")) return;
     try {
-      const res = await fetch(`/api/gallery/${id}`, { method: "DELETE" });
+      const res = await race(fetch(`/api/gallery/${id}`, { method: "DELETE" }), 30_000, "Delete timed out");
       if (!res.ok) throw new Error("Delete failed");
       toast.success("Picture removed");
       router.refresh();
