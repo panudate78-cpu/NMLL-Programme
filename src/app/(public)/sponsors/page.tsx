@@ -62,11 +62,11 @@ export default async function SponsorsPage() {
         {publishedPackages.length > 0 && (
           <section className="mt-8" aria-labelledby="advert-options-heading">
             <h2 id="advert-options-heading" className="font-display text-2xl font-semibold">
-              Programme advert sizes
+              Programme adverts &amp; team-kit sponsorship
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-950/65">
-              Choose the space that suits your business. Sponsors provide print-ready artwork;
-              we&apos;ll confirm the advert specifications, availability and deadline with you.
+              Choose a programme-ad size or sponsor a team kit. Advert sponsors provide print-ready
+              artwork; we&apos;ll confirm specifications, availability and deadlines directly.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {publishedPackages.map((pkg) => (
@@ -95,7 +95,7 @@ export default async function SponsorsPage() {
               href="#sponsor-enquiry"
               className="mt-4 inline-flex rounded-lg bg-navy-950 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900"
             >
-              Ask about an advert
+              Ask about sponsorship
             </a>
           </section>
         )}

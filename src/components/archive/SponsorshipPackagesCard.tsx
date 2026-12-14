@@ -78,21 +78,22 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
   async function addStandardTiers() {
     setSeeding(true);
     try {
-      const tiers: [string, number, number][] = [
-        ["Eighth-page advert", 2500, 10],
-        ["Quarter-page advert", 4000, 20],
-        ["Half-page advert", 6500, 30],
-        ["Full-page advert", 10000, 40],
+      const tiers: [string, number, number, string][] = [
+        ["Eighth-page advert", 2500, 10, "One eighth-page programme advert; print-ready artwork supplied by sponsor."],
+        ["Quarter-page advert", 4000, 20, "One quarter-page programme advert; print-ready artwork supplied by sponsor."],
+        ["Half-page advert", 6500, 30, "One half-page programme advert; print-ready artwork supplied by sponsor."],
+        ["Full-page advert", 10000, 40, "One full-page programme advert; print-ready artwork supplied by sponsor."],
+        ["Team kit sponsor", 30000, 50, "£300 team-kit sponsorship; team, logo placement and production deadline agreed directly."],
       ];
-      for (const [name, price, sortOrder] of tiers) {
+      for (const [name, price, sortOrder, benefits] of tiers) {
         const res = await fetch(config.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, price, benefits: "Print-ready advert supplied by sponsor", sortOrder }),
+          body: JSON.stringify({ name, price, benefits, sortOrder }),
         });
         if (!res.ok) throw new Error(`Could not add ${name}`);
       }
-      toast.success("Added four suggested advert sizes as private drafts");
+      toast.success("Added four advert sizes and £300 team-kit sponsorship as private drafts");
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not add the standard tiers");
@@ -123,7 +124,7 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
           <p className="text-sm text-muted-foreground">No packages defined yet.</p>
           <Button size="sm" onClick={addStandardTiers} disabled={seeding}>
             <Plus className="size-4" />
-            {seeding ? "Adding…" : "Add suggested advert sizes (£25–£100)"}
+            {seeding ? "Adding…" : "Add suggested adverts & team kit (£25–£300)"}
           </Button>
         </div>
       ) : (

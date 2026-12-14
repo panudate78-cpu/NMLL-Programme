@@ -73,8 +73,13 @@ export function RsvpForm() {
       >
         <strong className="font-semibold">You&apos;re on the list — thank you.</strong> Your
         details help us plan the day so we have enough of everything, and we&apos;ll email you the
-        moment the Summer 2028 date is confirmed. And whenever you&apos;re next up in the loft,
-        old team photos are always welcome at nmllarchive.co.uk.
+        moment the Summer 2028 date is confirmed. Whenever you&apos;re next up in the loft, old team
+        photos are always welcome at nmllarchive.co.uk. If you no longer expect to attend, email{" "}
+        <a className="underline" href="mailto:website.nmll@gmail.com?subject=Update%20my%20NMLL%2050th%20attendance%20estimate">
+          website.nmll@gmail.com
+        </a>{" "}
+        to withdraw your attendance estimate; we&apos;ll remove it and the projected headcount will
+        go down. Unsubscribing from email updates alone does not change your attendance estimate.
       </div>
     );
   }
@@ -220,6 +225,18 @@ export function RsvpForm() {
       >
         {status === "busy" ? "Registering…" : "Register my interest"}
       </button>
+      <p className="mt-3 text-xs leading-relaxed text-navy-950/55">
+        You can unsubscribe from email updates using the link in any update. If you no longer expect
+        to attend, email{" "}
+        <a
+          className="underline underline-offset-2"
+          href="mailto:website.nmll@gmail.com?subject=Update%20my%20NMLL%2050th%20attendance%20estimate"
+        >
+          website.nmll@gmail.com
+        </a>{" "}
+        to withdraw your attendance estimate; we&apos;ll remove it and update the projected headcount.
+        Unsubscribing from emails alone does not change that estimate.
+      </p>
     </form>
   );
 }
