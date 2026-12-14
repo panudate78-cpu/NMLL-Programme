@@ -15,7 +15,7 @@ export const contentType = "image/png";
 export default async function Image() {
   // Prefer an embedded copy (works at build time and offline); fall back to
   // the live site's copy if the file isn't bundled into the function.
-  let logoSrc = "https://nmllarchive.co.uk/nmll-league-logo.png";
+  let logoSrc = "https://www.nmllarchive.co.uk/nmll-league-logo.png";
   try {
     const buf = await readFile(join(process.cwd(), "public", "nmll-league-logo.png"));
     logoSrc = `data:image/png;base64,${buf.toString("base64")}`;
