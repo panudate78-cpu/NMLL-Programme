@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/public/ContactForm";
-import { RsvpForm } from "@/components/public/RsvpForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 export const metadata: Metadata = {
@@ -23,9 +22,6 @@ export default function ContactPage() {
         <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
           <ContactForm />
         </div>
-        <div className="mt-6">
-          <RsvpForm />
-        </div>
         <div className="mt-8 rounded-xl bg-navy-950/5 p-5 text-sm text-navy-950/70">
           <strong className="font-semibold">New Malden Little League</strong>
           <div className="mt-1">
@@ -35,10 +31,6 @@ export default function ContactPage() {
             </a>
           </div>
           <div className="mt-1">Project website: nmllarchive.co.uk</div>
-          <div className="mt-1">
-            Safeguarding: names of children in material after July 2009, current player information
-            or personal contact details are never published.
-          </div>
         </div>
       </div>
     </div>

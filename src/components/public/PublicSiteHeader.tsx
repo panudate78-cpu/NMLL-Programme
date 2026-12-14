@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { HONOURS_UNVEILED, TIMELINE_HIGHLIGHTS_SHOWN } from "@/lib/features";
 
 const NAV = [
-  { href: "/", label: "Home" },
   { href: "/gallery", label: "Gallery" },
   ...(HONOURS_UNVEILED ? [{ href: "/honours", label: "Honours" }] : []),
   { href: "/about", label: "About" },
@@ -40,16 +39,23 @@ export function PublicSiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-full px-3 py-1.5 font-medium transition-colors",
+                  "rounded-lg border-2 px-3.5 py-2 font-semibold shadow-sm transition-all",
                   active
-                    ? "bg-navy-950 text-white"
-                    : "text-navy-950/60 hover:bg-navy-950/5 hover:text-navy-950",
+                    ? "border-navy-950 bg-navy-950 text-white shadow-md"
+                    : "border-navy-950/70 bg-white/90 text-navy-950 hover:-translate-y-0.5 hover:border-navy-950 hover:bg-white hover:shadow-md",
                 )}
               >
                 {item.label}
               </Link>
             );
           })}
+          {/* Gold CTA — always stands out (never switches to the active style). */}
+          <Link
+            href="/register"
+            className="ml-1 rounded-lg border-2 border-navy-950 bg-gold px-4 py-2 font-bold text-navy-950 shadow-md transition-all hover:-translate-y-0.5 hover:bg-gold/80 hover:shadow-lg"
+          >
+            Register your interest
+          </Link>
         </nav>
       </div>
     </header>

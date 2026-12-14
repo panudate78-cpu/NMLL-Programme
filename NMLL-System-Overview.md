@@ -45,9 +45,27 @@ One system, three parts, all live at **nmllarchive.co.uk** and built for the **5
 
 ---
 
+## 4. Emailing the interest list — when the time comes
+
+People sign up through the gold **Register your interest** button in the top menu, or directly at **nmllarchive.co.uk/register** (name, email, how they connect to NMLL, their era, likely group size). We keep the list at **Admin → RSVPs**. When we want to send an update — a save-the-date, a milestone photo count, a "last call for programme submissions" — this is all we do:
+
+1. **Admin → RSVPs → Download CSV** — one click. It gives every column: name, email, connection, era, likely group, date registered. Download a fresh copy each time so it includes everyone new.
+2. **Log in to a free email tool** and import the CSV. **Mailchimp** (free up to 500 contacts) is the usual choice; **Brevo** and **MailerLite** work too. First time? Sign up free — about five minutes — then *Audience → Import contacts → upload the CSV*.
+3. **Create the email**: pick a template, write the message (ask the website team for ready-to-paste copy — subject line and body), send yourself a test first, then send to the list.
+4. **Include this line in every send:** *"If you'd rather not hear from us, reply 'unsubscribe' and we'll remove you."* — then delete anyone who asks at **Admin → RSVPs** (bin icon).
+5. **Cost: £0** at our list size.
+
+Good to know:
+
+- Everyone who registered ticked *"I agree to receive occasional email updates about the NMLL 50th Anniversary celebration"* — that is our permission for exactly these emails. Use the list for the anniversary and nothing else.
+- **The site never sends emails itself** — no accounts, no technical setup, nothing to maintain. It only collects the list.
+- When the date is confirmed, ask the website team for the announcement draft and it's ready to go.
+
+---
+
 ## Good to know
 
-- **Safeguarding:** names can stay in material dated **July 2009 or earlier** (like the original 1978 programme — everyone in it is 18+ by July 2027). Anything newer never shows children's names, current player details or contact details. This rule is stated on the website and repeated in the review queue.
+- **Publication and safeguarding:** names may be included in approved website and programme material. We avoid using children's names in social-media posts, and never publish current player details or personal contact information. Contributions are reviewed before publication.
 - **No money online** — payments are arranged directly with the league, offline.
 - **Files are stored safely** and survive site updates; the database is backed up continuously.
 - **Costs stay within the free plan** — each change we approve costs one small automatic update (~20 seconds).
