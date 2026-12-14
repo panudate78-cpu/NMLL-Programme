@@ -19,7 +19,7 @@ export default async function AdminRsvpsPage() {
       <PageHeader
         icon={Mail}
         title="RSVPs"
-        description="Emails waiting for the Summer 2028 date announcement — download the list when the date is confirmed and send it out."
+        description="Interest registrations for the Summer 2028 celebration — name, connection to NMLL, era and likely group size for planning the day. Download the CSV for milestone updates."
         count={rows.length}
       />
       <RsvpList initialRows={rows} />
