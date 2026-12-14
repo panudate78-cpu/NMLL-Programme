@@ -11,6 +11,10 @@ import {
   Trophy,
   Video,
 } from "lucide-react";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { sponsors } from "@/db/schema";
+import { fileUrl } from "@/lib/file-url";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 export const metadata: Metadata = {
@@ -73,7 +77,16 @@ const WHO_WE_WANT = [
   "Sponsors and supporters",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  // Kit sponsors sit alongside the gallery card — same club opt-in flag
+  // as the /sponsors section (Archive → Sponsors checkbox).
+  const db = await getDb();
+  const kitSponsors = await db
+    .select()
+    .from(sponsors)
+    .where(eq(sponsors.currentKitSponsor, true))
+    .orderBy(sponsors.businessName);
+
   return (
     <>
       <script
@@ -232,22 +245,72 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Gallery pointer — the pictures themselves live on /gallery */}
+      {/* Gallery pointer — the pictures themselves live on /gallery.
+          Kit sponsors sit alongside once the club has flagged any. */}
       <section className="mx-auto max-w-5xl px-6 py-12">
-        <Link
-          href="/gallery"
-          className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-navy-950/10 bg-white px-6 py-5 transition hover:border-gold/50"
-        >
-          <div>
-            <h2 className="font-display text-xl font-semibold">Gallery</h2>
-            <p className="mt-1 text-sm text-navy-950/65">
-              Finals days, presentations and pictures from across the league.
-            </p>
-          </div>
-          <span className="text-sm font-semibold text-gold underline-offset-4 group-hover:underline">
-            View the gallery →
-          </span>
-        </Link>
+        <div className={kitSponsors.length ? "grid gap-6 md:grid-cols-2" : undefined}>
+          <Link
+            href="/gallery"
+            className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-navy-950/10 bg-white px-6 py-5 transition hover:border-gold/50"
+          >
+            <div>
+              <h2 className="font-display text-xl font-semibold">Gallery</h2>
+              <p className="mt-1 text-sm text-navy-950/65">
+                Finals days, presentations and pictures from across the league.
+              </p>
+            </div>
+            <span className="text-sm font-semibold text-gold underline-offset-4 group-hover:underline">
+              View the gallery →
+            </span>
+          </Link>
+
+          {kitSponsors.length > 0 && (
+            <Link
+              href="/sponsors"
+              className="group flex flex-col justify-between gap-4 rounded-2xl border border-navy-950/10 bg-white px-6 py-5 transition hover:border-gold/50"
+            >
+              <div>
+                <h2 className="font-display text-xl font-semibold">Kit sponsors</h2>
+                <p className="mt-1 text-sm text-navy-950/65">
+                  Thank you to the local businesses who sponsor our team kits.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {kitSponsors.slice(0, 6).map((s) => {
+                  const logo = fileUrl(s.logo);
+                  return logo ? (
+                    <span
+                      key={s.id}
+                      className="flex h-9 items-center rounded-md border border-navy-950/10 bg-white px-2"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={logo}
+                        alt={s.businessName}
+                        className="max-h-7 w-auto max-w-[92px] object-contain"
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      key={s.id}
+                      className="rounded-md border border-navy-950/10 bg-white px-2.5 py-1.5 text-xs font-medium text-navy-950/80"
+                    >
+                      {s.businessName}
+                    </span>
+                  );
+                })}
+                {kitSponsors.length > 6 && (
+                  <span className="text-xs font-medium text-navy-950/55">
+                    +{kitSponsors.length - 6} more
+                  </span>
+                )}
+              </div>
+              <span className="text-sm font-semibold text-gold underline-offset-4 group-hover:underline">
+                Meet our sponsors →
+              </span>
+            </Link>
+          )}
+        </div>
       </section>
 
       {/* How the project works */}
