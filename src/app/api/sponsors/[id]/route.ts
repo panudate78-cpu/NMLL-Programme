@@ -56,6 +56,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (body.website !== undefined) patch.website = String(body.website);
     if (body.notes !== undefined) patch.notes = String(body.notes);
     if (body.includeInProgramme !== undefined) patch.includeInProgramme = truthy(body.includeInProgramme);
+    if (body.currentKitSponsor !== undefined) patch.currentKitSponsor = truthy(body.currentKitSponsor);
     if (body.visibility !== undefined) patch.visibility = String(body.visibility);
     const updated = (await db.update(sponsors).set(patch).where(eq(sponsors.id, row.id)).returning())[0];
     await logActivity("updated", "sponsor", row.id, updated?.businessName ?? row.businessName);

@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { sponsors } from "@/db/schema";
+import { fileUrl } from "@/lib/file-url";
 import { SponsorForm } from "@/components/public/SponsorForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
@@ -27,7 +31,17 @@ const STEPS = [
   },
 ];
 
-export default function SponsorsPage() {
+export default async function SponsorsPage() {
+  const db = await getDb();
+  // Club opt-in only: the "Current kit sponsor" checkbox in
+  // Archive → Sponsors decides who appears here. Business name, logo
+  // and website only — never contact details.
+  const kitSponsors = await db
+    .select()
+    .from(sponsors)
+    .where(eq(sponsors.currentKitSponsor, true))
+    .orderBy(sponsors.businessName);
+
   return (
     <div className="relative overflow-hidden">
       <PhotoBacking tone="warm" opacity={0.12} />
@@ -61,6 +75,64 @@ export default function SponsorsPage() {
           below collects contact details only — any payment is arranged directly with the league,
           offline.
         </div>
+
+        {kitSponsors.length > 0 && (
+          <section className="mt-10" aria-labelledby="kit-sponsors-heading">
+            <h2 id="kit-sponsors-heading" className="font-display text-2xl font-semibold">
+              Meet our current kit sponsors
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-navy-950/65">
+              Local businesses who sponsor the kits our teams play in — thank you for keeping the
+              league on the pitch.
+            </p>
+            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {kitSponsors.map((s) => {
+                const logo = fileUrl(s.logo);
+                const body = (
+                  <>
+                    {logo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={logo}
+                        alt={s.businessName}
+                        loading="lazy"
+                        className="mx-auto max-h-14 w-auto max-w-full object-contain"
+                      />
+                    ) : null}
+                    <span
+                      className={
+                        logo
+                          ? "mt-3 block text-sm font-semibold text-navy-950"
+                          : "font-display text-lg font-semibold text-navy-950"
+                      }
+                    >
+                      {s.businessName}
+                    </span>
+                  </>
+                );
+                const cls =
+                  "flex min-h-28 flex-col items-center justify-center rounded-xl border border-navy-950/10 bg-white px-4 py-5 text-center transition hover:border-gold/60 hover:shadow-sm";
+                return (
+                  <li key={s.id}>
+                    {s.website ? (
+                      <a
+                        href={s.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Visit ${s.businessName}`}
+                        className={cls}
+                      >
+                        {body}
+                      </a>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
           <SponsorForm />

@@ -297,6 +297,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { name: "paid", label: "Paid", type: "checkbox" },
       { name: "advertReceived", label: "Advert received", type: "checkbox" },
       { name: "notes", label: "Notes", type: "textarea", span: 2 },
+      { name: "currentKitSponsor", label: "Current kit sponsor", type: "checkbox" },
       programmeFlag,
     ],
     columns: [
@@ -306,6 +307,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { name: "amount", label: "Amount", render: "money" },
       { name: "paid", label: "Payment", render: "status" },
       { name: "advertReceived", label: "Advert", render: "status" },
+      { name: "currentKitSponsor", label: "Kit sponsor", render: "status" },
       { name: "includeInProgramme", label: "Programme", render: "status" },
     ],
   },

@@ -1,0 +1,1 @@
+ALTER TABLE "sponsors" ADD COLUMN "current_kit_sponsor" boolean DEFAULT false NOT NULL;
