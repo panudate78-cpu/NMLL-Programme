@@ -11,6 +11,19 @@ import { uploadFilesToBlob } from "@/lib/client-upload";
 type Item = { id: number; filepath: string };
 type Failure = { file: File; message: string };
 
+/** Per-batch upload strategy memory: learns from early failures so the
+ *  rest of a big batch doesn't repeat a dead route312 times. */
+type BatchCtx = {
+  serverStorageFails: number;
+  preferDirect: boolean;
+  directChecked: boolean;
+  directEnabled: boolean;
+  consecutiveStorageFails: number;
+  serverReason: string;
+  firstFailureToasted: boolean;
+  stopped: boolean;
+};
+
 /** Serverless request bodies cap at ~4.5 MB — stay safely under it. */
 const MULTIPART_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -55,42 +68,56 @@ export function GalleryManager({ images }: { images: Item[] }) {
   const [note, setNote] = useState("");
   const [failed, setFailed] = useState<Failure[]>([]);
 
+  /** Probe (once per batch) whether the direct browser→cloud route is
+   *  configured at all. */
+  async function ensureDirect(ctx: BatchCtx): Promise<boolean> {
+    if (ctx.directChecked) return ctx.directEnabled;
+    try {
+      const r = await race(fetch("/api/upload"), 10_000, "Storage check timed out");
+      ctx.directEnabled = Boolean(
+        ((await r.json().catch(() => ({}))) as { enabled?: boolean })?.enabled,
+      );
+    } catch {
+      ctx.directEnabled = false;
+    }
+    ctx.directChecked = true;
+    return ctx.directEnabled;
+  }
+
+  /** Browser → cloud storage → save the row. Used for oversized files
+   *  and as the fallback/learned route when the server path can't
+   *  write to storage. */
+  async function directSave(file: File, ctx: BatchCtx): Promise<void> {
+    if (!(await ensureDirect(ctx))) {
+      throw new Error(`“${file.name}” — direct cloud upload isn't available right now`);
+    }
+    const [u] = await race(
+      uploadFilesToBlob([file], "gallery"),
+      120_000,
+      `“${file.name}” timed out — check your connection and try again`,
+    );
+    const res = await race(
+      fetch("/api/gallery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: u.url }),
+      }),
+      30_000,
+      "Saving the uploaded picture timed out",
+    );
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(data.error ?? "Save failed");
+    }
+  }
+
   /** One picture end-to-end. Server route first (proven in production);
-   *  if the server reports a storage failure, fall back to the direct
-   *  browser→cloud route for this file. Throws on failure. */
-  async function uploadOne(file: File) {
-    if (file.size > MULTIPART_MAX_BYTES) {
-      // Too big for a function body — straight from the browser to storage.
-      let enabled = false;
-      try {
-        const r = await race(fetch("/api/upload"), 10_000, "Storage check timed out");
-        enabled = Boolean(((await r.json()) as { enabled?: boolean })?.enabled);
-      } catch {
-        enabled = false;
-      }
-      if (!enabled) {
-        throw new Error(
-          `“${file.name}” is larger than 4 MB and direct cloud upload isn’t available right now`,
-        );
-      }
-      const [u] = await race(
-        uploadFilesToBlob([file], "gallery"),
-        120_000,
-        `“${file.name}” timed out — check your connection and try again`,
-      );
-      const res = await race(
-        fetch("/api/gallery", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: u.url }),
-        }),
-        30_000,
-        "Saving the uploaded picture timed out",
-      );
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? "Save failed");
-      }
+   *  on a server storage failure fall back to the direct route — and
+   *  after two such failures, stop wasting time on the server for the
+   *  rest of the batch. Throws on failure. */
+  async function uploadOne(file: File, ctx: BatchCtx): Promise<void> {
+    if (file.size > MULTIPART_MAX_BYTES || ctx.preferDirect) {
+      await directSave(file, ctx);
       return;
     }
 
@@ -101,81 +128,106 @@ export function GalleryManager({ images }: { images: Item[] }) {
       60_000,
       `“${file.name}” took too long to upload — check your connection and try again`,
     );
-    if (!res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      const message = data.error ?? `Upload failed (${res.status})`;
-      if (/storage/i.test(message)) {
-        // Server-side storage failed — try the direct browser→cloud
-        // route for this file instead (a different path entirely).
-        setNote("Storage hiccup — retrying directly…");
-        const [u] = await race(
-          uploadFilesToBlob([file], "gallery"),
-          120_000,
-          `“${file.name}” timed out — check your connection and try again`,
-        );
-        const res2 = await race(
-          fetch("/api/gallery", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: u.url }),
-          }),
-          30_000,
-          "Saving the uploaded picture timed out",
-        );
-        if (!res2.ok) {
-          const data2 = (await res2.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data2.error ?? message);
-        }
-      } else {
-        throw new Error(message);
+    if (res.ok) return;
+
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    const message = data.error ?? `Upload failed (${res.status})`;
+    if (/storage/i.test(message)) {
+      ctx.serverStorageFails += 1;
+      ctx.serverReason = message;
+      if (ctx.serverStorageFails >= 2) ctx.preferDirect = true;
+      setNote("Storage hiccup — retrying directly…");
+      try {
+        await directSave(file, ctx);
+      } catch (err) {
+        const directMsg = err instanceof Error ? err.message : "Direct upload failed";
+        throw new Error(`${directMsg} — server said: ${message}`);
       }
+      return;
     }
+    throw new Error(message);
   }
 
-  /** Run files CONCURRENCY at a time. Individual failures are collected
-   *  (never thrown) so one bad photo can't abandon the other311. */
-  async function runBatch(files: File[]): Promise<Failure[]> {
+  /** Run files CONCURRENCY at a time. Failures are collected (never
+   *  thrown) so one bad photo can't abandon the rest — but if cloud
+   *  storage itself keeps failing, a circuit breaker stops the batch
+   *  early with the exact reason instead of grinding for hours. */
+  async function runBatch(files: File[]): Promise<{ failures: Failure[]; stopped: boolean }> {
     const total = files.length;
     let finished = 0;
     const failures: Failure[] = [];
     const queue = [...files];
+    const ctx: BatchCtx = {
+      serverStorageFails: 0,
+      preferDirect: false,
+      directChecked: false,
+      directEnabled: false,
+      consecutiveStorageFails: 0,
+      serverReason: "",
+      firstFailureToasted: false,
+      stopped: false,
+    };
     setNote(total > 1 ? `Uploading ${total} pictures…` : "Uploading…");
+
     const worker = async () => {
       for (;;) {
+        if (ctx.stopped) return;
         const file = queue.shift();
         if (!file) return;
         try {
-          await uploadOne(file);
+          await uploadOne(file, ctx);
+          ctx.consecutiveStorageFails = 0;
         } catch (err) {
-          failures.push({
-            file,
-            message: err instanceof Error ? err.message : "Upload failed",
-          });
+          const message = err instanceof Error ? err.message : "Upload failed";
+          failures.push({ file, message });
+          // Surface the FIRST failure immediately — the reason must not
+          // hide inside a batch that could run for a long time.
+          if (!ctx.firstFailureToasted) {
+            ctx.firstFailureToasted = true;
+            toast.error(`${file.name}: ${message}`);
+          }
+          if (/storage|direct cloud upload isn.t available/i.test(message)) {
+            ctx.consecutiveStorageFails += 1;
+            if (ctx.consecutiveStorageFails >= 3 && !ctx.stopped) {
+              ctx.stopped = true;
+              const remaining = queue.splice(0);
+              for (const rf of remaining) {
+                failures.push({ file: rf, message: "not attempted — batch stopped early" });
+              }
+              toast.error(
+                `Cloud storage keeps failing — stopped the batch so it doesn't run for hours. ` +
+                  `Reason: ${ctx.serverReason || message}. Fix storage, then tap “Retry failed”.`,
+              );
+            }
+          }
         }
         finished += 1;
-        setNote(`Uploading ${finished} of ${total}…`);
+        if (!ctx.stopped) setNote(`Uploading ${finished} of ${total}…`);
       }
     };
     await Promise.all(
       Array.from({ length: Math.min(CONCURRENCY, queue.length) }, () => worker()),
     );
-    return failures;
+    return { failures, stopped: ctx.stopped };
   }
 
-  function report(total: number, failures: Failure[]) {
+  function report(total: number, failures: Failure[], stopped: boolean) {
     const ok = total - failures.length;
     if (ok > 0) {
       toast.success(`${ok} picture${ok === 1 ? "" : "s"} added to the gallery`);
       router.refresh();
     }
-    if (failures.length) {
+    // When the breaker fired it already toasted the reason — don't stack
+    // a second wall of text on top of it.
+    if (failures.length && !stopped) {
       setFailed(failures);
-      const more =
-        failures.length > 1 ? ` — plus ${failures.length - 1} more` : "";
+      const more = failures.length > 1 ? ` — plus ${failures.length - 1} more` : "";
       toast.error(
         `${failures.length} of ${total} pictures failed: ${failures[0].message}${more}. ` +
           `Tap “Retry failed” to try just those again.`,
       );
+    } else if (failures.length) {
+      setFailed(failures);
     }
   }
 
@@ -186,8 +238,8 @@ export function GalleryManager({ images }: { images: Item[] }) {
     setBusy(true);
     setFailed([]);
     try {
-      const failures = await runBatch(files);
-      report(files.length, failures);
+      const { failures, stopped } = await runBatch(files);
+      report(files.length, failures, stopped);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -202,8 +254,8 @@ export function GalleryManager({ images }: { images: Item[] }) {
     setBusy(true);
     setFailed([]);
     try {
-      const failures = await runBatch(files);
-      report(files.length, failures);
+      const { failures, stopped } = await runBatch(files);
+      report(files.length, failures, stopped);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
