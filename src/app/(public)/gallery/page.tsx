@@ -4,7 +4,7 @@ import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { galleryImages } from "@/db/schema";
 import { fileUrl } from "@/lib/file-url";
-import { GALLERY, type GalleryItem } from "@/lib/gallery";
+import type { GalleryItem } from "@/lib/gallery";
 import { GalleryGrid } from "@/components/public/GalleryGrid";
 
 export const dynamic = "force-dynamic";
@@ -46,32 +46,28 @@ export default async function GalleryPage() {
         along the way. Click any picture to view it full size.
       </p>
 
+      {/* Everything here comes from admin uploads (Website → Gallery) —
+          the old baked-in showcase was removed so the club can manage
+          the whole set from one place. */}
       <section className="mt-10">
         <h2 className="font-display text-2xl font-semibold">Finals Day 2026</h2>
-        <div className="mt-6">
-          <GalleryGrid items={GALLERY} />
-        </div>
-      </section>
-
-      {added.length > 0 ? (
-        <section className="mt-14">
-          <h2 className="font-display text-2xl font-semibold">More pictures</h2>
+        {added.length > 0 ? (
           <div className="mt-6">
             <GalleryGrid items={added} />
           </div>
-        </section>
-      ) : (
-        <p className="mt-14 rounded-xl border border-navy-950/10 bg-white px-5 py-4 text-sm text-navy-950/60">
-          More photographs are on their way — check back soon, or{" "}
-          <Link
-            href="/contribute"
-            className="font-semibold text-gold underline-offset-2 hover:underline"
-          >
-            contribute one
-          </Link>
-          .
-        </p>
-      )}
+        ) : (
+          <p className="mt-6 rounded-xl border border-navy-950/10 bg-white px-5 py-4 text-sm text-navy-950/60">
+            More photographs are on their way — check back soon, or{" "}
+            <Link
+              href="/contribute"
+              className="font-semibold text-gold underline-offset-2 hover:underline"
+            >
+              contribute one
+            </Link>
+            .
+          </p>
+        )}
+      </section>
     </div>
   );
 }
