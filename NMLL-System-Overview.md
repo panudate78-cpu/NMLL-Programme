@@ -20,7 +20,7 @@ One system, three parts, all live at **nmllarchive.co.uk** and built for the **5
 - **Contribute** — anyone can send us photographs, programme scans, team sheets, stories, memories, newspaper cuttings, historical documents, old **sponsor details**, or a **video link** — with the year if they know it. Files up to 50 MB each, sent safely.
 - **Timeline Highlights** — published events by year, plus a **"With thanks to our sponsors"** list (business names and years only)
 - **About / Contact** — what the project is, how contributions are used, and our safeguarding promise; contact is `website.nmll@gmail.com`
-- **Sponsor page** — businesses enquire online and we follow up ourselves; **no money or account details are ever stored on the site**
+- **Sponsor page** — linked from the top menu. Businesses can enquire online; finished programme-ad prices are shown only after you deliberately publish them in Admin → Archive → Sponsors. Draft prices stay private; **no money or account details are ever stored on the site**
 - **Nothing appears publicly until we approve it.**
 
 ---

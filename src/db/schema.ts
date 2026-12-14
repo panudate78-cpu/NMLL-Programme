@@ -213,11 +213,10 @@ export const rsvpInterest = pgTable("rsvp_interest", {
   createdAt: integer("created_at").notNull().default(now),
 });
 
-// ─── Sponsorship packages (admin-only reference data) ────────────────────────
+// ─── Sponsorship packages (admin reference; selected rows can be published) ──
 /**
- * What each sponsorship tier offers and costs — internal reference shown as
- * a card at the top of the admin Sponsors page. Never published publicly.
- * Benefits are one per line.
+ * What each programme advert size offers and costs. Packages stay draft/private
+ * until deliberately published by an admin. Benefits are one per line.
  */
 export const sponsorshipPackages = pgTable("sponsorship_packages", {
   id: serial("id").primaryKey(),
@@ -225,6 +224,8 @@ export const sponsorshipPackages = pgTable("sponsorship_packages", {
   /** Price in pence — 0 means "not set" yet. */
   price: integer("price").notNull().default(0),
   benefits: text("benefits").notNull().default(""),
+  /** 0 = private draft; 1 = displayed on the public Sponsors page. */
+  published: integer("published").notNull().default(0),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: integer("created_at").notNull().default(now),
   updatedAt: integer("updated_at").notNull().default(now),

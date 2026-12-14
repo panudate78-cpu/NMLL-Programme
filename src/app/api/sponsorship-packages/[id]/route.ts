@@ -19,6 +19,12 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (!row) return fail("Not found", 404);
   try {
     const body = await readJson<Record<string, unknown>>(req);
+    const nextPrice =
+      body.price !== undefined
+        ? Math.max(0, Math.round(Number(body.price) || 0))
+        : row.price;
+    const willBePublished = body.published === true || (body.published === undefined && row.published === 1);
+    if (willBePublished && nextPrice <= 0) return fail("Set a price before publishing this package");
     const patch: Partial<typeof sponsorshipPackages.$inferInsert> = {};
     if (body.name !== undefined) {
       const name = String(body.name).trim();
@@ -27,6 +33,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     if (body.price !== undefined) patch.price = Math.max(0, Math.round(Number(body.price) || 0));
     if (body.benefits !== undefined) patch.benefits = String(body.benefits);
+    if (body.published !== undefined) patch.published = body.published === true ? 1 : 0;
     if (body.sortOrder !== undefined) patch.sortOrder = Number(body.sortOrder) || 0;
     patch.updatedAt = Math.floor(Date.now() / 1000);
     const updated = (

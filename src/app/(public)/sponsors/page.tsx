@@ -1,7 +1,7 @@
 import { publicPageMetadata } from "@/lib/public-metadata";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { sponsors } from "@/db/schema";
+import { sponsors, sponsorshipPackages } from "@/db/schema";
 import { fileUrl } from "@/lib/file-url";
 import { SponsorForm } from "@/components/public/SponsorForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
@@ -41,6 +41,12 @@ export default async function SponsorsPage() {
     .from(sponsors)
     .where(eq(sponsors.currentKitSponsor, true))
     .orderBy(sponsors.businessName);
+  // Only packages deliberately published from Admin → Archive → Sponsors are public.
+  const publishedPackages = (await db
+    .select()
+    .from(sponsorshipPackages)
+    .where(eq(sponsorshipPackages.published, 1))
+    .orderBy(sponsorshipPackages.sortOrder, sponsorshipPackages.name)).filter((p) => p.price > 0);
 
   return (
     <div className="relative overflow-hidden">
@@ -52,6 +58,47 @@ export default async function SponsorsPage() {
           of your own inside it — and the other costs related to running the whole organisation:
           kits, equipment and everything it takes to keep New Malden Little League playing.
         </p>
+
+        {publishedPackages.length > 0 && (
+          <section className="mt-8" aria-labelledby="advert-options-heading">
+            <h2 id="advert-options-heading" className="font-display text-2xl font-semibold">
+              Programme adverts &amp; team-kit sponsorship
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-navy-950/65">
+              Choose a programme-ad size or sponsor a team kit. Advert sponsors provide print-ready
+              artwork; we&apos;ll confirm specifications, availability and deadlines directly.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {publishedPackages.map((pkg) => (
+                <article key={pkg.id} className="rounded-xl border border-navy-950/15 bg-white p-5">
+                  <h3 className="font-display text-lg font-semibold">{pkg.name}</h3>
+                  <p className="mt-1 text-2xl font-bold text-navy-950">
+                    {(pkg.price / 100).toLocaleString("en-GB", {
+                      style: "currency",
+                      currency: "GBP",
+                      maximumFractionDigits: 0,
+                    })}
+                  </p>
+                  {pkg.benefits.trim() && (
+                    <ul className="mt-3 space-y-1 text-sm text-navy-950/70">
+                      {pkg.benefits
+                        .split("\n")
+                        .map((benefit) => benefit.trim())
+                        .filter(Boolean)
+                        .map((benefit) => <li key={benefit}>• {benefit}</li>)}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+            <a
+              href="#sponsor-enquiry"
+              className="mt-4 inline-flex rounded-lg bg-navy-950 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900"
+            >
+              Ask about sponsorship
+            </a>
+          </section>
+        )}
 
         <div className="mt-8 space-y-3">
           {STEPS.map((s) => (
@@ -134,7 +181,7 @@ export default async function SponsorsPage() {
           </section>
         )}
 
-        <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
+        <div id="sponsor-enquiry" className="mt-8 scroll-mt-32 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
           <SponsorForm />
         </div>
 

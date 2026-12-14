@@ -92,6 +92,13 @@
       "when": 1797270375564,
       "tag": "0012_rsvp-details",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797278237345,
+      "tag": "0013_publish-sponsorship-packages",
+      "breakpoints": true
     }
   ]
 }
