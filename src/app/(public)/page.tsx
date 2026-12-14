@@ -12,6 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { GALLERY } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   // { absolute } so the layout's "%s — NMLL Archive" template doesn't suffix it
@@ -71,64 +72,6 @@ const WHO_WE_WANT = [
   "Committee members and volunteers",
   "Parents and family members",
   "Sponsors and supporters",
-];
-
-const GALLERY: { src: string; alt: string; wide?: boolean; fit?: string }[] = [
-  {
-    src: "/gallery/finals-day-02.webp",
-    alt: "Teams and families gather on the pitch as the finals day presentations get under way",
-    wide: true,
-  },
-  {
-    src: "/gallery/finals-day-01.webp",
-    alt: "Players in light blue collect certificates and trophies at the finals day presentation",
-  },
-  {
-    src: "/gallery/finals-day-03.webp",
-    alt: "A young team in green shows off their trophies at finals day",
-  },
-  {
-    src: "/gallery/finals-day-05.webp",
-    alt: "A navy and yellow kit team poses with their trophies and goalkeeper",
-  },
-  {
-    src: "/gallery/finals-day-07.webp",
-    alt: "A runners-up trophy on the grass, engraved Junior Plate 25/26",
-    fit: "object-bottom",
-  },
-  {
-    src: "/gallery/finals-day-09.webp",
-    alt: "Players in navy and yellow stand with their trophies beside an orange-shirted goalkeeper",
-  },
-  {
-    src: "/gallery/finals-day-15.webp",
-    alt: "Spectators watch the finals day presentations from the edge of the pitch",
-    wide: true,
-  },
-  {
-    src: "/gallery/finals-day-10.webp",
-    alt: "Players in maroon lift a shield trophy in celebration beneath the league gazebo",
-  },
-  {
-    src: "/gallery/finals-day-11.webp",
-    alt: "Young players in blue and black stripes line up with their trophies",
-  },
-  {
-    src: "/gallery/finals-day-12.webp",
-    alt: "A maroon team lines up holding trophies as the presentation is announced",
-  },
-  {
-    src: "/gallery/finals-day-13.webp",
-    alt: "Families stand and applaud while players sit on the grass with their trophies",
-  },
-  {
-    src: "/gallery/finals-day-14.webp",
-    alt: "A player in maroon raises two trophies in celebration as team-mates gather round",
-  },
-  {
-    src: "/gallery/finals-day-16.webp",
-    alt: "Players in light blue sit on the grass applauding",
-  },
 ];
 
 export default function HomePage() {
@@ -291,7 +234,15 @@ export default function HomePage() {
 
       {/* Finals day gallery */}
       <section className="mx-auto max-w-5xl px-6 py-16">
-        <h2 className="font-display text-2xl font-semibold">Finals day</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-display text-2xl font-semibold">Finals day</h2>
+          <Link
+            href="/gallery"
+            className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
+          >
+            View full gallery →
+          </Link>
+        </div>
         <p className="mt-2 max-w-2xl text-navy-950/65">
           Scenes from last season&apos;s finals day — teams, trophies and presentations across the
           league.
