@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -9,12 +9,12 @@ import { GalleryGrid } from "@/components/public/GalleryGrid";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Gallery",
   description:
-    "Photographs from New Malden Little League — finals days, teams and moments from fifty years of community football. New pictures added regularly.",
-  alternates: { canonical: "/gallery" },
-};
+    "Browse New Malden Little League photographs: finals days, teams and moments from fifty years of community football. New pictures added regularly.",
+  path: "/gallery",
+});
 
 /**
  * Public gallery: the curated finals-day showcase plus every picture

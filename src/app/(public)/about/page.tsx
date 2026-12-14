@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "About",
   description:
     "The story of New Malden Little League since 1978 — how the league began, and how the 50th Anniversary Archive is preserving its photographs, programmes and memories.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

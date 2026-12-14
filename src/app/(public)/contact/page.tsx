@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { ContactForm } from "@/components/public/ContactForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Contact",
-  description: "Get in touch with the New Malden Little League Archive project.",
-  alternates: { canonical: "/contact" },
-};
+  description: "Contact the New Malden Little League Archive about the project, a contribution or a correction.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

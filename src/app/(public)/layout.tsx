@@ -10,9 +10,12 @@ import { trackPageView } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: { default: "New Malden Little League Archive", template: "%s — NMLL Archive" },
+  title: {
+    default: "New Malden Little League Archive",
+    template: "%s | New Malden Little League Archive",
+  },
   description:
-    "Preserving the history of New Malden Little League Football since 1978. Contributions build the official NMLL 50th Anniversary Programme.",
+    "Explore the New Malden Little League Archive: local football photographs, stories and history since 1978, plus the 50th Anniversary Programme planned for 2028.",
 };
 
 /**

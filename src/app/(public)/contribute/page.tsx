@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { ContributeForm } from "@/components/public/ContributeForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Contribute",
   description:
-    "Send photographs, programmes, stories and memories to the NMLL Archive.",
-  alternates: { canonical: "/contribute" },
-};
+    "Share New Malden Little League photographs, programmes, team sheets, stories and memories for the 50th Anniversary Archive and programme.",
+  path: "/contribute",
+});
 
 export default function ContributePage() {
   return (

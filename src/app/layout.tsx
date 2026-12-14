@@ -9,34 +9,42 @@ export const metadata: Metadata = {
   // correctly when the link is shared (e.g. on Facebook).
   metadataBase: new URL("https://www.nmllarchive.co.uk"),
   title: {
-    default: "New Malden Little League: 50th Anniversary Archive",
-    template: "%s | NMLL Anniversary Archive",
+    default: "New Malden Little League Archive | 50th Anniversary",
+    template: "%s | New Malden Little League Archive",
   },
   description:
-    "The official archive of New Malden Little League football since 1978 — photographs, stories, timeline, sponsors and the 50th Anniversary Programme. A community project preserving half a century of local football.",
-  applicationName: "NMLL Anniversary Archive",
+    "Explore the New Malden Little League Archive: local football photographs, stories and history since 1978, plus the 50th Anniversary Programme planned for 2028.",
+  applicationName: "New Malden Little League Archive",
+  authors: [{ name: "New Malden Little League" }],
+  creator: "New Malden Little League",
+  publisher: "New Malden Little League",
   keywords: [
+    "New Malden Little League Archive",
+    "NMLL Archive",
     "New Malden Little League",
-    "NMLL",
-    "New Malden football",
-    "youth football",
-    "community football",
-    "football archive",
-    "50th anniversary",
-    "football history",
-    "Kingston upon Thames football",
-    "since 1978",
+    "New Malden football history",
+    "New Malden youth football",
+    "Kingston upon Thames local history",
+    "community football archive",
+    "football photographs and programmes",
+    "NMLL 50th Anniversary Programme",
+    "New Malden since 1978",
   ],
   openGraph: {
     type: "website",
     locale: "en_GB",
-    siteName: "New Malden Little League Anniversary Archive",
+    siteName: "New Malden Little League Archive",
+    title: "New Malden Little League Archive | 50th Anniversary",
+    description:
+      "Explore New Malden Little League football history since 1978 — photographs, stories, programmes and the 50th Anniversary Programme.",
     url: "https://www.nmllarchive.co.uk",
-    // title / description / image fall back to each page's own values
-    // (the app-level opengraph-image supplies the share card picture).
+    // The app-level opengraph-image supplies the share card picture.
   },
   twitter: {
     card: "summary_large_image",
+    title: "New Malden Little League Archive | 50th Anniversary",
+    description:
+      "Explore New Malden Little League football history since 1978 — photographs, stories, programmes and the 50th Anniversary Programme.",
   },
   robots: {
     index: true,
