@@ -1,16 +1,23 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sponsors, timelineEvents } from "@/db/schema";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { TIMELINE_HIGHLIGHTS_SHOWN } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Timeline Highlights",
-  description: "Selected moments from the history of New Malden Little League.",
-  alternates: { canonical: "/timeline-highlights" },
+export const metadata = {
+  ...publicPageMetadata({
+    title: "Timeline Highlights",
+    description:
+      "Selected moments from New Malden Little League history, including milestone seasons, community football and the league's anniversary archive.",
+    path: "/timeline-highlights",
+  }),
+  robots: TIMELINE_HIGHLIGHTS_SHOWN
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
 };
 
 /**

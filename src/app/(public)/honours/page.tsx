@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 import { HONOURS, byDecade, type HonoursSection } from "@/lib/honours";
 import { HONOURS_UNVEILED } from "@/lib/features";
 
-export const metadata: Metadata = {
-  title: "Honours Board",
-  description:
-    "Season-by-season league, cup and plate winners for the Senior League and the junior section, from the first season in 1978/79 to today.",
-  alternates: { canonical: "/honours" },
+export const metadata = {
+  ...publicPageMetadata({
+    title: "Honours Board",
+    description:
+      "Season-by-season New Malden Little League winners for senior and junior leagues, cups and plates, from 1978/79 onward.",
+    path: "/honours",
+  }),
+  robots: HONOURS_UNVEILED ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 function Cell({ value, muted = false }: { value: string; muted?: boolean }) {

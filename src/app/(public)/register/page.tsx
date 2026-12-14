@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { RsvpForm } from "@/components/public/RsvpForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Register your interest",
   description:
-    "Register your interest in the New Malden Little League 50th Anniversary celebration in summer 2028.",
-  alternates: { canonical: "/register" },
-};
+    "Register for updates about the New Malden Little League 50th Anniversary celebration planned for summer 2028.",
+  path: "/register",
+});
 
 export default function RegisterPage() {
   return (

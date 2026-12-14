@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sponsors } from "@/db/schema";
@@ -6,12 +6,12 @@ import { fileUrl } from "@/lib/file-url";
 import { SponsorForm } from "@/components/public/SponsorForm";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Sponsor the league",
   description:
-    "Sponsor the New Malden Little League — support the 50th Anniversary Programme, kits and equipment.",
-  alternates: { canonical: "/sponsors" },
-};
+    "Support New Malden Little League through sponsorship for the 50th Anniversary Programme, kits and equipment.",
+  path: "/sponsors",
+});
 
 const STEPS = [
   {

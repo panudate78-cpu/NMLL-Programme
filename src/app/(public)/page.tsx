@@ -18,8 +18,8 @@ import { fileUrl } from "@/lib/file-url";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 
 export const metadata: Metadata = {
-  // { absolute } so the layout's "%s — NMLL Archive" template doesn't suffix it
-  title: { absolute: "New Malden Little League: 50th Anniversary Archive" },
+  // A descriptive, unambiguous brand title for search results.
+  title: { absolute: "New Malden Little League Archive | 50th Anniversary" },
   description:
     "The official archive of New Malden Little League football since 1978. Explore photographs, stories, timeline highlights and sponsor history, and contribute to the 50th Anniversary Programme — a community project preserving half a century of local football.",
   alternates: { canonical: "/" },
@@ -30,10 +30,12 @@ const STRUCTURED_DATA = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": "SportsOrganization",
       "@id": "https://www.nmllarchive.co.uk/#organization",
       name: "New Malden Little League",
-      alternateName: "NMLL",
+      alternateName: ["NMLL", "New Malden Little League Archive", "NMLL Archive"],
+      sport: "Association football",
+      areaServed: "New Malden, England",
       url: "https://www.nmllarchive.co.uk",
       logo: "https://www.nmllarchive.co.uk/nmll-league-logo.png",
       foundingDate: "1978",
@@ -44,7 +46,8 @@ const STRUCTURED_DATA = {
       "@type": "WebSite",
       "@id": "https://www.nmllarchive.co.uk/#website",
       url: "https://www.nmllarchive.co.uk",
-      name: "New Malden Little League: 50th Anniversary Archive",
+      name: "New Malden Little League Archive",
+      alternateName: "NMLL Archive",
       publisher: { "@id": "https://www.nmllarchive.co.uk/#organization" },
     },
   ],
