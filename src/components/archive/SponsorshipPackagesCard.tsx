@@ -83,7 +83,7 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
         ["Quarter-page advert", 4000, 20, "One quarter-page programme advert; print-ready artwork supplied by sponsor."],
         ["Half-page advert", 6500, 30, "One half-page programme advert; print-ready artwork supplied by sponsor."],
         ["Full-page advert", 10000, 40, "One full-page programme advert; print-ready artwork supplied by sponsor."],
-        ["Team kit sponsor", 30000, 50, "£300 team-kit sponsorship; team, logo placement and production deadline agreed directly."],
+        ["Team kit sponsor", 30000, 50, "£300 team-kit sponsorship. Design follows the team's colours and is agreed with the league in person or by phone, with WhatsApp design previews; logo placement and production timing are confirmed directly."],
       ];
       for (const [name, price, sortOrder, benefits] of tiers) {
         const res = await fetch(config.endpoint, {
