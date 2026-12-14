@@ -137,7 +137,7 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/5 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
               <p className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
-                Finals day
+                Finals Day 2026
               </p>
               <p className="mt-1 font-display text-base text-white md:text-lg">
                 Last season&apos;s Senior League winners

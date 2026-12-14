@@ -36,7 +36,7 @@ export default function AboutPage() {
               className="h-auto w-full"
             />
             <figcaption className="border-t border-navy-950/10 px-4 py-3 text-xs text-navy-950/55">
-              Finals day — last season&apos;s Senior League winners.
+              Finals Day 2026 — last season&apos;s Senior League winners.
             </figcaption>
           </figure>
           <h2 className="pt-2 font-display text-xl font-semibold">How contributions work</h2>
