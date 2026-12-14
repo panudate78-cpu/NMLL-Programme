@@ -220,9 +220,10 @@ export default function HomePage() {
               </span>
             ))}
           </div>
-          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-navy-950/65">
-            We are also keen to hear from former players who went on to play professionally, coach,
-            referee, or who remain involved in football today.
+          <p className="mt-6 max-w-3xl rounded-xl border-l-4 border-gold bg-gold/10 px-5 py-4 text-base font-medium leading-relaxed text-navy-950 shadow-sm">
+            We are also keen to hear from former players who went on to play
+            <strong className="font-semibold"> professionally, coach, referee</strong>, or who
+            remain involved in football today.
           </p>
           <p className="mt-4 max-w-3xl font-display text-lg text-navy-950">
             Whether your involvement was in 1978, 1988, 1998, 2008, 2018 or today — we&apos;d love

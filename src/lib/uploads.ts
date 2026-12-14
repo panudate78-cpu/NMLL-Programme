@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { del, put } from "@vercel/blob";
-import { UPLOAD_DIR } from "@/db";
+import { ON_VERCEL, UPLOAD_DIR } from "@/db";
 import { fileUrl } from "@/lib/file-url";
 import type { SubmissionFile } from "@/db/schema";
 
@@ -107,15 +107,33 @@ export async function saveUpload(file: File, folder = ""): Promise<SavedFile> {
   const buf = Buffer.from(await file.arrayBuffer());
 
   if (blobEnabled()) {
-    try {
-      const blob = await withTimeout(
-        put(rel, buf, { access: "public", contentType: file.type || undefined }),
-        SERVER_BLOB_TIMEOUT_MS,
-      );
-      return { ...meta, filename: blob.url, size: buf.length };
-    } catch (err) {
-      console.warn("Blob put failed — storing upload on local disk instead", err);
+    // On Vercel the local disk is /tmp — ephemeral: a file written there is
+    // gone (or on a different instance) by the time anyone requests it, so
+    // silently falling back produced rows whose images always 404'd.
+    // Retry a few times, then FAIL LOUDLY instead of storing a doomed path.
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const blob = await withTimeout(
+          put(rel, buf, { access: "public", contentType: file.type || undefined }),
+          SERVER_BLOB_TIMEOUT_MS,
+        );
+        if (blob.url.startsWith("https://")) {
+          return { ...meta, filename: blob.url, size: buf.length };
+        }
+        lastError = new Error(`unexpected storage URL: ${blob.url}`);
+      } catch (err) {
+        lastError = err;
+      }
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 500));
     }
+    const reason = lastError instanceof Error ? lastError.message : String(lastError ?? "unknown error");
+    if (ON_VERCEL) {
+      throw new Error(`Storage failed (${reason}) — please try again`);
+    }
+    console.warn("Blob put failed — storing upload on local disk instead", lastError);
+  } else if (ON_VERCEL) {
+    throw new Error("File storage is not configured on this deployment");
   }
 
   const abs = path.join(UPLOAD_DIR, rel);

@@ -70,7 +70,31 @@ export function GalleryManager({ images }: { images: Item[] }) {
         );
         if (!res.ok) {
           const data = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data.error ?? `Upload failed (${res.status})`);
+          const message = data.error ?? `Upload failed (${res.status})`;
+          if (/storage/i.test(message)) {
+            // Server-side storage failed — try the direct browser→cloud
+            // route for this file instead (a different path entirely).
+            const [u] = await race(
+              uploadFilesToBlob([file], "gallery"),
+              120_000,
+              `“${file.name}” timed out — check your connection and try again`,
+            );
+            const res2 = await race(
+              fetch("/api/gallery", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url: u.url }),
+              }),
+              30_000,
+              "Saving the uploaded picture timed out",
+            );
+            if (!res2.ok) {
+              const data2 = (await res2.json().catch(() => ({}))) as { error?: string };
+              throw new Error(data2.error ?? message);
+            }
+          } else {
+            throw new Error(message);
+          }
         }
         bump();
       }
@@ -123,6 +147,28 @@ export function GalleryManager({ images }: { images: Item[] }) {
     }
   }
 
+  async function removeAll() {
+    if (!images.length) return;
+    if (
+      !window.confirm(
+        `Remove ALL ${images.length} gallery pictures? This cannot be undone.`,
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      const res = await race(fetch("/api/gallery", { method: "DELETE" }), 60_000, "Clear timed out");
+      const data = (await res.json().catch(() => ({}))) as { error?: string; removed?: number };
+      if (!res.ok) throw new Error(data.error ?? "Clear failed");
+      toast.success(`${data.removed ?? images.length} pictures removed`);
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not clear the gallery");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function remove(id: number) {
     if (!window.confirm("Remove this picture from the gallery?")) return;
     try {
@@ -146,6 +192,18 @@ export function GalleryManager({ images }: { images: Item[] }) {
           Pick as many images as you like — they appear on /gallery straight away. No forms, no
           details needed.
         </p>
+        {images.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={removeAll}
+            disabled={busy}
+            className="text-destructive hover:bg-destructive/10"
+          >
+            <Trash2 className="size-4" />
+            Remove all pictures
+          </Button>
+        )}
         <input
           ref={inputRef}
           type="file"
