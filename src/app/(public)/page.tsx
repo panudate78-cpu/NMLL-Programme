@@ -107,30 +107,30 @@ export default async function HomePage() {
             priority
             className="mx-auto h-auto w-full max-w-[320px] md:max-w-md"
           />
-          <div className="mx-auto mt-8 max-w-2xl text-center">
-            <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
+          <div className="mx-auto mt-6 w-full max-w-2xl text-center md:mt-8">
+            <p className="mx-auto max-w-[32ch] text-xs leading-relaxed font-semibold tracking-[0.16em] text-gold uppercase sm:max-w-none sm:tracking-[0.2em]">
               Since 1978 · Preparing for the 50th Anniversary, 2028
             </p>
-            <h1 className="mt-4 font-display text-3xl leading-tight font-semibold text-navy-950 md:text-4xl">
+            <h1 className="mx-auto mt-4 max-w-[18ch] font-display text-3xl leading-tight font-semibold text-navy-950 sm:max-w-none md:text-4xl">
               New Malden Little League Archive
             </h1>
-            <p className="mt-5 text-[15px] leading-relaxed text-navy-950/70 md:text-base">
+            <p className="mx-auto mt-5 max-w-[60ch] text-[15px] leading-relaxed text-navy-950/70 md:text-base">
               Preserving the history of New Malden Little League Football since 1978. As part of
               preparations for the league&apos;s 50th Anniversary in 2028 we are collecting
               photographs, programmes, newspaper articles, memories and other historical materials.
               These contributions will help build the official NMLL 50th Anniversary Programme and
               preserve the history of the league for future generations.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mx-auto mt-7 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:items-center">
               <Link
                 href="/contribute"
-                className="rounded-full bg-navy-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-navy-900"
+                className="rounded-full bg-navy-950 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-navy-900 sm:w-auto"
               >
                 Contribute to the Archive
               </Link>
               <Link
                 href="/about"
-                className="rounded-full border border-navy-950/20 px-6 py-3 text-sm font-semibold text-navy-950 transition hover:bg-navy-950/5"
+                className="rounded-full border border-navy-950/20 px-6 py-3 text-center text-sm font-semibold text-navy-950 transition hover:bg-navy-950/5 sm:w-auto"
               >
                 About the Project
               </Link>
