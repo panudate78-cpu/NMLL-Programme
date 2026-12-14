@@ -48,14 +48,27 @@ export default async function PublicLayout({ children }: { children: ReactNode }
               <div className="mt-1">Preserving the history of NMLL football since 1978.</div>
             </div>
           </div>
-          <div className="flex gap-5">
-            <Link href="/contribute" className="hover:text-navy-950">
-              Contribute
-            </Link>
-            <Link href="/contact" className="hover:text-navy-950">
-              Contact
-            </Link>
-            <span className="text-navy-950/40">nmllarchive.co.uk</span>
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            <div className="flex gap-5">
+              <Link href="/contribute" className="hover:text-navy-950">
+                Contribute
+              </Link>
+              <Link href="/contact" className="hover:text-navy-950">
+                Contact
+              </Link>
+              <span className="text-navy-950/40">nmllarchive.co.uk</span>
+            </div>
+            <div className="text-xs text-navy-950/45">
+              Built, maintained and hosted by{" "}
+              <a
+                href="https://launchpadstudio.uk/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-navy-950"
+              >
+                Launchpad Studio
+              </a>
+            </div>
           </div>
         </div>
       </footer>
