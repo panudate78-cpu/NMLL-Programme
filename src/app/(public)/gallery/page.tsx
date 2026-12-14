@@ -44,7 +44,7 @@ export default async function GalleryPage() {
       </p>
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-semibold">Finals day</h2>
+        <h2 className="font-display text-2xl font-semibold">Finals Day 2026</h2>
         <div className="mt-6">
           <GalleryGrid items={GALLERY} />
         </div>
