@@ -47,9 +47,9 @@ One system, three parts, all live at **nmllarchive.co.uk** and built for the **5
 
 ## 4. Emailing the interest list — when the time comes
 
-People sign up through the gold **Register your interest** button in the top menu, or directly at **nmllarchive.co.uk/register** (name, email, how they connect to NMLL, their era, likely group size). We keep the list at **Admin → RSVPs**. When we want to send an update — a save-the-date, a milestone photo count, a "last call for programme submissions" — this is all we do:
+People sign up through the gold **Register your interest** button in the top menu, or directly at **nmllarchive.co.uk/register** (name, email, how they connect to NMLL, their era, and an optional estimated total group size including themselves). We keep the list at **Admin → RSVPs**, where a running total sums the numeric attendance estimates. When we want to send an update — a save-the-date, a milestone photo count, a "last call for programme submissions" — this is all we do:
 
-1. **Admin → RSVPs → Download CSV** — one click. It gives every column: name, email, connection, era, likely group, date registered. Download a fresh copy each time so it includes everyone new.
+1. **Admin → RSVPs → Download CSV** — one click. It gives every column: name, email, connection, era, estimated attendees, date registered. Download a fresh copy each time so it includes everyone new.
 2. **Log in to a free email tool** and import the CSV. **Mailchimp** (free up to 500 contacts) is the usual choice; **Brevo** and **MailerLite** work too. First time? Sign up free — about five minutes — then *Audience → Import contacts → upload the CSV*.
 3. **Create the email**: pick a template, write the message (ask the website team for ready-to-paste copy — subject line and body), send yourself a test first, then send to the list.
 4. **Include this line in every send:** *"If you'd rather not hear from us, reply 'unsubscribe' and we'll remove you."* — then delete anyone who asks at **Admin → RSVPs** (bin icon).
