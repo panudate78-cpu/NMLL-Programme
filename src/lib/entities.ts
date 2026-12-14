@@ -327,12 +327,12 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     endpoint: "/api/sponsorship-packages",
     icon: Gem,
     description:
-      "What each sponsorship tier offers and costs — shown as a reference card at the top of the Sponsors page.",
+      "Draft advert sizes and prices. Use Publish to display a finished offer on the public Sponsors page.",
     titleField: "name",
     subtitle: (r) => (Number(r.price) > 0 ? priceLabel(Number(r.price)) : "Price not set"),
     view: "table",
     emptyHint:
-      "No packages yet — add your tiers (Gold, Silver, Bronze, Partner) with prices and benefits.",
+      "No advert packages yet — add draft sizes and prices, then publish each offer when it is ready.",
     fields: [
       { name: "name", label: "Name", type: "text", required: true, span: 2, placeholder: "e.g. Gold" },
       { name: "price", label: "Price (£)", type: "money" },

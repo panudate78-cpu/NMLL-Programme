@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Gem, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Gem, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { FormDialog } from "./FormDialog";
@@ -17,9 +17,8 @@ interface Props {
 }
 
 /**
- * Reference card at the top of the admin Sponsors page: what each
- * sponsorship tier offers and costs. Internal only — never rendered
- * on the public site. Edits go through the shared FormDialog and the
+ * Admin advert-rate card. Packages are private drafts until individually
+ * published to the public Sponsors page. Edits use the shared FormDialog and
  * /api/sponsorship-packages endpoint.
  */
 export function SponsorshipPackagesCard({ initialRows }: Props) {
@@ -60,25 +59,40 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
     }
   }
 
-  /** One-click setup of the four standard tiers (prices/benefits left to fill in). */
+  async function togglePublished(row: Row) {
+    const currentlyPublished = Number(row.published) === 1;
+    const res = await fetch(`${config.endpoint}/${row.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ published: !currentlyPublished }),
+    });
+    if (res.ok) {
+      toast.success(currentlyPublished ? "Package moved to draft" : "Package published on the Sponsors page");
+      router.refresh();
+    } else {
+      toast.error("Could not update publication status");
+    }
+  }
+
+  /** One-click draft setup of four suggested print-ad sizes and prices. */
   async function addStandardTiers() {
     setSeeding(true);
     try {
-      const tiers: [string, number][] = [
-        ["Gold", 10],
-        ["Silver", 20],
-        ["Bronze", 30],
-        ["Partner", 40],
+      const tiers: [string, number, number][] = [
+        ["Eighth-page advert", 2500, 10],
+        ["Quarter-page advert", 4000, 20],
+        ["Half-page advert", 6500, 30],
+        ["Full-page advert", 10000, 40],
       ];
-      for (const [name, sortOrder] of tiers) {
+      for (const [name, price, sortOrder] of tiers) {
         const res = await fetch(config.endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, price: 0, benefits: "", sortOrder }),
+          body: JSON.stringify({ name, price, benefits: "Print-ready advert supplied by sponsor", sortOrder }),
         });
         if (!res.ok) throw new Error(`Could not add ${name}`);
       }
-      toast.success("Added Gold, Silver, Bronze and Partner");
+      toast.success("Added four suggested advert sizes as private drafts");
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not add the standard tiers");
@@ -93,10 +107,10 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
         <div>
           <h2 className="flex items-center gap-2 font-display text-base font-semibold">
             <Gem className="size-4 text-gold-foreground" aria-hidden />
-            Sponsorship packages
+            Programme advert sizes & prices
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            What each tier offers and costs — internal reference, never shown on the public site.
+            Drafts stay private. Use Publish when a price and its benefits are ready for the public Sponsors page.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={openCreate}>
@@ -109,7 +123,7 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
           <p className="text-sm text-muted-foreground">No packages defined yet.</p>
           <Button size="sm" onClick={addStandardTiers} disabled={seeding}>
             <Plus className="size-4" />
-            {seeding ? "Adding…" : "Add Gold, Silver, Bronze & Partner"}
+            {seeding ? "Adding…" : "Add suggested advert sizes (£25–£100)"}
           </Button>
         </div>
       ) : (
@@ -126,8 +140,23 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
                 className="flex flex-col rounded-lg border border-border bg-background p-4"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-semibold">{String(row.name)}</span>
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold">{String(row.name)}</span>
+                    <span
+                      className={`mt-1 block text-[11px] font-semibold uppercase tracking-wide ${Number(row.published) === 1 ? "text-emerald-700" : "text-muted-foreground"}`}
+                    >
+                      {Number(row.published) === 1 ? "Published" : "Draft"}
+                    </span>
+                  </div>
                   <div className="flex gap-1">
+                    <button
+                      title={Number(row.published) === 1 ? "Unpublish" : "Publish"}
+                      aria-label={`${Number(row.published) === 1 ? "Unpublish" : "Publish"} ${String(row.name)}`}
+                      onClick={() => togglePublished(row)}
+                      className="cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      {Number(row.published) === 1 ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
                     <button
                       title="Edit"
                       onClick={() => openEdit(row)}

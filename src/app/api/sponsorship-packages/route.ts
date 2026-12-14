@@ -28,6 +28,7 @@ export async function POST(req: Request) {
           name,
           price,
           benefits: String(body.benefits ?? ""),
+          published: body.published === true ? 1 : 0,
           sortOrder: Number(body.sortOrder) || 0,
         })
         .returning()

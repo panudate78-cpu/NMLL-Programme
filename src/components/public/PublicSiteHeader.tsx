@@ -12,6 +12,7 @@ const NAV = [
   { href: "/about", label: "About" },
   { href: "/contribute", label: "Contribute" },
   { href: "/contact", label: "Contact" },
+  { href: "/sponsors", label: "Sponsor the league" },
   ...(TIMELINE_HIGHLIGHTS_SHOWN
     ? [{ href: "/timeline-highlights", label: "Timeline Highlights" }]
     : []),

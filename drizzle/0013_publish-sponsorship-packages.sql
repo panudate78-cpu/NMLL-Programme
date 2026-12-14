@@ -1,0 +1,1 @@
+ALTER TABLE "sponsorship_packages" ADD COLUMN "published" integer DEFAULT 0 NOT NULL;
