@@ -178,6 +178,9 @@ export const sponsors = pgTable(
     website: text("website").notNull().default(""),
     notes: text("notes").notNull().default(""),
     includeInProgramme: boolean("include_in_programme").notNull().default(false),
+    // Public "current kit sponsors" section on /sponsors — the club's
+    // explicit opt-in flag per sponsor (business name/logo/website only).
+    currentKitSponsor: boolean("current_kit_sponsor").notNull().default(false),
     // Contact details live here — admin_only unless the club approves business-only publication.
     visibility: visibilityCol(),
     createdAt: integer("created_at").notNull().default(now),

@@ -60,6 +60,7 @@ export async function POST(req: Request) {
           website: String(body.website ?? ""),
           notes: String(body.notes ?? ""),
           includeInProgramme: truthy(body.includeInProgramme),
+          currentKitSponsor: truthy(body.currentKitSponsor),
           visibility: String(body.visibility ?? "admin_only"),
         })
         .returning()
