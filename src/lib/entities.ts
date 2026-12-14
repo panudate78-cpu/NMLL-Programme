@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Camera,
   FileText,
+  Gem,
   HeartHandshake,
   ScrollText,
   Ticket,
@@ -56,6 +57,7 @@ export type EntityKey =
   | "stories"
   | "people"
   | "sponsors"
+  | "sponsorshipPackages"
   | "documents"
   | "videos";
 
@@ -103,6 +105,12 @@ export const SPONSOR_PACKAGES = [
   { value: "Bronze", label: "Bronze" },
   { value: "Partner", label: "Partner" },
 ];
+
+/** Format a pence amount as a clean £ price (50000 → "£500", 2500 → "£25"). */
+export function priceLabel(pence: number): string {
+  const v = pence / 100;
+  return `£${v % 1 === 0 ? v.toFixed(0) : v.toFixed(2)}`;
+}
 
 const DECADE_OPTIONS = [
   "1970s",
@@ -309,6 +317,40 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { name: "advertReceived", label: "Advert", render: "status" },
       { name: "currentKitSponsor", label: "Kit sponsor", render: "status" },
       { name: "includeInProgramme", label: "Programme", render: "status" },
+    ],
+  },
+
+  sponsorshipPackages: {
+    key: "sponsorshipPackages",
+    singular: "Package",
+    plural: "Packages",
+    endpoint: "/api/sponsorship-packages",
+    icon: Gem,
+    description:
+      "What each sponsorship tier offers and costs — shown as a reference card at the top of the Sponsors page.",
+    titleField: "name",
+    subtitle: (r) => (Number(r.price) > 0 ? priceLabel(Number(r.price)) : "Price not set"),
+    view: "table",
+    emptyHint:
+      "No packages yet — add your tiers (Gold, Silver, Bronze, Partner) with prices and benefits.",
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true, span: 2, placeholder: "e.g. Gold" },
+      { name: "price", label: "Price (£)", type: "money" },
+      { name: "sortOrder", label: "Sort order", type: "number", placeholder: "10, 20, 30…" },
+      {
+        name: "benefits",
+        label: "Benefits (one per line)",
+        type: "textarea",
+        span: 2,
+        placeholder: "Logo on the website\nName in the programme…",
+        help: "One benefit per line — each becomes a bullet on the reference card.",
+      },
+    ],
+    columns: [
+      { name: "name", label: "Tier" },
+      { name: "price", label: "Price", render: "money" },
+      { name: "benefits", label: "Benefits", render: "excerpt" },
+      { name: "sortOrder", label: "Order" },
     ],
   },
 
