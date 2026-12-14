@@ -7,6 +7,11 @@ import { Download, Mail, Plus, Trash2 } from "lucide-react";
 export interface RsvpRow {
   id: number;
   email: string;
+  name: string;
+  connections: string;
+  era: string;
+  groupSize: string;
+  consent: number;
   createdAt: number;
 }
 
@@ -19,12 +24,14 @@ function fmtDate(epoch: number) {
 }
 
 /**
- * Admin RSVP list: sign-ups from the Contact page plus manual (phone/in-person)
- * additions, with one-click CSV export for whenever the date is announced.
+ * Admin interest list: registrations from the Contact page plus manual
+ * (phone/in-person) additions, with one-click CSV export covering every
+ * field for the milestone-update sends over the next 18 months.
  */
 export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
   const router = useRouter();
-  const [manual, setManual] = useState("");
+  const [manualName, setManualName] = useState("");
+  const [manualEmail, setManualEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -37,21 +44,23 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: manual }),
+        // consent: true — the admin attests the person agreed (e.g. by phone).
+        body: JSON.stringify({ name: manualName, email: manualEmail, consent: true }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error || "Could not add that email");
-      setManual("");
+      if (!res.ok) throw new Error(data.error || "Could not add that registration");
+      setManualName("");
+      setManualEmail("");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add that email");
+      setError(err instanceof Error ? err.message : "Could not add that registration");
     } finally {
       setBusy(false);
     }
   }
 
   async function remove(row: RsvpRow) {
-    if (!confirm(`Remove ${row.email} from the list?`)) return;
+    if (!confirm(`Remove ${row.name || row.email} from the list?`)) return;
     await fetch(`/api/rsvp/${row.id}`, { method: "DELETE" });
     router.refresh();
   }
@@ -59,16 +68,28 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
   function downloadCsv() {
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [
-      "email,registered",
-      ...initialRows.map((r) => `${esc(r.email)},${esc(fmtDate(r.createdAt))}`),
+      "name,email,connection,era,likely_group,registered",
+      ...initialRows.map((r) =>
+        [
+          esc(r.name),
+          esc(r.email),
+          esc(r.connections),
+          esc(r.era),
+          esc(r.groupSize),
+          esc(fmtDate(r.createdAt)),
+        ].join(","),
+      ),
     ];
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `nmll-50th-rsvp-list-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `nmll-50th-interest-list-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  const th = "px-4 py-2.5 font-semibold";
+  const td = "px-4 py-2.5";
 
   return (
     <div className="space-y-4">
@@ -76,19 +97,37 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
         <form onSubmit={addManual} className="flex flex-wrap items-end gap-2">
           <div>
             <label
-              htmlFor="rsvp-manual"
+              htmlFor="rsvp-manual-name"
               className="mb-1 block text-xs font-medium text-navy-950/60"
             >
-              Add an email manually
+              Add manually
             </label>
             <input
-              id="rsvp-manual"
+              id="rsvp-manual-name"
+              type="text"
+              required
+              maxLength={100}
+              value={manualName}
+              onChange={(e) => setManualName(e.target.value)}
+              placeholder="Name"
+              className="h-9 w-40 rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="rsvp-manual-email"
+              className="mb-1 block text-xs font-medium text-navy-950/60"
+            >
+              Email
+            </label>
+            <input
+              id="rsvp-manual-email"
               type="email"
               required
-              value={manual}
-              onChange={(e) => setManual(e.target.value)}
+              value={manualEmail}
+              onChange={(e) => setManualEmail(e.target.value)}
               placeholder="someone@example.co.uk"
-              className="h-9 w-64 rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none"
+              className="h-9 w-56 rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none"
             />
           </div>
           <button
@@ -113,33 +152,41 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-navy-950/10 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-navy-950/10 bg-white">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-navy-950/10 bg-navy-950/5 text-xs uppercase tracking-wide text-navy-950/60">
-              <th className="px-4 py-2.5 font-semibold">#</th>
-              <th className="px-4 py-2.5 font-semibold">Email</th>
-              <th className="px-4 py-2.5 font-semibold">Added</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Actions</th>
+              <th className={th}>#</th>
+              <th className={th}>Name</th>
+              <th className={th}>Email</th>
+              <th className={th}>Connection</th>
+              <th className={th}>Era</th>
+              <th className={th}>Likely group</th>
+              <th className={th}>Added</th>
+              <th className={`${th} text-right`}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {initialRows.map((r, i) => (
               <tr key={r.id} className="border-b border-navy-950/5 last:border-0">
-                <td className="px-4 py-2.5 text-navy-950/50">{i + 1}</td>
-                <td className="px-4 py-2.5">
+                <td className={`${td} text-navy-950/50`}>{i + 1}</td>
+                <td className={`${td} font-medium`}>{r.name || "—"}</td>
+                <td className={td}>
                   <a
                     href={`mailto:${r.email}`}
-                    className="font-medium underline decoration-navy-950/20 underline-offset-2 hover:decoration-navy-950/60"
+                    className="underline decoration-navy-950/20 underline-offset-2 hover:decoration-navy-950/60"
                   >
                     {r.email}
                   </a>
                 </td>
-                <td className="px-4 py-2.5 text-navy-950/60">{fmtDate(r.createdAt)}</td>
-                <td className="px-4 py-2.5 text-right">
+                <td className={`${td} text-navy-950/70`}>{r.connections || "—"}</td>
+                <td className={`${td} text-navy-950/70`}>{r.era || "—"}</td>
+                <td className={`${td} text-navy-950/70`}>{r.groupSize || "—"}</td>
+                <td className={`${td} whitespace-nowrap text-navy-950/60`}>{fmtDate(r.createdAt)}</td>
+                <td className={`${td} text-right`}>
                   <button
                     onClick={() => remove(r)}
-                    aria-label={`Remove ${r.email}`}
+                    aria-label={`Remove ${r.name || r.email}`}
                     className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 size={15} />
@@ -149,9 +196,9 @@ export function RsvpList({ initialRows }: { initialRows: RsvpRow[] }) {
             ))}
             {initialRows.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-10 text-center text-navy-950/50">
+                <td colSpan={8} className="px-4 py-10 text-center text-navy-950/50">
                   <Mail size={20} className="mx-auto mb-2 text-navy-950/30" />
-                  No sign-ups yet — the Contact page box will fill this list.
+                  No registrations yet — the Contact page form will fill this list.
                 </td>
               </tr>
             )}

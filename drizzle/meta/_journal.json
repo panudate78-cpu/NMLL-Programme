@@ -85,6 +85,13 @@
       "when": 1797268554054,
       "tag": "0011_rsvp-interest",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797270375564,
+      "tag": "0012_rsvp-details",
+      "breakpoints": true
     }
   ]
 }

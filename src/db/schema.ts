@@ -189,16 +189,27 @@ export const sponsors = pgTable(
   (t) => [index("sponsors_package_idx").on(t.sponsorshipPackage)],
 );
 
-// ─── RSVP interest (Summer 2028 date announcements) ──────────────────────────
+// ─── RSVP interest (Summer 2028 anniversary registrations) ───────────────────
 /**
- * Emails from the "notify me when the Summer 2028 date is announced" box on
- * the Contact page. Purpose-limited: used only for the anniversary date and
- * related NMLL 50 updates. Admins can list, export and delete entries.
+ * "Register your interest" entries from the Contact page — name, email, how
+ * the person connects to NMLL, which era they were involved in and an optional
+ * group-size estimate, so the league can plan the day (and know roughly how
+ * much of everything is needed). Purpose-limited: used only for the 50th
+ * Anniversary and related NMLL 50 updates. Admins can list, export and delete.
  */
 export const rsvpInterest = pgTable("rsvp_interest", {
   id: serial("id").primaryKey(),
   /** Unique — sign-ups are idempotent (conflicts are silently ignored). */
   email: text("email").notNull().unique(),
+  name: text("name").notNull().default(""),
+  /** Comma-joined checkbox choices, e.g. "Former player, Referee". */
+  connections: text("connections").notNull().default(""),
+  /** Era involved: "1978–1989" … "2020–Present", or "" if skipped. */
+  era: text("era").notNull().default(""),
+  /** "Coming solo" / "With a partner" / "Bringing the family", or "". */
+  groupSize: text("group_size").notNull().default(""),
+  /** Explicit marketing consent (required at sign-up; stored with timestamp). */
+  consent: integer("consent").notNull().default(0),
   createdAt: integer("created_at").notNull().default(now),
 });
 
