@@ -65,7 +65,7 @@ Good to know:
 
 ## Good to know
 
-- **Safeguarding:** names can stay in material dated **July 2009 or earlier** (like the original 1978 programme — everyone in it is 18+ by July 2027). Anything newer never shows children's names, current player details or contact details. This rule is stated on the website and repeated in the review queue.
+- **Publication and safeguarding:** names may be included in approved website and programme material. We avoid using children's names in social-media posts, and never publish current player details or personal contact information. Contributions are reviewed before publication.
 - **No money online** — payments are arranged directly with the league, offline.
 - **Files are stored safely** and survive site updates; the database is backed up continuously.
 - **Costs stay within the free plan** — each change we approve costs one small automatic update (~20 seconds).

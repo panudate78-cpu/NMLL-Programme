@@ -85,10 +85,10 @@ Every content record (photos, timeline, stories, people, sponsors, documents, vi
 - `future_public` — approved for the public archive **after** the anniversary
 
 The public site only ever reads `future_public` rows (currently the Timeline Highlights page).
-Safeguarding rules for this youth football organisation: children's names, current player data
-and personal contact information are never exposed publicly; publication always requires an
-explicit, moderated approval. Set `ADMIN_PASSWORD` in production so the admin area and its APIs
-are access-controlled.
+For this youth football organisation, names may be included in approved website and programme
+material; children's names are avoided in social-media posts. Current player details and personal
+contact information are not published. All publication requires explicit, moderated approval.
+Set `ADMIN_PASSWORD` in production so the admin area and its APIs are access-controlled.
 
 ## Where things live
 

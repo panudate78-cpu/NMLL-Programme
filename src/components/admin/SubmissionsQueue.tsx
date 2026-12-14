@@ -144,9 +144,9 @@ export function SubmissionsQueue({
             get a second review: <span className="font-medium">Add to programme</span>.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            <span className="font-medium">Safeguarding cut-off:</span> names may stay in material
-            from July 2009 or earlier (everyone 18 or over by July 2027) — remove children&apos;s
-            names from anything newer.
+            <span className="font-medium">Publication guidance:</span> names may be included in
+            approved website or programme material. Do not use children&apos;s names in social-media
+            posts, and never publish current player details or personal contact information.
           </p>
         </div>
         <div className="flex gap-2 text-sm">

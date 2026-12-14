@@ -48,13 +48,10 @@ export default function AboutPage() {
           <p>
             Everything submitted through our Contribute page is reviewed by the archive team before
             it is added. Nothing becomes part of the archive — or appears anywhere publicly —
-            automatically. Because we work with a youth football organisation, safeguarding comes
-            first: for material newer than July 2009, children&apos;s names, current player details
-            and personal contact information are never published. Older material sometimes already
-            carries names — the original 1978 programme, for example — and those may be kept where
-            everyone involved is an adult: material dated July 2009 or earlier, all 18 or over by
-            July 2027. Any future public pages will only show material that has been explicitly
-            approved.
+            automatically. Names may be included in approved website and programme material; we
+            avoid using children&apos;s names in social-media posts. Current player details and
+            personal contact information are not published. Any future public pages will only show
+            material that has been explicitly approved.
           </p>
           <h2 className="pt-2 font-display text-xl font-semibold">After the anniversary</h2>
           <p>
