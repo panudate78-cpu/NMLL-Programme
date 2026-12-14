@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PublicSiteHeader } from "@/components/public/PublicSiteHeader";
 import { SiteBackdrop } from "@/components/public/SiteBackdrop";
+import { CookieNotice } from "@/components/public/CookieNotice";
 import { trackPageView } from "@/lib/queries";
 
 // Visitor counting needs a per-request render of every public page.
@@ -58,6 +59,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           </div>
         </div>
       </footer>
+      <CookieNotice />
     </div>
   );
 }
