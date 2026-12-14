@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { OWNER_COOKIE } from "@/lib/owner-cookie";
 
 /**
  * Opt-in protection for the admin system and its APIs (safeguarding).
@@ -35,7 +36,17 @@ export function proxy(req: Request) {
         decoded.slice(0, sep) === "admin" &&
         decoded.slice(sep + 1) === password
       ) {
-        return NextResponse.next();
+        // Owner recognised: mark this browser so its own visits are not
+        // counted in the public page-view stats (see trackPageView).
+        const res = NextResponse.next();
+        res.cookies.set(OWNER_COOKIE, "1", {
+          httpOnly: true,
+          sameSite: "lax",
+          path: "/",
+          maxAge: 60 * 60 * 24 * 30, //30 days
+          secure: process.env.VERCEL === "1",
+        });
+        return res;
       }
     } catch {
       // Malformed header — treated as unauthenticated below.

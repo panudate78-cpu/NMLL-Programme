@@ -1,5 +1,7 @@
 import { desc, ilike, or, sql } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { getDb } from "@/db";
+import { OWNER_COOKIE } from "@/lib/owner-cookie";
 import {
   activity,
   documents,
@@ -121,6 +123,10 @@ function todayKey(): string {
  * must never break the page, so failures are swallowed by the caller.
  */
 export async function trackPageView(): Promise<void> {
+  // The owner's own browser (marked by the proxy on successful /admin login)
+  // is excluded from the public counter.
+  const jar = await cookies();
+  if (jar.get(OWNER_COOKIE)) return;
   const db = await getDb();
   await db
     .insert(pageViews)
