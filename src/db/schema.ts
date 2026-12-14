@@ -189,6 +189,19 @@ export const sponsors = pgTable(
   (t) => [index("sponsors_package_idx").on(t.sponsorshipPackage)],
 );
 
+// ─── RSVP interest (Summer 2028 date announcements) ──────────────────────────
+/**
+ * Emails from the "notify me when the Summer 2028 date is announced" box on
+ * the Contact page. Purpose-limited: used only for the anniversary date and
+ * related NMLL 50 updates. Admins can list, export and delete entries.
+ */
+export const rsvpInterest = pgTable("rsvp_interest", {
+  id: serial("id").primaryKey(),
+  /** Unique — sign-ups are idempotent (conflicts are silently ignored). */
+  email: text("email").notNull().unique(),
+  createdAt: integer("created_at").notNull().default(now),
+});
+
 // ─── Sponsorship packages (admin-only reference data) ────────────────────────
 /**
  * What each sponsorship tier offers and costs — internal reference shown as

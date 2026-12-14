@@ -14,10 +14,13 @@ export function proxy(req: Request) {
   if (!password) return NextResponse.next();
 
   const url = new URL(req.url);
-  // Public intake: contribution submissions plus the direct-to-storage upload
-  // token exchange used by the Contribute form (POST only — GET stays gated).
+  // Public intake: contribution submissions, the direct-to-storage upload
+  // token exchange used by the Contribute form, and RSVP sign-ups for the
+  // Summer 2028 date (POST only — GET stays gated).
   const isPublicIntake =
-    (url.pathname === "/api/submissions" || url.pathname === "/api/upload") &&
+    (url.pathname === "/api/submissions" ||
+      url.pathname === "/api/upload" ||
+      url.pathname === "/api/rsvp") &&
     req.method === "POST";
   if (isPublicIntake) return NextResponse.next();
 
