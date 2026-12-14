@@ -5,6 +5,7 @@ import { PhotoBacking } from "@/components/public/PhotoBacking";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Get in touch with the New Malden Little League Archive project.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

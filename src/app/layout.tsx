@@ -5,9 +5,43 @@ import { TooltipProvider } from "@/components/ui/primitives";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NMLL 50th Anniversary Archive — New Malden Little League",
+  // Absolute base so Open Graph, Twitter and canonical URLs resolve
+  // correctly when the link is shared (e.g. on Facebook).
+  metadataBase: new URL("https://nmllarchive.co.uk"),
+  title: {
+    default: "New Malden Little League: 50th Anniversary Archive",
+    template: "%s | NMLL Anniversary Archive",
+  },
   description:
-    "The central historical archive, content management and programme generation system for New Malden Little League's first 50 years. Photographs, stories, timeline, sponsors and the anniversary programme — one source of truth.",
+    "The official archive of New Malden Little League football since 1978 — photographs, stories, timeline, sponsors and the 50th Anniversary Programme. A community project preserving half a century of local football.",
+  applicationName: "NMLL Anniversary Archive",
+  keywords: [
+    "New Malden Little League",
+    "NMLL",
+    "New Malden football",
+    "youth football",
+    "community football",
+    "football archive",
+    "50th anniversary",
+    "football history",
+    "Kingston upon Thames football",
+    "since 1978",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_GB",
+    siteName: "New Malden Little League Anniversary Archive",
+    url: "https://nmllarchive.co.uk",
+    // title / description / image fall back to each page's own values
+    // (the app-level opengraph-image supplies the share card picture).
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

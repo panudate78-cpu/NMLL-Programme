@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Timeline Highlights",
   description: "Selected moments from the history of New Malden Little League.",
+  alternates: { canonical: "/timeline-highlights" },
 };
 
 /**
