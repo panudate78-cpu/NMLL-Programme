@@ -50,6 +50,13 @@ export function PublicSiteHeader() {
               </Link>
             );
           })}
+          {/* Gold CTA — always stands out (never switches to the active style). */}
+          <Link
+            href="/contact#register"
+            className="ml-1 rounded-full bg-gold px-4 py-1.5 font-semibold text-navy-950 shadow-sm transition hover:bg-gold/80"
+          >
+            Register your interest
+          </Link>
         </nav>
       </div>
     </header>

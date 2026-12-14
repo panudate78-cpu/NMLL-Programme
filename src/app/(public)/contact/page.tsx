@@ -23,7 +23,7 @@ export default function ContactPage() {
         <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
           <ContactForm />
         </div>
-        <div className="mt-6">
+        <div id="register" className="mt-6 scroll-mt-32">
           <RsvpForm />
         </div>
         <div className="mt-8 rounded-xl bg-navy-950/5 p-5 text-sm text-navy-950/70">
