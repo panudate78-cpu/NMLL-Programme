@@ -28,9 +28,12 @@ export default async function GalleryPage() {
     .from(galleryImages)
     .orderBy(desc(galleryImages.createdAt), desc(galleryImages.id));
 
+  // Same showcase rhythm as the curated section: every 6th uploaded
+  // picture becomes a large 2×2 tile so the wall keeps its "larger one
+  // every so often" feel as photos are added.
   const added: GalleryItem[] = rows
     .filter((r) => r.filepath)
-    .map((r) => ({ src: fileUrl(r.filepath), alt: "" }));
+    .map((r, i) => ({ src: fileUrl(r.filepath), alt: "", wide: i % 6 === 2 }));
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">

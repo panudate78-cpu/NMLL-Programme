@@ -27,7 +27,7 @@ const ROOT = process.cwd();
 // Vercel's deployment filesystem is read-only (only /tmp is writable), so on
 // Vercel any local storage must live there: PGlite for preview deployments
 // and uploaded contribution files for production.
-const ON_VERCEL = Boolean(process.env.VERCEL);
+export const ON_VERCEL = Boolean(process.env.VERCEL);
 export const DATA_DIR =
   process.env.NMLL_DATA_DIR ?? (ON_VERCEL ? "/tmp/nmll-data" : path.join(ROOT, "data"));
 export const UPLOAD_DIR =

@@ -327,6 +327,14 @@ export const galleryImages = pgTable("gallery_images", {
   createdAt: integer("created_at").notNull().default(now),
 });
 
+// ─── Public site visit counter ──────────────────────────────────────────────
+// One row per UTC day — page views of the public site only. No personal
+// data, no cookies: a plain hit count for the admins' dashboard.
+export const pageViews = pgTable("page_views", {
+  day: text("day").primaryKey(), // YYYY-MM-DD (UTC)
+  views: integer("views").notNull().default(0),
+});
+
 // ─── Media library (any uploaded file, linked to a record) ──────────────────
 export const media = pgTable(
   "media",
@@ -370,5 +378,6 @@ export type ProgrammeRow = typeof programmes.$inferSelect;
 export type ProgrammePageRow = typeof programmePages.$inferSelect;
 export type ProgrammeSectionRow = typeof programmeSections.$inferSelect;
 export type GalleryImageRow = typeof galleryImages.$inferSelect;
+export type PageViewRow = typeof pageViews.$inferSelect;
 export type MediaRow = typeof media.$inferSelect;
 export type ActivityRow = typeof activity.$inferSelect;

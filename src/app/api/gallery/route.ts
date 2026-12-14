@@ -1,7 +1,7 @@
 import { getDb } from "@/db";
 import { galleryImages } from "@/db/schema";
 import { fail, logActivity, ok, readJson } from "@/lib/api";
-import { saveUpload } from "@/lib/uploads";
+import { deleteUpload, saveUpload } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
@@ -62,5 +62,25 @@ export async function POST(req: Request) {
     return ok({ ok: true, ids: inserted });
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Upload failed", 500);
+  }
+}
+
+/** Remove EVERY gallery picture at once (files too) — the bulk reset. */
+export async function DELETE() {
+  try {
+    const db = await getDb();
+    const rows = await db.delete(galleryImages).returning();
+    for (const r of rows) deleteUpload(r.filepath); // fire-and-forget
+    if (rows.length) {
+      await logActivity(
+        "deleted",
+        "gallery",
+        null,
+        `cleared all ${rows.length} website gallery picture${rows.length === 1 ? "" : "s"}`,
+      );
+    }
+    return ok({ ok: true, removed: rows.length });
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "Clear failed", 500);
   }
 }

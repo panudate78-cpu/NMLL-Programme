@@ -13,6 +13,7 @@ import {
   ScrollText,
   FileText,
   Sparkles,
+  Eye,
 } from "lucide-react";
 import { getDb } from "@/db";
 import { activity } from "@/db/schema";
@@ -51,6 +52,7 @@ export default async function DashboardPage() {
     { label: "Programme pages", value: stats.programmePages, icon: PenTool, href: "/admin/programme", tone: "bg-primary/10 text-primary" },
     { label: "Programme assets", value: stats.programmeAssets, icon: FolderCheck, href: "/admin/programme-assets", tone: "bg-gold/15 text-gold-foreground" },
     { label: "Pending submissions", value: stats.pendingSubmissions, icon: Inbox, href: "/admin/submissions", tone: "bg-rose-50 text-rose-700" },
+    { label: `Page views · ${stats.pageViewsToday} today`, value: stats.pageViewsTotal, icon: Eye, href: "/", tone: "bg-indigo-50 text-indigo-700" },
   ];
 
   const quickActions = [
