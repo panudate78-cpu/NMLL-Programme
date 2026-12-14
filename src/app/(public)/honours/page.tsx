@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PhotoBacking } from "@/components/public/PhotoBacking";
 import { HONOURS, byDecade, type HonoursSection } from "@/lib/honours";
+import { HONOURS_UNVEILED } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "Honours Board",
@@ -108,6 +110,8 @@ function TotalsTable({ section }: { section: HonoursSection }) {
 }
 
 export default function HonoursPage() {
+  // Hidden until the archive project is fully unveiled — see src/lib/features.ts.
+  if (!HONOURS_UNVEILED) notFound();
   return (
     <div className="relative overflow-hidden">
       <PhotoBacking tone="warm" opacity={0.12} />
