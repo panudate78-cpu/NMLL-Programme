@@ -15,7 +15,7 @@ type Backdrop = { src: string; fit: "cover" | "contain" };
 const PAGES: Array<{ match: string; bg: Backdrop }> = [
   { match: "/sponsors", bg: { src: "/nmll-trophy.png", fit: "contain" } },
   { match: "/about", bg: { src: "/nmll-league-logo.png", fit: "contain" } },
-  { match: "/contact", bg: { src: "/finals-day-presentation-01.webp", fit: "cover" } },
+  { match: "/contact", bg: { src: "/finals-day-presentation.webp", fit: "cover" } },
   { match: "/contribute", bg: { src: "/gallery/finals-day-01.webp", fit: "cover" } },
   { match: "/timeline-highlights", bg: { src: "/gallery/finals-day-06.webp", fit: "cover" } },
   { match: "/", bg: { src: "/gallery/finals-day-02.webp", fit: "cover" } },
