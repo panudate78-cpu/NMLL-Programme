@@ -8,6 +8,7 @@ import {
   FolderCheck,
   LayoutDashboard,
   Library,
+  Mail,
   ScrollText,
   Ticket,
   UserSquare2,
@@ -48,6 +49,7 @@ const PROGRAMME: NavItem[] = [
 
 const INTAKE: NavItem[] = [
   { href: "/admin/submissions", label: "Submissions", icon: <Inbox size={15} /> },
+  { href: "/admin/rsvps", label: "RSVPs", icon: <Mail size={15} /> },
 ];
 
 function NavSection({ title, items, pathname }: { title: string; items: NavItem[]; pathname: string }) {

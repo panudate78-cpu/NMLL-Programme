@@ -234,8 +234,8 @@ export default async function HomePage() {
             ))}
           </div>
           <p className="mt-6 max-w-3xl rounded-xl border-l-4 border-gold bg-gold/10 px-5 py-4 text-base font-medium leading-relaxed text-navy-950 shadow-sm">
-            We are also keen to hear from former players who went on to play
-            <strong className="font-semibold"> professionally, coach, referee</strong>, or who
+            We are also keen to hear from former players who went on to play{" "}
+            <strong className="font-semibold">professionally, coach, referee</strong>, or who
             remain involved in football today.
           </p>
           <p className="mt-4 max-w-3xl font-display text-lg text-navy-950">
