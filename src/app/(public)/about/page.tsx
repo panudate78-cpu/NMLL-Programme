@@ -27,6 +27,11 @@ export default function AboutPage() {
             information from across the community, building and organising the archive, and creating
             the official NMLL 50th Anniversary Programme for 2028.
           </p>
+          <p>
+            The project also covers the club&apos;s 50th Anniversary Event — a celebration planned
+            for summer 2028. The details are still being confirmed, and once they are we&apos;ll be
+            looking for volunteers to help on the day.
+          </p>
           <figure className="overflow-hidden rounded-2xl border border-navy-950/10 bg-white">
             <Image
               src="/finals-day-presentation.webp"
