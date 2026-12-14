@@ -79,10 +79,10 @@ export default async function SponsorsPage() {
         {kitSponsors.length > 0 && (
           <section className="mt-10" aria-labelledby="kit-sponsors-heading">
             <h2 id="kit-sponsors-heading" className="font-display text-2xl font-semibold">
-              Meet our current kit sponsors
+              Meet our current sponsors
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-950/65">
-              Local businesses who sponsor the kits our teams play in — thank you for keeping the
+              Local businesses who support New Malden Little League — thank you for keeping the
               league on the pitch.
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
