@@ -157,14 +157,15 @@ function QuoteBlock({ data }: { data: { text: string; attribution: string } }) {
 
 function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption?: string; credit?: string; height?: number; fit?: "cover" | "contain" } }) {
   const photo = photos[0];
+  // PhotoSection.height is stored and edited in millimetres; React PDF styles use points.
+  const height = (data.height ?? 90) * (72 / 25.4);
   if (!photo?.src) {
     return (
-      <View style={{ height: 120, backgroundColor: "#efede8", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
+      <View style={{ height, backgroundColor: "#efede8", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
         <Text style={s.small}>No photograph selected</Text>
       </View>
     );
   }
-  const height = data.height ?? 120;
   return (
     <View style={{ marginBottom: 8 }}>
       <Image src={photo.src} style={{ width: "100%", height, objectFit: data.fit ?? "cover" }} />

@@ -60,7 +60,10 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
       const photo = section.photos[0];
       return (
         <figure>
-          <div className="flex h-24 items-center justify-center overflow-hidden bg-[#efede8]">
+          <div
+            className="flex items-center justify-center overflow-hidden bg-[#efede8]"
+            style={{ height: `${Number(d.height ?? 90)}mm` }}
+          >
             {photo?.src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
