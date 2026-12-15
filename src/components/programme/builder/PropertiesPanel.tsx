@@ -467,6 +467,12 @@ export function PropertiesPanel({
               placeholder="Photo: …"
             />
           </Field>
+          <Field label="Image fit" hint="Use Fit whole photo to show the entire image without cropping.">
+            <Select value={String(d.fit ?? "cover")} onChange={(e) => set("fit", e.target.value)}>
+              <option value="cover">Fill frame (may crop)</option>
+              <option value="contain">Fit whole photo</option>
+            </Select>
+          </Field>
           <Field label="Height (mm)">
             <Input
               type="number"

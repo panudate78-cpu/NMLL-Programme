@@ -63,7 +63,11 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
           <div className="flex h-24 items-center justify-center overflow-hidden bg-[#efede8]">
             {photo?.src ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo.src} alt={photo.title} className="size-full object-cover" />
+              <img
+                src={photo.src}
+                alt={photo.title}
+                className={cn("size-full", d.fit === "contain" ? "object-contain" : "object-cover")}
+              />
             ) : (
               <span className="text-[9px] text-muted-foreground">No photograph selected</span>
             )}
