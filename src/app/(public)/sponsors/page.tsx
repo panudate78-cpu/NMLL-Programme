@@ -26,8 +26,8 @@ const STEPS = [
   },
   {
     step: "3",
-    title: "Arrange payment directly",
-    text: "Payment is arranged directly with the league — the website never handles money and never stores account details.",
+    title: "Confirm your advert",
+    text: "We’ll confirm your chosen advert space, artwork requirements and next steps with you.",
   },
 ];
 
@@ -110,12 +110,6 @@ export default async function SponsorsPage() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mt-6 rounded-xl border border-gold/40 bg-gold/5 px-4 py-3 text-sm leading-relaxed text-navy-950/75">
-          <strong className="font-semibold">No account details on this website.</strong> The form
-          below collects contact details only — any payment is arranged directly with the league,
-          offline.
         </div>
 
         {kitSponsors.length > 0 && (
