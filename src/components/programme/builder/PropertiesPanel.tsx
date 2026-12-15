@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bold, ChevronDown, ChevronUp, Italic, Plus, Sparkles, Star, Trash2 } from "lucide-react";
+import { Bold, ChevronDown, ChevronUp, ImagePlus, Italic, Loader2, Plus, Sparkles, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { uploadFilesToBlob } from "@/lib/client-upload";
 import { RecordPicker, type PickKind } from "./pickers";
 import { ADVERT_SLOT_SIZES, PAGE_TYPES, SECTION_LABELS, type ProgrammePage, type Section, type SectionKind } from "@/lib/programme/sections";
 import type { ResolvedPage } from "@/lib/programme/resolve";
@@ -69,11 +70,13 @@ export function PropertiesPanel({
     previewPage && sectionIndex !== null ? previewPage.sections[sectionIndex] ?? null : null;
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [draft, setDraft] = useState<Section["data"] | null>(() =>
     section ? (JSON.parse(JSON.stringify(section.data)) as Section["data"]) : null,
   );
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bodyTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   function patchSection(next: Section["data"]) {
     setDraft(next);
@@ -241,6 +244,35 @@ export function PropertiesPanel({
     });
   }
 
+  async function uploadAndAttachPhoto(file: File) {
+    if (photoUploading || section?.kind !== "photo") return;
+    setPhotoUploading(true);
+    try {
+      const [uploaded] = await uploadFilesToBlob([file], "photos");
+      const title = file.name.replace(/\.[^.]+$/, "").trim() || "Programme photograph";
+      const form = new FormData();
+      form.set("title", title);
+      form.set("filepath", uploaded.url);
+      form.set("originalFilename", uploaded.originalFilename);
+      form.set("mimeType", uploaded.mimeType);
+      form.set("includeInProgramme", "true");
+      form.set("visibility", "programme");
+
+      const response = await fetch("/api/photos", { method: "POST", body: form });
+      const created = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(String(created.error ?? "Photo upload failed"));
+      if (!Number(created.id)) throw new Error("Photo was uploaded but no archive record was returned");
+
+      patchSection({ ...(draft as object), photoId: Number(created.id), src: "" } as Section["data"]);
+      toast.success("Photo uploaded, added to the archive and attached to this block");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not upload photo");
+    } finally {
+      setPhotoUploading(false);
+      if (photoInputRef.current) photoInputRef.current.value = "";
+    }
+  }
+
   const pickKind = SECTION_PICKER_KIND[section.kind];
   const idsField =
     section.kind === "photo"
@@ -397,9 +429,33 @@ export function PropertiesPanel({
             ) : (
               <p className="text-xs text-muted-foreground">No photograph selected.</p>
             )}
-            <Button variant="outline" size="sm" className="mt-2 w-full" onClick={() => setPickerOpen(true)}>
-              <Star className="size-3.5" /> Choose photograph
-            </Button>
+            <div className="mt-2 grid gap-2">
+              <Button variant="outline" size="sm" className="w-full" onClick={() => setPickerOpen(true)}>
+                <Star className="size-3.5" /> Choose from archive
+              </Button>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadAndAttachPhoto(file);
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={photoUploading}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                {photoUploading ? <Loader2 className="size-3.5 animate-spin" /> : <ImagePlus className="size-3.5" />}
+                {photoUploading ? "Uploading photo…" : "Upload a photo"}
+              </Button>
+              <p className="text-xs text-muted-foreground">Uploads to Photos and marks the image for programme use.</p>
+            </div>
           </div>
           <Field label="Caption">
             <Input value={String(d.caption ?? "")} onChange={(e) => set("caption", e.target.value)} />
