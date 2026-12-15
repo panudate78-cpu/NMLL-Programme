@@ -54,6 +54,7 @@ export interface PhotoSection {
     credit?: string;
     fit?: "cover" | "contain";
     height?: number; // mm
+    fullBleed?: boolean; // use the image as edge-to-edge cover artwork
   };
 }
 

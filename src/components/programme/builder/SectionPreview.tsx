@@ -62,17 +62,17 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
     case "photo": {
       const photo = section.photos[0];
       return (
-        <figure>
+        <figure className={d.fullBleed === true ? "absolute inset-0" : undefined}>
           <div
-            className="flex items-center justify-center overflow-hidden bg-[#efede8]"
-            style={{ height: `${Number(d.height ?? 90)}mm` }}
+            className={cn("flex items-center justify-center overflow-hidden bg-[#efede8]", d.fullBleed === true && "h-full w-full")}
+            style={d.fullBleed === true ? undefined : { height: `${Number(d.height ?? 90)}mm` }}
           >
             {photo?.src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={photo.src}
                 alt={photo.title}
-                className={cn("size-full", d.fit === "contain" ? "object-contain" : "object-cover")}
+                className={cn("size-full", d.fullBleed === true ? "object-cover" : d.fit === "contain" ? "object-contain" : "object-cover")}
               />
             ) : (
               <span className="text-[9px] text-muted-foreground">No photograph selected</span>
