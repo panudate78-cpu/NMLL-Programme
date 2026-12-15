@@ -134,6 +134,7 @@ function SectionBlock({
       }}
       className={cn(
         "group relative cursor-pointer scroll-mt-4 rounded-md p-2 transition-all",
+        (section.data as Record<string, unknown>).fullBleed === true && "!absolute !inset-0 !z-0 !rounded-none !p-0",
         selected
           ? "bg-primary/[0.04] ring-2 ring-primary/60"
           : "ring-1 ring-transparent hover:ring-primary/25 hover:bg-secondary/40",
@@ -336,6 +337,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
               const isActive = page.id === selectedPageId;
               const isCover = page.pageType === "cover" || page.pageType === "back-cover";
               const preview = previewPages.find((p) => p.id === page.id);
+              const hasFullBleed = preview?.sections.some((section) => section.kind === "photo" && (section.data as Record<string, unknown>).fullBleed === true) ?? false;
               return (
                 <div key={page.id} className="relative">
                   <div className="mb-1.5 flex items-center justify-between px-1">
@@ -356,7 +358,9 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                   <div
                     onClick={() => selectPage(page.id)}
                     className={cn(
-                      "paper relative min-h-[700px] cursor-pointer rounded-sm p-8 transition-all",
+                      "paper relative min-h-[700px] cursor-pointer rounded-sm transition-all",
+                      !hasFullBleed && "p-8",
+                      hasFullBleed && "overflow-hidden p-0",
                       isCover && "bg-[#0f2438]",
                       isActive ? "ring-2 ring-primary ring-offset-2 ring-offset-[#ecebe6]" : "hover:ring-1 hover:ring-border",
                     )}
@@ -369,7 +373,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                       </div>
                     )}
 
-                    {isCover && (
+                    {isCover && !hasFullBleed && (
                       <div className="mb-6 text-center">
                         <p className="text-[10px] tracking-[0.35em] text-[#b8860b] uppercase">
                           {programme.edition} · {programme.year}

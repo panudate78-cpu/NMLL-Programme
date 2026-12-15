@@ -438,6 +438,15 @@ export function PropertiesPanel({
 
       {section.kind === "photo" && (
         <>
+          {page && ["cover", "back-cover"].includes(page.pageType) && (
+            <div className="flex items-start gap-2 rounded-lg border border-gold/35 bg-gold/5 p-3">
+              <Checkbox checked={Boolean(d.fullBleed)} onCheckedChange={(value) => set("fullBleed", value === true)} className="mt-0.5" />
+              <div>
+                <Label className="normal-case">Use as full-page cover artwork</Label>
+                <p className="mt-0.5 text-xs leading-snug text-muted-foreground">Removes the page margins and title treatment. Best for a complete, print-ready cover design.</p>
+              </div>
+            </div>
+          )}
           <div className="rounded-lg border border-border p-3">
             {resolvedSection?.photos[0] ? (
               <div className="space-y-2">

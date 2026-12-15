@@ -159,10 +159,13 @@ function QuoteBlock({ data }: { data: { text: string; attribution: string } }) {
   );
 }
 
-function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption?: string; credit?: string; height?: number; fit?: "cover" | "contain" } }) {
+function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption?: string; credit?: string; height?: number; fit?: "cover" | "contain"; fullBleed?: boolean } }) {
   const photo = photos[0];
   // PhotoSection.height is stored and edited in millimetres; React PDF styles use points.
   const height = (data.height ?? 90) * (72 / 25.4);
+  if (data.fullBleed) {
+    return photo?.src ? <Image src={photo.src} style={{ position: "absolute", top: 0, left: 0, width: A4.width, height: A4.height, objectFit: "cover" }} /> : null;
+  }
   if (!photo?.src) {
     return (
       <View style={{ height, backgroundColor: "#efede8", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
@@ -501,16 +504,17 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
       {pages.map((p, index) => {
         const isCover = p.pageType === "cover";
         const isBack = p.pageType === "back-cover";
+        const fullBleed = p.sections.some((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true);
         return (
-          <Page key={p.id} size="A4" style={s.page} wrap>
-            {!isCover && !isBack && (
+          <Page key={p.id} size="A4" style={fullBleed ? { padding: 0, fontFamily: body, color: INK } : s.page} wrap>
+            {!fullBleed && !isCover && !isBack && (
               <View style={s.header} fixed>
                 <Text>{meta.title}</Text>
                 <Text>{meta.edition}</Text>
               </View>
             )}
 
-            {isCover && (
+            {isCover && !fullBleed && (
               <View style={{ alignItems: "center", marginBottom: 16 }}>
                 <Text style={{ fontSize: 9, letterSpacing: 4, color: GOLD, textTransform: "uppercase", marginBottom: 8 }}>
                   {meta.edition} · {meta.year}
@@ -526,7 +530,7 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
             )}
 
             <View style={{ flexGrow: 1 }}>
-              {p.sections.map((section, i) => (
+              {(fullBleed ? p.sections.filter((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true).slice(0, 1) : p.sections).map((section, i) => (
                 <View key={i} wrap={false}>
                   {renderSection(section, i)}
                 </View>
