@@ -155,7 +155,7 @@ function QuoteBlock({ data }: { data: { text: string; attribution: string } }) {
   );
 }
 
-function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption?: string; credit?: string; height?: number } }) {
+function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption?: string; credit?: string; height?: number; fit?: "cover" | "contain" } }) {
   const photo = photos[0];
   if (!photo?.src) {
     return (
@@ -167,7 +167,7 @@ function PhotoBlock({ photos, data }: { photos: ResolvedPhoto[]; data: { caption
   const height = data.height ?? 120;
   return (
     <View style={{ marginBottom: 8 }}>
-      <Image src={photo.src} style={{ width: "100%", height, objectFit: "cover" }} />
+      <Image src={photo.src} style={{ width: "100%", height, objectFit: data.fit ?? "cover" }} />
       {(data.caption || photo.caption) && <Text style={s.caption}>{data.caption || photo.caption}</Text>}
       {(data.credit || photo.credit) && <Text style={s.small}>Photo: {data.credit || photo.credit}</Text>}
     </View>
