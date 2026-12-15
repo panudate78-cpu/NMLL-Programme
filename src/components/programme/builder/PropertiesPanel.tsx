@@ -473,7 +473,7 @@ export function PropertiesPanel({
               <option value="contain">Fit whole photo</option>
             </Select>
           </Field>
-          <Field label="Height (mm)">
+          <Field label="Height (mm)" hint="This sets the photo frame height in the preview and print PDF.">
             <Input
               type="number"
               value={String(d.height ?? 90)}
