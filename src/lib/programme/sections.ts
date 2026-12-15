@@ -32,6 +32,10 @@ export interface TextSection {
     subheading?: string;
     body: string; // Newlines are preserved; **bold**, *italic*, and ***bold italic*** are supported.
     align?: "left" | "center";
+    bodyFontSize?: number; // points, 8–16
+    headingFontSize?: number; // points, 16–32
+    fontFamily?: "sans" | "serif";
+    lineSpacing?: "compact" | "normal" | "relaxed";
     dropCap?: boolean;
   };
 }

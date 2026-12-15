@@ -16,10 +16,13 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
       const body = String(d.body ?? "");
       const leadingBlankLines = body.match(/^\n*/)?.[0].length ?? 0;
       const paragraphs = body.slice(leadingBlankLines).split(/\n{2,}/).filter((paragraph) => paragraph.length > 0);
+      const bodySize = Number(d.bodyFontSize ?? 9.5);
+      const headingSize = Number(d.headingFontSize ?? 24);
+      const leading = d.lineSpacing === "compact" ? 1.25 : d.lineSpacing === "relaxed" ? 1.8 : 1.55;
       return (
         <div className={cn("px-1", d.align === "center" && "text-center")}>
           {d.heading ? (
-            <h3 className="font-display text-lg leading-tight font-semibold text-[#191713]">{String(d.heading)}</h3>
+            <h3 className={cn("leading-tight font-semibold text-[#191713]", d.fontFamily === "serif" && "font-display")} style={{ fontSize: `${headingSize}px` }}>{String(d.heading)}</h3>
           ) : null}
           {d.subheading ? (
             <p className="mt-0.5 text-[9px] tracking-widest text-[#b8860b] uppercase">{String(d.subheading)}</p>
@@ -29,7 +32,7 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
             {paragraphs.map((paragraph, i) => {
               const lines = paragraph.split("\n");
               return (
-                <p key={i} className="mb-1.5 text-[9.5px] leading-relaxed text-[#33302a]">
+                <p key={i} className={cn("mb-1.5 text-[#33302a]", d.fontFamily === "serif" && "font-serif")} style={{ fontSize: `${bodySize}px`, lineHeight: leading }}>
                   {lines.map((line, lineIndex) => (
                     <span key={lineIndex}>
                       {parseInlineText(line).map((segment, j) => (
