@@ -19,6 +19,7 @@ export type SectionKind =
   | "people-list" // contributors / volunteers / team sheets
   | "sponsor-grid" // sponsor adverts
   | "sponsor-list" // thank-you list of sponsors
+  | "advert-slot" // reserved, fixed-size advert space
   | "stats" // anniversary numbers strip
   | "crest" // club crest
   | "divider" // decorative rule / section break
@@ -120,6 +121,23 @@ export interface SponsorListSection {
   data: { sponsorIds: number[]; source: "programme-assets" | "all" | "manual"; heading?: string };
 }
 
+export type AdvertSlotSize = "eighth" | "quarter" | "half" | "full" | "inside-cover" | "back-cover";
+
+/** Advert spaces are fractions of the A4 page's printable content area. */
+export const ADVERT_SLOT_SIZES: Record<AdvertSlotSize, { label: string; price: number; widthFraction: number; aspectRatio: number }> = {
+  eighth: { label: "Eighth-page advert", price: 30, widthFraction: 0.5, aspectRatio: 105 / 74.25 },
+  quarter: { label: "Quarter-page advert", price: 55, widthFraction: 0.5, aspectRatio: 105 / 148.5 },
+  half: { label: "Half-page advert", price: 90, widthFraction: 1, aspectRatio: 210 / 148.5 },
+  full: { label: "Full-page advert", price: 150, widthFraction: 1, aspectRatio: 210 / 297 },
+  "inside-cover": { label: "Inside cover advert", price: 200, widthFraction: 1, aspectRatio: 210 / 297 },
+  "back-cover": { label: "Outside back cover advert", price: 250, widthFraction: 1, aspectRatio: 210 / 297 },
+};
+
+export interface AdvertSlotSection {
+  kind: "advert-slot";
+  data: { size: AdvertSlotSize; advertiser?: string };
+}
+
 export interface StatsSection {
   kind: "stats";
   data: { items: { value: string; label: string }[] };
@@ -151,6 +169,7 @@ export type Section =
   | PeopleListSection
   | SponsorGridSection
   | SponsorListSection
+  | AdvertSlotSection
   | StatsSection
   | CrestSection
   | DividerSection
@@ -189,13 +208,13 @@ export const PAGE_TYPES: PageTypeMeta[] = [
   { type: "decade", label: "Decade", description: "Full spread for 1970s, 1980s…", sections: ["decade-intro", "photo-grid", "timeline", "story", "text"] },
   { type: "historical-feature", label: "Historical Feature", description: "Deep dive on one story or photograph", sections: ["text", "photo", "quote"] },
   { type: "team", label: "Team Page", description: "Squad, managers and season", sections: ["people-list", "photo", "text"] },
-  { type: "sponsor", label: "Sponsor Page", description: "Sponsor adverts and thank-yous", sections: ["sponsor-grid", "sponsor-list", "text"] },
+  { type: "sponsor", label: "Sponsor Page", description: "Advert spaces and sponsor thank-yous", sections: ["advert-slot", "sponsor-grid", "sponsor-list", "text"] },
   { type: "volunteer", label: "Volunteer Page", description: "Volunteers and helpers", sections: ["people-list", "text"] },
   { type: "gallery", label: "Gallery Page", description: "Grid of photographs", sections: ["photo-grid", "text"] },
   { type: "memories", label: "Memories Page", description: "Submitted memories and stories", sections: ["story", "text"] },
   { type: "contributors", label: "Contributors Page", description: "Thanks to everyone who contributed", sections: ["people-list", "text"] },
   { type: "feature", label: "Feature", description: "Free-form feature page", sections: ["text", "photo", "quote"] },
-  { type: "back-cover", label: "Back Cover", description: "Back cover", sections: ["text", "crest"] },
+  { type: "back-cover", label: "Back Cover", description: "Back cover, including premium advert space", sections: ["advert-slot", "text", "crest"] },
 ];
 
 export const pageTypeMeta = (type: PageType): PageTypeMeta =>
@@ -212,6 +231,7 @@ export const SECTION_LABELS: Record<SectionKind, string> = {
   "people-list": "People list",
   "sponsor-grid": "Sponsor adverts",
   "sponsor-list": "Sponsor thank-yous",
+  "advert-slot": "Advert space",
   stats: "Statistics strip",
   crest: "Club crest",
   divider: "Divider",
@@ -242,6 +262,8 @@ export function defaultSection(kind: SectionKind): Section {
       return { kind: "sponsor-grid", data: { source: "programme-assets", sponsorIds: [], heading: "Our Sponsors" } };
     case "sponsor-list":
       return { kind: "sponsor-list", data: { sponsorIds: [], source: "programme-assets", heading: "With thanks to" } };
+    case "advert-slot":
+      return { kind: "advert-slot", data: { size: "eighth", advertiser: "" } };
     case "stats":
       return { kind: "stats", data: { items: [{ value: "50", label: "Years" }, { value: "1978", label: "Founded" }] } };
     case "crest":

@@ -1,4 +1,5 @@
 import type { ResolvedSection } from "@/lib/programme/resolve";
+import { ADVERT_SLOT_SIZES, type AdvertSlotSize } from "@/lib/programme/sections";
 import { cn } from "@/lib/utils";
 
 /**
@@ -158,6 +159,20 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
               ))}
             </div>
           )}
+        </div>
+      );
+    }
+
+    case "advert-slot": {
+      const size = ADVERT_SLOT_SIZES[String(d.size ?? "eighth") as AdvertSlotSize] ?? ADVERT_SLOT_SIZES.eighth;
+      return (
+        <div
+          className="flex max-w-full flex-col items-center justify-center border-2 border-dashed border-[#b8860b] bg-[#faf7f0] text-center"
+          style={{ width: `${size.widthFraction * 100}%`, aspectRatio: String(size.aspectRatio) }}
+        >
+          <p className="font-display text-[10px] font-semibold text-[#16324f]">{size.label}</p>
+          <p className="mt-0.5 text-[8px] text-[#6e6a61]">£{size.price} · reserved advert space</p>
+          {d.advertiser ? <p className="mt-0.5 text-[8px] text-[#6e6a61]">{String(d.advertiser)}</p> : null}
         </div>
       );
     }
