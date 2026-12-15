@@ -41,12 +41,12 @@ const RULE = "#d9d4c8";
 const GOLD = "#b8860b";
 const NAVY = "#16324f";
 
-const body = "Helvetica";
+const bodyFont = "Helvetica";
 const display = "Times-Roman";
 const displayBold = "Times-Bold";
 
 const s = StyleSheet.create({
-  page: { paddingTop: 40, paddingBottom: 46, paddingHorizontal: MARGIN, fontFamily: body, color: INK },
+  page: { paddingTop: 40, paddingBottom: 46, paddingHorizontal: MARGIN, fontFamily: bodyFont, color: INK },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -137,10 +137,10 @@ function TextBlock({ data }: { data: { heading: string; subheading?: string; bod
   const bodyFontSize = Math.min(16, Math.max(8, data.bodyFontSize ?? 9.5));
   const headingFontSize = Math.min(32, Math.max(16, data.headingFontSize ?? 24));
   const lineHeight = data.lineSpacing === "compact" ? 1.25 : data.lineSpacing === "relaxed" ? 1.8 : 1.55;
-  const fontFamily = data.fontFamily === "serif" ? display : body;
+  const fontFamily = data.fontFamily === "serif" ? display : bodyFont;
   return (
     <View style={{ marginBottom: 8 }}>
-      {data.heading ? <Text style={[s.h1, { fontFamily: data.fontFamily === "serif" ? displayBold : body, fontSize: headingFontSize }]}>{data.heading}</Text> : null}
+      {data.heading ? <Text style={[s.h1, { fontFamily: data.fontFamily === "serif" ? displayBold : bodyFont, fontSize: headingFontSize }]}>{data.heading}</Text> : null}
       {data.subheading ? <Text style={[s.kicker, { color: MUTED }]}>{data.subheading}</Text> : null}
       <View style={s.rule} />
       {bodyLines.map((line, i) =>
@@ -539,7 +539,7 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
         const isBack = p.pageType === "back-cover";
         const fullBleed = p.sections.some((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true);
         return (
-          <Page key={p.id} size="A4" style={fullBleed ? { padding: 0, fontFamily: body, color: INK } : s.page} wrap>
+          <Page key={p.id} size="A4" style={fullBleed ? { padding: 0, fontFamily: bodyFont, color: INK } : s.page} wrap>
             {!fullBleed && !isCover && !isBack && (
               <View style={s.header} fixed>
                 <Text>{meta.title}</Text>
