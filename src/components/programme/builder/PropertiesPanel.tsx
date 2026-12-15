@@ -372,6 +372,30 @@ export function PropertiesPanel({
             />
           </Field>
           <div className="grid grid-cols-2 gap-3">
+            <Field label="Body size">
+              <Select value={String(d.bodyFontSize ?? 9.5)} onChange={(e) => set("bodyFontSize", Number(e.target.value))}>
+                <option value="8">Small (8 pt)</option><option value="9.5">Normal (9.5 pt)</option>
+                <option value="11">Large (11 pt)</option><option value="13">Extra large (13 pt)</option>
+                <option value="16">Display (16 pt)</option>
+              </Select>
+            </Field>
+            <Field label="Heading size">
+              <Select value={String(d.headingFontSize ?? 24)} onChange={(e) => set("headingFontSize", Number(e.target.value))}>
+                <option value="16">Small (16 pt)</option><option value="20">Medium (20 pt)</option>
+                <option value="24">Large (24 pt)</option><option value="28">Extra large (28 pt)</option>
+                <option value="32">Display (32 pt)</option>
+              </Select>
+            </Field>
+            <Field label="Font style">
+              <Select value={String(d.fontFamily ?? "sans")} onChange={(e) => set("fontFamily", e.target.value)}>
+                <option value="sans">Clean sans-serif</option><option value="serif">Classic serif</option>
+              </Select>
+            </Field>
+            <Field label="Line spacing">
+              <Select value={String(d.lineSpacing ?? "normal")} onChange={(e) => set("lineSpacing", e.target.value)}>
+                <option value="compact">Compact</option><option value="normal">Normal</option><option value="relaxed">Relaxed</option>
+              </Select>
+            </Field>
             <Field label="Align">
               <Select
                 value={String(d.align ?? "left")}
