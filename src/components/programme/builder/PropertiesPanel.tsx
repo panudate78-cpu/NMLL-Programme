@@ -339,7 +339,7 @@ export function PropertiesPanel({
               placeholder="Optional kicker"
             />
           </Field>
-          <Field label="Body" hint="Start with a blank line to add space above the first line. Select text and use B or I to format it.">
+          <Field label="Body" hint="Blank lines create vertical space in the preview and PDF. Add more blank lines for larger gaps. Select text and use B or I to format it.">
             <div className="flex gap-1.5">
               <Button
                 type="button"
