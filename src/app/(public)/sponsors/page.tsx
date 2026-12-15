@@ -9,7 +9,7 @@ import { PhotoBacking } from "@/components/public/PhotoBacking";
 export const metadata = publicPageMetadata({
   title: "Sponsor the league",
   description:
-    "Support New Malden Little League through sponsorship for the 50th Anniversary Programme, kits and equipment.",
+    "Advertise in the New Malden Little League 50th Anniversary Programme. Choose from four advert sizes and premium cover placements.",
   path: "/sponsors",
 });
 
@@ -17,12 +17,12 @@ const STEPS = [
   {
     step: "1",
     title: "Send your details",
-    text: "Use the form below — company name, contact details and a line about what you would like to give.",
+    text: "Use the form below to tell us your company name, contact details and which advert size or cover position you are interested in.",
   },
   {
     step: "2",
     title: "We contact you",
-    text: "Someone from the league will get in touch to discuss what you would like to give and answer any questions.",
+    text: "Someone from the league will get in touch to discuss artwork, availability and deadlines, and answer any questions.",
   },
   {
     step: "3",
@@ -50,23 +50,25 @@ export default async function SponsorsPage() {
 
   return (
     <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.12} />
+      <PhotoBacking src="/gallery/finals-day-12.webp" tone="warm" opacity={0.1} />
       <div className="relative mx-auto max-w-3xl px-6 py-16">
         <h1 className="font-display text-3xl font-semibold">Sponsor the league</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">
-          Sponsorship helps pay for the official NMLL 50th Anniversary Programme — with a section
-          of your own inside it — and the other costs related to running the whole organisation:
-          kits, equipment and everything it takes to keep New Malden Little League playing.
+          Advertise in the official NMLL 50th Anniversary Programme and help us cover the cost
+          of printing 300 A4 booklets. Choose the advert size that suits you; all advertisers will
+          be mentioned in the programme and on the NMLL website.
         </p>
 
         {publishedPackages.length > 0 && (
           <section className="mt-8" aria-labelledby="advert-options-heading">
             <h2 id="advert-options-heading" className="font-display text-2xl font-semibold">
-              Programme adverts &amp; team-kit sponsorship
+              Programme advertising
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-navy-950/65">
-              Choose a programme-ad size or sponsor a team kit. Advert sponsors provide print-ready
-              artwork; we&apos;ll confirm specifications, availability and deadlines directly.
+              Choose from four advert sizes, with premium inside-cover and back-cover positions.
+              The price is for the space; every advertiser is also mentioned in the programme and on
+              our website. Please supply print-ready artwork. We&apos;ll confirm exact specifications,
+              cover availability and deadlines directly.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {publishedPackages.map((pkg) => (

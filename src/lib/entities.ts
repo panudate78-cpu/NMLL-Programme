@@ -100,10 +100,12 @@ export const DOCUMENT_TYPE_OPTIONS = [
 ];
 
 export const SPONSOR_PACKAGES = [
-  { value: "Gold", label: "Gold" },
-  { value: "Silver", label: "Silver" },
-  { value: "Bronze", label: "Bronze" },
-  { value: "Partner", label: "Partner" },
+  { value: "Eighth-page advert", label: "Eighth-page advert" },
+  { value: "Quarter-page advert", label: "Quarter-page advert" },
+  { value: "Half-page advert", label: "Half-page advert" },
+  { value: "Full-page advert", label: "Full-page advert" },
+  { value: "Inside cover advert", label: "Inside cover advert" },
+  { value: "Outside back cover advert", label: "Outside back cover advert" },
 ];
 
 /** Format a pence amount as a clean £ price (50000 → "£500", 2500 → "£25"). */
@@ -322,28 +324,28 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
 
   sponsorshipPackages: {
     key: "sponsorshipPackages",
-    singular: "Package",
-    plural: "Packages",
+    singular: "Advert option",
+    plural: "Advert options",
     endpoint: "/api/sponsorship-packages",
     icon: Gem,
     description:
-      "Draft advert sizes and prices. Use Publish to display a finished offer on the public Sponsors page.",
+      "Programme advert sizes and premium cover placements. Publish prices to display them on the public Sponsors page.",
     titleField: "name",
     subtitle: (r) => (Number(r.price) > 0 ? priceLabel(Number(r.price)) : "Price not set"),
     view: "table",
     emptyHint:
-      "No advert packages yet — add draft sizes and prices, then publish each offer when it is ready.",
+      "No advert options yet — add advert sizes and premium cover placements, then publish the offers.",
     fields: [
-      { name: "name", label: "Name", type: "text", required: true, span: 2, placeholder: "e.g. Gold" },
+      { name: "name", label: "Advert placement", type: "text", required: true, span: 2, placeholder: "e.g. Half-page advert" },
       { name: "price", label: "Price (£)", type: "money" },
       { name: "sortOrder", label: "Sort order", type: "number", placeholder: "10, 20, 30…" },
       {
         name: "benefits",
-        label: "Benefits (one per line)",
+        label: "Advert space details",
         type: "textarea",
         span: 2,
-        placeholder: "Logo on the website\nName in the programme…",
-        help: "One benefit per line — each becomes a bullet on the reference card.",
+        placeholder: "One half-page advert in the printed programme…",
+        help: "Describe the advert space included. All advertisers are mentioned in the programme and on the website.",
       },
     ],
     columns: [

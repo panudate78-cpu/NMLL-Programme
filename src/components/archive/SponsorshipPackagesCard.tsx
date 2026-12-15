@@ -74,29 +74,40 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
     }
   }
 
-  /** One-click draft setup of four suggested print-ad sizes and prices. */
+  /** Create or update and publish the agreed print-ad rates. */
   async function addStandardTiers() {
     setSeeding(true);
     try {
       const tiers: [string, number, number, string][] = [
-        ["Eighth-page advert", 2500, 10, "One eighth-page programme advert; print-ready artwork supplied by sponsor."],
-        ["Quarter-page advert", 4000, 20, "One quarter-page programme advert; print-ready artwork supplied by sponsor."],
-        ["Half-page advert", 6500, 30, "One half-page programme advert; print-ready artwork supplied by sponsor."],
-        ["Full-page advert", 10000, 40, "One full-page programme advert; print-ready artwork supplied by sponsor."],
-        ["Team kit sponsor", 30000, 50, "£300 team-kit sponsorship. Design follows the team's colours and is agreed with the league in person or by phone, with WhatsApp design previews; logo placement and production timing are confirmed directly."],
+        ["Eighth-page advert", 3000, 10, "One eighth-page advert in the anniversary programme. Print-ready artwork supplied by advertiser."],
+        ["Quarter-page advert", 5500, 20, "One quarter-page advert in the anniversary programme. Print-ready artwork supplied by advertiser."],
+        ["Half-page advert", 9000, 30, "One half-page advert in the anniversary programme. Print-ready artwork supplied by advertiser."],
+        ["Full-page advert", 15000, 40, "One full-page advert in the anniversary programme. Print-ready artwork supplied by advertiser."],
+        ["Inside cover advert", 20000, 50, "One premium inside-front or inside-back cover advert. Exact position subject to availability. Print-ready artwork supplied by advertiser."],
+        ["Outside back cover advert", 25000, 60, "One premium outside-back-cover advert. Limited availability. Print-ready artwork supplied by advertiser."],
       ];
       for (const [name, price, sortOrder, benefits] of tiers) {
-        const res = await fetch(config.endpoint, {
-          method: "POST",
+        const existing = initialRows.find((row) => String(row.name).toLowerCase() === name.toLowerCase());
+        const res = await fetch(existing ? `${config.endpoint}/${existing.id}` : config.endpoint, {
+          method: existing ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, price, benefits, sortOrder }),
+          body: JSON.stringify({ name, price, benefits, sortOrder, published: true }),
         });
-        if (!res.ok) throw new Error(`Could not add ${name}`);
+        if (!res.ok) throw new Error(`Could not save ${name}`);
       }
-      toast.success("Added four advert sizes and £300 team-kit sponsorship as private drafts");
+      const obsoleteDrafts = initialRows.filter((row) => {
+        const name = String(row.name).trim().toLowerCase();
+        const isEmptyPlaceholder = ["gold", "silver", "bronze", "partner"].includes(name) && Number(row.price) === 0;
+        return isEmptyPlaceholder || name === "team kit sponsor";
+      });
+      for (const row of obsoleteDrafts) {
+        const res = await fetch(`${config.endpoint}/${row.id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(`Could not remove obsolete offer: ${String(row.name)}`);
+      }
+      toast.success("Agreed advert rates published on the Sponsors page");
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not add the standard tiers");
+      toast.error(e instanceof Error ? e.message : "Could not save the advert rates");
     } finally {
       setSeeding(false);
     }
@@ -111,21 +122,23 @@ export function SponsorshipPackagesCard({ initialRows }: Props) {
             Programme advert sizes & prices
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Drafts stay private. Use Publish when a price and its benefits are ready for the public Sponsors page.
+            Advert rates stay private until published. Every advertiser receives a mention in the programme and on the website.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={openCreate}>
-          <Plus className="size-4" /> Add package
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={addStandardTiers} disabled={seeding}>
+            <Plus className="size-4" />
+            {seeding ? "Publishing…" : "Publish agreed advert rates"}
+          </Button>
+          <Button variant="outline" size="sm" onClick={openCreate}>
+            <Plus className="size-4" /> Add advert option
+          </Button>
+        </div>
       </div>
 
       {initialRows.length === 0 ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border px-4 py-3">
-          <p className="text-sm text-muted-foreground">No packages defined yet.</p>
-          <Button size="sm" onClick={addStandardTiers} disabled={seeding}>
-            <Plus className="size-4" />
-            {seeding ? "Adding…" : "Add suggested adverts & team kit (£25–£300)"}
-          </Button>
+        <div className="mt-3 rounded-lg border border-dashed border-border px-4 py-3">
+          <p className="text-sm text-muted-foreground">No advert options defined yet. Publish the agreed rates to add the four advert sizes and premium cover placements.</p>
         </div>
       ) : (
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

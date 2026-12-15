@@ -170,7 +170,7 @@ export const sponsors = pgTable(
     contactName: text("contact_name").notNull().default(""),
     email: text("email").notNull().default(""),
     phone: text("phone").notNull().default(""),
-    sponsorshipPackage: text("sponsorship_package").notNull().default("Bronze"),
+    sponsorshipPackage: text("sponsorship_package").notNull().default("Eighth-page advert"),
     amount: integer("amount").notNull().default(0), // pence
     paid: boolean("paid").notNull().default(false),
     advertReceived: boolean("advert_received").notNull().default(false),
