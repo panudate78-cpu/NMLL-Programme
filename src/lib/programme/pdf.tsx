@@ -563,11 +563,7 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
             )}
 
             <View style={{ flexGrow: 1 }}>
-              {(fullBleed ? p.sections.filter((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true).slice(0, 1) : p.sections).map((section, i) => (
-                <View key={i} wrap={false}>
-                  {renderSection(section, i)}
-                </View>
-              ))}
+              {(fullBleed ? p.sections.filter((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true).slice(0, 1) : p.sections).map((section, i) => renderSection(section, i))}
             </View>
 
             {p.showPageNumber && !isCover && !isBack && (
