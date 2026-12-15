@@ -13,7 +13,9 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
 
   switch (section.kind) {
     case "text": {
-      const lines = String(d.body ?? "").split("\n");
+      const body = String(d.body ?? "");
+      const leadingBlankLines = body.match(/^\n*/)?.[0].length ?? 0;
+      const paragraphs = body.slice(leadingBlankLines).split(/\n{2,}/).filter((paragraph) => paragraph.length > 0);
       return (
         <div className={cn("px-1", d.align === "center" && "text-center")}>
           {d.heading ? (
@@ -23,20 +25,24 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
             <p className="mt-0.5 text-[9px] tracking-widest text-[#b8860b] uppercase">{String(d.subheading)}</p>
           ) : null}
           <div className="my-1.5 h-px bg-[#d9d4c8]" />
-          <div>
-            {lines.map((line, i) => (
-              line.length === 0 ? (
-                <div key={i} aria-hidden className="h-[1.4em]" />
-              ) : (
-                <p key={i} className="text-[9.5px] leading-relaxed text-[#33302a]">
-                  {parseInlineText(line).map((segment, j) => (
-                    <span key={j} className={cn(segment.bold && "font-bold", segment.italic && "italic")}>
-                      {segment.text}
+          <div style={{ paddingTop: `${leadingBlankLines * 1.4}em` }}>
+            {paragraphs.map((paragraph, i) => {
+              const lines = paragraph.split("\n");
+              return (
+                <p key={i} className="mb-1.5 text-[9.5px] leading-relaxed text-[#33302a]">
+                  {lines.map((line, lineIndex) => (
+                    <span key={lineIndex}>
+                      {parseInlineText(line).map((segment, j) => (
+                        <span key={j} className={cn(segment.bold && "font-bold", segment.italic && "italic")}>
+                          {segment.text}
+                        </span>
+                      ))}
+                      {lineIndex < lines.length - 1 ? <br /> : null}
                     </span>
                   ))}
                 </p>
-              )
-            ))}
+              );
+            })}
           </div>
         </div>
       );
