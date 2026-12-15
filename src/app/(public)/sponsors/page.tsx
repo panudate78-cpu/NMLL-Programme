@@ -13,6 +13,34 @@ export const metadata = publicPageMetadata({
   path: "/sponsors",
 });
 
+function AdvertSizeDiagram({ name }: { name: string }) {
+  const normalized = name.toLowerCase();
+  let size: { label: string; width: string; height: string } | null = null;
+  if (normalized.includes("eighth")) size = { label: "Eighth-page area on A4", width: "50%", height: "25%" };
+  else if (normalized.includes("quarter")) size = { label: "Quarter-page area on A4", width: "50%", height: "50%" };
+  else if (normalized.includes("half")) size = { label: "Half-page area on A4", width: "100%", height: "50%" };
+  else if (normalized.includes("full") || normalized.includes("cover")) {
+    size = { label: `${name} area on A4`, width: "100%", height: "100%" };
+  }
+  if (!size) return null;
+
+  return (
+    <div className="w-16 shrink-0">
+      <div className="mb-1 text-center text-[9px] font-semibold tracking-wide text-navy-950/55">A4</div>
+      <div role="img" aria-label={size.label} className="relative aspect-[210/297] overflow-hidden border border-navy-950/40 bg-white shadow-sm">
+        <div
+          className="absolute top-0 left-0 border border-gold bg-gold/55"
+          style={{ width: size.width, height: size.height }}
+        />
+        <div aria-hidden className="absolute inset-x-0 top-1/4 border-t border-dashed border-navy-950/15" />
+        <div aria-hidden className="absolute inset-x-0 top-1/2 border-t border-dashed border-navy-950/15" />
+        <div aria-hidden className="absolute inset-x-0 top-3/4 border-t border-dashed border-navy-950/15" />
+        <div aria-hidden className="absolute inset-y-0 left-1/2 border-l border-dashed border-navy-950/15" />
+      </div>
+    </div>
+  );
+}
+
 const STEPS = [
   {
     step: "1",
@@ -65,24 +93,27 @@ export default async function SponsorsPage() {
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {publishedPackages.map((pkg) => (
-                <article key={pkg.id} className="rounded-xl border border-navy-950/15 bg-white p-5">
-                  <h3 className="font-display text-lg font-semibold">{pkg.name}</h3>
-                  <p className="mt-1 text-2xl font-bold text-navy-950">
-                    {(pkg.price / 100).toLocaleString("en-GB", {
-                      style: "currency",
-                      currency: "GBP",
-                      maximumFractionDigits: 0,
-                    })}
-                  </p>
-                  {pkg.benefits.trim() && (
-                    <ul className="mt-3 space-y-1 text-sm text-navy-950/70">
-                      {pkg.benefits
-                        .split("\n")
-                        .map((benefit) => benefit.trim())
-                        .filter(Boolean)
-                        .map((benefit) => <li key={benefit}>• {benefit}</li>)}
-                    </ul>
-                  )}
+                <article key={pkg.id} className="flex items-start gap-4 rounded-xl border border-navy-950/15 bg-white p-5">
+                  <AdvertSizeDiagram name={pkg.name} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-lg font-semibold">{pkg.name}</h3>
+                    <p className="mt-1 text-2xl font-bold text-navy-950">
+                      {(pkg.price / 100).toLocaleString("en-GB", {
+                        style: "currency",
+                        currency: "GBP",
+                        maximumFractionDigits: 0,
+                      })}
+                    </p>
+                    {pkg.benefits.trim() && (
+                      <ul className="mt-3 space-y-1 text-sm text-navy-950/70">
+                        {pkg.benefits
+                          .split("\n")
+                          .map((benefit) => benefit.trim())
+                          .filter(Boolean)
+                          .map((benefit) => <li key={benefit}>• {benefit}</li>)}
+                      </ul>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
