@@ -128,7 +128,10 @@ function SectionBlock({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      onClick={onSelect}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect();
+      }}
       className={cn(
         "group relative cursor-pointer scroll-mt-4 rounded-md p-2 transition-all",
         selected
