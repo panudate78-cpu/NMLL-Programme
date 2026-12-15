@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { ADVERT_SLOT_SIZES, type AdvertSlotSection, type AdvertSlotSize } from "./sections";
+import { parseInlineText } from "./inline-text";
 import type {
   CrestSection,
   DecadeIntroSection,
@@ -106,15 +107,22 @@ function hydratePhoto(photo: ResolvedPhoto): ResolvedPhoto {
 // ─── Section renderers ──────────────────────────────────────────────────────
 
 function TextBlock({ data }: { data: { heading: string; subheading?: string; body: string; align?: "left" | "center"; dropCap?: boolean } }) {
-  const paragraphs = (data.body ?? "").split(/\n{2,}/).filter(Boolean);
+  const lines = (data.body ?? "").split("\n");
+  const alignStyle = data.align === "center" ? { textAlign: "center" as const } : {};
   return (
     <View style={{ marginBottom: 8 }}>
       {data.heading ? <Text style={s.h1}>{data.heading}</Text> : null}
       {data.subheading ? <Text style={[s.kicker, { color: MUTED }]}>{data.subheading}</Text> : null}
       <View style={s.rule} />
-      {paragraphs.map((p, i) => (
-        <Text key={i} style={[s.paragraph, ...(data.align === "center" ? [{ textAlign: "center" as const }] : [])]}>
-          {p}
+      {lines.map((line, i) => line.length === 0 ? (
+        <Text key={i} style={{ fontSize: 10, lineHeight: 1.55 }}> </Text>
+      ) : (
+        <Text key={i} style={[s.paragraph, { marginBottom: 0 }, alignStyle]}>
+          {parseInlineText(line).map((segment, j) => (
+            <Text key={j} style={{ fontWeight: segment.bold ? "bold" : "normal", fontStyle: segment.italic ? "italic" : "normal" }}>
+              {segment.text}
+            </Text>
+          ))}
         </Text>
       ))}
     </View>

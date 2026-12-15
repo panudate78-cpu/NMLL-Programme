@@ -1,5 +1,6 @@
 import type { ResolvedSection } from "@/lib/programme/resolve";
 import { ADVERT_SLOT_SIZES, type AdvertSlotSize } from "@/lib/programme/sections";
+import { parseInlineText } from "@/lib/programme/inline-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,7 +12,8 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
   const d = section.data as Record<string, unknown>;
 
   switch (section.kind) {
-    case "text":
+    case "text": {
+      const lines = String(d.body ?? "").split("\n");
       return (
         <div className={cn("px-1", d.align === "center" && "text-center")}>
           {d.heading ? (
@@ -21,19 +23,24 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
             <p className="mt-0.5 text-[9px] tracking-widest text-[#b8860b] uppercase">{String(d.subheading)}</p>
           ) : null}
           <div className="my-1.5 h-px bg-[#d9d4c8]" />
-          <div className="space-y-1.5">
-            {String(d.body ?? "")
-              .split(/\n{2,}/)
-              .filter(Boolean)
-              .slice(0, 5)
-              .map((p, i) => (
+          <div>
+            {lines.map((line, i) => (
+              line.length === 0 ? (
+                <div key={i} aria-hidden className="h-[1.4em]" />
+              ) : (
                 <p key={i} className="text-[9.5px] leading-relaxed text-[#33302a]">
-                  {p}
+                  {parseInlineText(line).map((segment, j) => (
+                    <span key={j} className={cn(segment.bold && "font-bold", segment.italic && "italic")}>
+                      {segment.text}
+                    </span>
+                  ))}
                 </p>
-              ))}
+              )
+            ))}
           </div>
         </div>
       );
+    }
 
     case "quote":
       return (
