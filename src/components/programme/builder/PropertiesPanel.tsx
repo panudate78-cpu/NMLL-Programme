@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp, Plus, Sparkles, Star, Trash2 } from "lucide-react";
+import { Bold, ChevronDown, ChevronUp, Italic, Plus, Sparkles, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -73,6 +73,7 @@ export function PropertiesPanel({
     section ? (JSON.parse(JSON.stringify(section.data)) as Section["data"]) : null,
   );
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bodyTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   function patchSection(next: Section["data"]) {
     setDraft(next);
@@ -224,6 +225,22 @@ export function PropertiesPanel({
 
   // ─── Section properties ──────────────────────────────────────────────────
   const d = draft as Record<string, unknown>;
+
+  function formatBody(prefix: string, suffix: string) {
+    const textarea = bodyTextareaRef.current;
+    const body = String(d.body ?? "");
+    const start = textarea?.selectionStart ?? body.length;
+    const end = textarea?.selectionEnd ?? body.length;
+    const selected = body.slice(start, end);
+    const next = `${body.slice(0, start)}${prefix}${selected}${suffix}${body.slice(end)}`;
+    set("body", next);
+    requestAnimationFrame(() => {
+      textarea?.focus();
+      const selectionStart = start + prefix.length;
+      textarea?.setSelectionRange(selectionStart, selectionStart + selected.length);
+    });
+  }
+
   const pickKind = SECTION_PICKER_KIND[section.kind];
   const idsField =
     section.kind === "photo"
@@ -290,8 +307,33 @@ export function PropertiesPanel({
               placeholder="Optional kicker"
             />
           </Field>
-          <Field label="Body" hint="Blank line = new paragraph.">
+          <Field label="Body" hint="Line breaks and blank lines are preserved. Select text and use B or I to format it.">
+            <div className="flex gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Bold selected text"
+                title="Bold"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => formatBody("**", "**")}
+              >
+                <Bold className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Italic selected text"
+                title="Italic"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => formatBody("*", "*")}
+              >
+                <Italic className="size-4" />
+              </Button>
+            </div>
             <Textarea
+              ref={bodyTextareaRef}
               className="min-h-40"
               value={String(d.body ?? "")}
               onChange={(e) => set("body", e.target.value)}

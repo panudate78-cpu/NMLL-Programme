@@ -30,7 +30,7 @@ export interface TextSection {
   data: {
     heading: string;
     subheading?: string;
-    body: string; // \n\n paragraphs
+    body: string; // Newlines are preserved; **bold**, *italic*, and ***bold italic*** are supported.
     align?: "left" | "center";
     dropCap?: boolean;
   };
