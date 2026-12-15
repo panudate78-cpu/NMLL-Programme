@@ -108,8 +108,7 @@ function hydratePhoto(photo: ResolvedPhoto): ResolvedPhoto {
 
 function TextBlock({ data }: { data: { heading: string; subheading?: string; body: string; align?: "left" | "center"; bodyFontSize?: number; headingFontSize?: number; fontFamily?: "sans" | "serif"; lineSpacing?: "compact" | "normal" | "relaxed"; dropCap?: boolean } }) {
   const body = data.body ?? "";
-  const leadingBlankLines = body.match(/^\n*/)?.[0].length ?? 0;
-  const paragraphs = body.slice(leadingBlankLines).split(/\n{2,}/).filter((paragraph) => paragraph.length > 0);
+  const bodyLines = body.split("\n");
   const alignStyle = data.align === "center" ? { textAlign: "center" as const } : {};
   const bodyFontSize = Math.min(16, Math.max(8, data.bodyFontSize ?? 9.5));
   const headingFontSize = Math.min(32, Math.max(16, data.headingFontSize ?? 24));
@@ -120,20 +119,19 @@ function TextBlock({ data }: { data: { heading: string; subheading?: string; bod
       {data.heading ? <Text style={[s.h1, { fontFamily: data.fontFamily === "serif" ? displayBold : body, fontSize: headingFontSize }]}>{data.heading}</Text> : null}
       {data.subheading ? <Text style={[s.kicker, { color: MUTED }]}>{data.subheading}</Text> : null}
       <View style={s.rule} />
-      {leadingBlankLines > 0 && <View style={{ height: leadingBlankLines * 15.5 }} />}
-      {paragraphs.map((paragraph, i) => (
-        <View key={i} style={{ marginBottom: 7 }}>
-          {paragraph.split("\n").map((line, lineIndex) => (
-            <Text key={lineIndex} style={[s.paragraph, { fontFamily, fontSize: bodyFontSize, lineHeight, marginBottom: 0 }, alignStyle]}>
-              {parseInlineText(line).map((segment, j) => (
-                <Text key={j} style={{ fontWeight: segment.bold ? "bold" : "normal", fontStyle: segment.italic ? "italic" : "normal" }}>
-                  {segment.text}
-                </Text>
-              ))}
-            </Text>
-          ))}
-        </View>
-      ))}
+      {bodyLines.map((line, i) =>
+        line.length === 0 ? (
+          <View key={i} style={{ height: bodyFontSize * lineHeight }} />
+        ) : (
+          <Text key={i} style={[s.paragraph, { fontFamily, fontSize: bodyFontSize, lineHeight, marginBottom: 0 }, alignStyle]}>
+            {parseInlineText(line).map((segment, j) => (
+              <Text key={j} style={{ fontWeight: segment.bold ? "bold" : "normal", fontStyle: segment.italic ? "italic" : "normal" }}>
+                {segment.text}
+              </Text>
+            ))}
+          </Text>
+        ),
+      )}
     </View>
   );
 }

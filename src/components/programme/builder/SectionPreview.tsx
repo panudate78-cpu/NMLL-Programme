@@ -14,8 +14,7 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
   switch (section.kind) {
     case "text": {
       const body = String(d.body ?? "");
-      const leadingBlankLines = body.match(/^\n*/)?.[0].length ?? 0;
-      const paragraphs = body.slice(leadingBlankLines).split(/\n{2,}/).filter((paragraph) => paragraph.length > 0);
+      const bodyLines = body.split("\n");
       const bodySize = Number(d.bodyFontSize ?? 9.5);
       const headingSize = Number(d.headingFontSize ?? 24);
       const leading = d.lineSpacing === "compact" ? 1.25 : d.lineSpacing === "relaxed" ? 1.8 : 1.55;
@@ -28,24 +27,20 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
             <p className="mt-0.5 text-[9px] tracking-widest text-[#b8860b] uppercase">{String(d.subheading)}</p>
           ) : null}
           <div className="my-1.5 h-px bg-[#d9d4c8]" />
-          <div style={{ paddingTop: `${leadingBlankLines * 1.4}em` }}>
-            {paragraphs.map((paragraph, i) => {
-              const lines = paragraph.split("\n");
-              return (
-                <p key={i} className={cn("mb-1.5 text-[#33302a]", d.fontFamily === "serif" && "font-serif")} style={{ fontSize: `${bodySize}px`, lineHeight: leading }}>
-                  {lines.map((line, lineIndex) => (
-                    <span key={lineIndex}>
-                      {parseInlineText(line).map((segment, j) => (
-                        <span key={j} className={cn(segment.bold && "font-bold", segment.italic && "italic")}>
-                          {segment.text}
-                        </span>
-                      ))}
-                      {lineIndex < lines.length - 1 ? <br /> : null}
+          <div className={cn(d.fontFamily === "serif" && "font-serif")}>
+            {bodyLines.map((line, i) =>
+              line.length === 0 ? (
+                <div key={i} aria-hidden="true" style={{ height: `${bodySize * leading}px` }} />
+              ) : (
+                <p key={i} className="m-0 text-[#33302a]" style={{ fontSize: `${bodySize}px`, lineHeight: leading }}>
+                  {parseInlineText(line).map((segment, j) => (
+                    <span key={j} className={cn(segment.bold && "font-bold", segment.italic && "italic")}>
+                      {segment.text}
                     </span>
                   ))}
                 </p>
-              );
-            })}
+              ),
+            )}
           </div>
         </div>
       );
