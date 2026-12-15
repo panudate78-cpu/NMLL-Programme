@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import sharp from "sharp";
 import { ADVERT_SLOT_SIZES, type AdvertSlotSection, type AdvertSlotSize } from "./sections";
 import { parseInlineText } from "./inline-text";
 import type {
@@ -95,13 +96,36 @@ function toDataUri(rel: string): string {
         ? "image/webp"
         : ext === ".gif"
           ? "image/gif"
-          : "image/jpeg";
+          : ext === ".avif"
+            ? "image/avif"
+            : ext === ".heic" || ext === ".heif"
+              ? "image/heic"
+              : "image/jpeg";
   const buf = fs.readFileSync(abs);
   return `data:${mime};base64,${buf.toString("base64")}`;
 }
 
 function hydratePhoto(photo: ResolvedPhoto): ResolvedPhoto {
   return { ...photo, src: toDataUri(photo.src) };
+}
+
+async function preparePdfPhoto(photo: ResolvedPhoto): Promise<ResolvedPhoto> {
+  const source = toDataUri(photo.src);
+  if (!source) return { ...photo, src: "" };
+  const dataUri = source.match(/^data:([^;]+);base64,(.+)$/);
+  const mime = dataUri?.[1]?.toLowerCase();
+  if (mime === "image/jpeg" || mime === "image/png") return { ...photo, src: source };
+
+  let buffer: Buffer;
+  if (dataUri) {
+    buffer = Buffer.from(dataUri[2], "base64");
+  } else {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`Unable to fetch programme image (${response.status})`);
+    buffer = Buffer.from(await response.arrayBuffer());
+  }
+  const jpeg = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+  return { ...photo, src: `data:image/jpeg;base64,${jpeg.toString("base64")}` };
 }
 
 // ─── Section renderers ──────────────────────────────────────────────────────
@@ -492,6 +516,17 @@ export interface PdfMeta {
 }
 
 export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): Promise<Buffer> {
+  const exportPages = await Promise.all(
+    pages.map(async (page) => ({
+      ...page,
+      sections: await Promise.all(
+        page.sections.map(async (section) => ({
+          ...section,
+          photos: await Promise.all(section.photos.map(preparePdfPhoto)),
+        })),
+      ),
+    })),
+  );
   const buffer = await renderToBuffer(
     <Document
       title={meta.title}
@@ -499,7 +534,7 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
       subject={meta.edition}
       producer="NMLL Archive"
     >
-      {pages.map((p, index) => {
+      {exportPages.map((p, index) => {
         const isCover = p.pageType === "cover";
         const isBack = p.pageType === "back-cover";
         const fullBleed = p.sections.some((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true);

@@ -169,6 +169,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
   const [selectedPageId, setSelectedPageId] = useState<number | null>(pages[0]?.id ?? null);
   const [selectedSectionIndex, setSelectedSectionIndex] = useState<number | null>(null);
   const [dragKind, setDragKind] = useState<"pages" | "sections">("pages");
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const pageSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const sectionSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -257,8 +258,33 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
     router.refresh();
   }
 
-  function exportPdf() {
-    window.open(`/api/programmes/${programme.id}/export?inline=1`, "_blank");
+  async function exportPdf() {
+    const pdfTab = window.open("about:blank", "_blank");
+    setExportingPdf(true);
+    try {
+      const response = await fetch(`/api/programmes/${programme.id}/export?inline=1`);
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.detail || payload?.error || `Server returned ${response.status}`);
+      }
+      const blob = await response.blob();
+      if (!blob.type.includes("application/pdf")) throw new Error("The server did not return a PDF file.");
+      const objectUrl = URL.createObjectURL(blob);
+      if (pdfTab) {
+        pdfTab.location.href = objectUrl;
+      } else {
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = `programme-${programme.year}.pdf`;
+        link.click();
+      }
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch (error) {
+      pdfTab?.close();
+      toast.error("PDF export failed", { description: error instanceof Error ? error.message : "Please try again." });
+    } finally {
+      setExportingPdf(false);
+    }
   }
 
   return (
@@ -281,8 +307,8 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
             {dragKind === "pages" ? "Drag pages & blocks to arrange" : ""}
           </span>
           <GenerateDialog programmeId={programme.id} decades={decades} />
-          <Button variant="outline" size="sm" onClick={exportPdf}>
-            <Download className="size-4" /> Export PDF
+          <Button variant="outline" size="sm" onClick={() => void exportPdf()} disabled={exportingPdf}>
+            <Download className="size-4" /> {exportingPdf ? "Preparing PDF…" : "Export PDF"}
           </Button>
         </div>
       </div>
