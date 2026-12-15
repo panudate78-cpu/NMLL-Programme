@@ -50,7 +50,7 @@ export default async function SponsorsPage() {
 
   return (
     <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.12} />
+      <PhotoBacking src="/gallery/finals-day-12.webp" tone="warm" opacity={0.1} />
       <div className="relative mx-auto max-w-3xl px-6 py-16">
         <h1 className="font-display text-3xl font-semibold">Sponsor the league</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">

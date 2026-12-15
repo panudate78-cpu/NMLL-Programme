@@ -1,16 +1,18 @@
 import Image from "next/image";
 
 /**
- * A very faint, heavily blurred finals-day photograph used as a backing
- * behind text. Real NMLL football material (same photo as the homepage
- * feature), kept subtle enough that copy stays fully legible.
+ * A very faint finals-day photograph used as a backing behind text. The
+ * default uses the homepage feature image; pages can pass a distinct image
+ * while keeping the treatment subtle enough for copy to stay legible.
  */
 export function PhotoBacking({
   tone = "warm",
   opacity = 0.14,
+  src = "/finals-day-presentation-soft.webp",
 }: {
   tone?: "warm" | "white" | "dark";
   opacity?: number;
+  src?: string;
 }) {
   const overlay =
     tone === "dark"
@@ -21,7 +23,7 @@ export function PhotoBacking({
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <Image
-        src="/finals-day-presentation-soft.webp"
+        src={src}
         alt=""
         fill
         sizes="100vw"
