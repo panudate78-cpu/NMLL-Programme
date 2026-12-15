@@ -181,6 +181,9 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
   function selectPage(id: number) {
     setSelectedPageId(id);
     setSelectedSectionIndex(null);
+    requestAnimationFrame(() => {
+      document.getElementById(`programme-page-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   // Page reordering
@@ -339,7 +342,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
               const preview = previewPages.find((p) => p.id === page.id);
               const hasFullBleed = preview?.sections.some((section) => section.kind === "photo" && (section.data as Record<string, unknown>).fullBleed === true) ?? false;
               return (
-                <div key={page.id} className="relative">
+                <div key={page.id} id={`programme-page-${page.id}`} className="relative scroll-mt-4">
                   <div className="mb-1.5 flex items-center justify-between px-1">
                     <button
                       onClick={() => selectPage(page.id)}
