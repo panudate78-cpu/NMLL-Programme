@@ -64,7 +64,7 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
       return (
         <figure className={d.fullBleed === true ? "absolute inset-0" : undefined}>
           <div
-            className={cn("flex items-center justify-center overflow-hidden bg-[#efede8]", d.fullBleed === true && "h-full w-full")}
+            className={cn("flex items-center justify-center overflow-hidden", photo?.src ? "bg-transparent" : "bg-[#efede8]", d.fullBleed === true && "h-full w-full")}
             style={d.fullBleed === true ? undefined : { height: `${Number(d.height ?? 90)}mm` }}
           >
             {photo?.src ? (
