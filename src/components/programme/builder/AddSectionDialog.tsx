@@ -22,7 +22,7 @@ interface Props {
 const KIND_GROUPS: { label: string; kinds: SectionKind[] }[] = [
   { label: "Text & features", kinds: ["text", "quote", "divider", "toc", "stats"] },
   { label: "From the archive", kinds: ["photo", "photo-grid", "timeline", "story", "decade-intro"] },
-  { label: "People & sponsors", kinds: ["people-list", "sponsor-grid", "sponsor-list"] },
+  { label: "People & sponsors", kinds: ["people-list", "sponsor-grid", "sponsor-list", "advert-slot"] },
   { label: "Brand", kinds: ["crest"] },
 ];
 
@@ -37,6 +37,7 @@ const KIND_HINTS: Partial<Record<SectionKind, string>> = {
   "people-list": "Players, volunteers, contributors",
   "sponsor-grid": "Sponsor advert cards",
   "sponsor-list": "Thank-you list of sponsors",
+  "advert-slot": "Fixed-size paid advert placeholder",
   stats: "Big numbers strip",
   crest: "Club crest",
   divider: "Decorative rule",

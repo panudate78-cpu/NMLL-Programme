@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { RecordPicker, type PickKind } from "./pickers";
-import { PAGE_TYPES, SECTION_LABELS, type ProgrammePage, type Section, type SectionKind } from "@/lib/programme/sections";
+import { ADVERT_SLOT_SIZES, PAGE_TYPES, SECTION_LABELS, type ProgrammePage, type Section, type SectionKind } from "@/lib/programme/sections";
 import type { ResolvedPage } from "@/lib/programme/resolve";
 
 
@@ -555,6 +555,21 @@ export function PropertiesPanel({
               onCheckedChange={(v) => set("showYears", v === true)}
             />
           </div>
+        </>
+      )}
+
+      {section.kind === "advert-slot" && (
+        <>
+          <Field label="Advert size" hint="The placeholder preserves the selected A4 page fraction in the preview and PDF.">
+            <Select value={String(d.size ?? "eighth")} onChange={(e) => set("size", e.target.value)}>
+              {Object.entries(ADVERT_SLOT_SIZES).map(([value, option]) => (
+                <option key={value} value={value}>{option.label} — £{option.price}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Advertiser (optional)">
+            <Input value={String(d.advertiser ?? "")} onChange={(e) => set("advertiser", e.target.value)} placeholder="Business name or leave blank" />
+          </Field>
         </>
       )}
 

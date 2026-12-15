@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { ADVERT_SLOT_SIZES, type AdvertSlotSection, type AdvertSlotSize } from "./sections";
 import type {
   CrestSection,
   DecadeIntroSection,
@@ -30,6 +31,7 @@ import type { ResolvedEvent, ResolvedPerson, ResolvedSponsor, ResolvedStory } fr
 
 const A4 = { width: 595.28, height: 841.89 };
 const MARGIN = 46;
+const CONTENT_WIDTH = A4.width - MARGIN * 2;
 
 const INK = "#191713";
 const MUTED = "#6e6a61";
@@ -331,6 +333,31 @@ function SponsorGridBlock({ sponsors, data }: { sponsors: ResolvedSponsor[]; dat
   );
 }
 
+function AdvertSlotBlock({ data }: { data: AdvertSlotSection["data"] }) {
+  const option = ADVERT_SLOT_SIZES[data.size as AdvertSlotSize] ?? ADVERT_SLOT_SIZES.eighth;
+  const width = CONTENT_WIDTH * option.widthFraction;
+  const height = width / option.aspectRatio;
+  return (
+    <View
+      style={{
+        width,
+        height,
+        marginBottom: 8,
+        borderWidth: 1,
+        borderColor: GOLD,
+        borderStyle: "dashed",
+        backgroundColor: "#faf7f0",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 8,
+      }}
+    >
+      <Text style={{ fontSize: 10, fontFamily: displayBold, color: NAVY }}>{option.label}</Text>
+      <Text style={s.small}>{data.advertiser || "Advert artwork to be supplied"}</Text>
+    </View>
+  );
+}
+
 function SponsorListBlock({ sponsors, data }: { sponsors: ResolvedSponsor[]; data: { heading?: string } }) {
   if (!sponsors.length) return null;
   return (
@@ -423,6 +450,8 @@ function renderSection(section: ResolvedPage["sections"][number], key: number) {
       return <SponsorGridBlock key={key} sponsors={section.sponsors} data={section.data as SponsorGridSection["data"]} />;
     case "sponsor-list":
       return <SponsorListBlock key={key} sponsors={section.sponsors} data={section.data as SponsorListSection["data"]} />;
+    case "advert-slot":
+      return <AdvertSlotBlock key={key} data={section.data as AdvertSlotSection["data"]} />;
     case "stats":
       return <StatsBlock key={key} data={section.data as StatsSection["data"]} />;
     case "crest":
