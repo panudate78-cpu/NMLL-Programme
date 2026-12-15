@@ -43,8 +43,7 @@ export function SponsorForm() {
       <div className="py-6 text-center">
         <h2 className="font-display text-xl font-semibold">Enquiry received</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-navy-950/65">
-          Thank you — someone from the league will contact you to discuss what you would like to
-          give and arrange payment directly with the league.
+          Thank you — someone from the league will contact you to discuss your advert enquiry.
         </p>
         <Button className="mt-5" variant="outline" onClick={() => setDone(false)}>
           Send another enquiry
@@ -80,19 +79,17 @@ export function SponsorForm() {
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="sponsor-message">What would you like to give? *</Label>
+        <Label htmlFor="sponsor-message">Which advert space are you interested in? *</Label>
         <Textarea
           id="sponsor-message"
           name="description"
           required
           rows={5}
-          placeholder="A section in the 50th Anniversary Programme, kits, equipment or another contribution — tell us a little about what you have in mind…"
+          placeholder="Tell us which advert size or cover position you are interested in, and include any questions or details you would like us to know…"
         />
       </div>
       <p className="rounded-lg bg-navy-950/5 px-4 py-3 text-xs leading-relaxed text-navy-950/70">
-        We will only use these details to contact you about sponsorship. No payment or account
-        details are collected or stored on this website — payment is arranged directly with the
-        league.
+        We will only use these details to contact you about your advert enquiry.
       </p>
       <Button type="submit" disabled={submitting} className="w-full md:w-auto">
         {submitting ? "Sending…" : "Send enquiry"}
