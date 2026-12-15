@@ -358,9 +358,9 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                   <div
                     onClick={() => selectPage(page.id)}
                     className={cn(
-                      "paper relative min-h-[700px] cursor-pointer rounded-sm transition-all",
+                      "paper relative aspect-[210/297] w-full cursor-pointer overflow-hidden rounded-sm transition-all",
                       !hasFullBleed && "p-8",
-                      hasFullBleed && "overflow-hidden p-0",
+                      hasFullBleed && "p-0",
                       isCover && "bg-[#0f2438]",
                       isActive ? "ring-2 ring-primary ring-offset-2 ring-offset-[#ecebe6]" : "hover:ring-1 hover:ring-border",
                     )}
@@ -420,8 +420,6 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                       </SortableContext>
                     </DndContext>
 
-                    {isActive && <div className="mt-4 pl-5">{<AddSectionDialog pageId={page.id} />}</div>}
-
                     {page.showPageNumber && !isCover && (
                       <div className="absolute right-8 bottom-4 left-8 flex items-center justify-between text-[9px] text-[#8a8578]">
                         <span className="tracking-widest uppercase">New Malden Little League · Est. 1978</span>
@@ -429,6 +427,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                       </div>
                     )}
                   </div>
+                  {isActive && <div className="mt-3"> <AddSectionDialog pageId={page.id} /></div>}
                 </div>
               );
             })}
