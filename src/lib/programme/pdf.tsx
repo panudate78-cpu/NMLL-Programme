@@ -107,23 +107,28 @@ function hydratePhoto(photo: ResolvedPhoto): ResolvedPhoto {
 // ─── Section renderers ──────────────────────────────────────────────────────
 
 function TextBlock({ data }: { data: { heading: string; subheading?: string; body: string; align?: "left" | "center"; dropCap?: boolean } }) {
-  const lines = (data.body ?? "").split("\n");
+  const body = data.body ?? "";
+  const leadingBlankLines = body.match(/^\n*/)?.[0].length ?? 0;
+  const paragraphs = body.slice(leadingBlankLines).split(/\n{2,}/).filter((paragraph) => paragraph.length > 0);
   const alignStyle = data.align === "center" ? { textAlign: "center" as const } : {};
   return (
     <View style={{ marginBottom: 8 }}>
       {data.heading ? <Text style={s.h1}>{data.heading}</Text> : null}
       {data.subheading ? <Text style={[s.kicker, { color: MUTED }]}>{data.subheading}</Text> : null}
       <View style={s.rule} />
-      {lines.map((line, i) => line.length === 0 ? (
-        <Text key={i} style={{ fontSize: 10, lineHeight: 1.55 }}> </Text>
-      ) : (
-        <Text key={i} style={[s.paragraph, { marginBottom: 0 }, alignStyle]}>
-          {parseInlineText(line).map((segment, j) => (
-            <Text key={j} style={{ fontWeight: segment.bold ? "bold" : "normal", fontStyle: segment.italic ? "italic" : "normal" }}>
-              {segment.text}
+      {leadingBlankLines > 0 && <View style={{ height: leadingBlankLines * 15.5 }} />}
+      {paragraphs.map((paragraph, i) => (
+        <View key={i} style={{ marginBottom: 7 }}>
+          {paragraph.split("\n").map((line, lineIndex) => (
+            <Text key={lineIndex} style={[s.paragraph, { marginBottom: 0 }, alignStyle]}>
+              {parseInlineText(line).map((segment, j) => (
+                <Text key={j} style={{ fontWeight: segment.bold ? "bold" : "normal", fontStyle: segment.italic ? "italic" : "normal" }}>
+                  {segment.text}
+                </Text>
+              ))}
             </Text>
           ))}
-        </Text>
+        </View>
       ))}
     </View>
   );

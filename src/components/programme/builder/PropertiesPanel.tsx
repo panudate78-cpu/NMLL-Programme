@@ -307,7 +307,7 @@ export function PropertiesPanel({
               placeholder="Optional kicker"
             />
           </Field>
-          <Field label="Body" hint="Line breaks and blank lines are preserved. Select text and use B or I to format it.">
+          <Field label="Body" hint="Start with a blank line to add space above the first line. Select text and use B or I to format it.">
             <div className="flex gap-1.5">
               <Button
                 type="button"
