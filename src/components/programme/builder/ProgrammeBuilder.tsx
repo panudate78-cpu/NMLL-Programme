@@ -29,7 +29,7 @@ import { AddSectionDialog } from "./AddSectionDialog";
 import { GenerateDialog } from "./GenerateDialog";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { SectionPreview } from "./SectionPreview";
-import type { ProgrammePage } from "@/lib/programme/sections";
+import type { ProgrammePage, TocEntry } from "@/lib/programme/sections";
 import { pageTypeMeta } from "@/lib/programme/sections";
 import type { ResolvedPage, ResolvedSection } from "@/lib/programme/resolve";
 import { cn } from "@/lib/utils";
@@ -112,8 +112,10 @@ function SectionBlock({
   selected,
   sortable,
   onSelect,
+  tocItems,
 }: {
   section: ResolvedSection;
+  tocItems: TocEntry[];
   index?: number;
   selected: boolean;
   sortable: boolean;
@@ -152,7 +154,7 @@ function SectionBlock({
           <GripVertical className="size-3.5" />
         </button>
       )}
-      <SectionPreview section={section} />
+      <SectionPreview section={section} tocItems={tocItems} />
       {selected && (
         <span className="absolute -top-2 left-1 rounded bg-primary px-1.5 py-px text-[9px] font-semibold text-primary-foreground">
           Editing
@@ -177,6 +179,14 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
   const selectedPage = useMemo(
     () => pages.find((p) => p.id === selectedPageId) ?? null,
     [pages, selectedPageId],
+  );
+  const tocItems = useMemo<TocEntry[]>(
+    () => pages.flatMap((page, index) =>
+      ["cover", "back-cover", "contents"].includes(page.pageType)
+        ? []
+        : [{ title: page.title.trim() || pageTypeMeta(page.pageType).label, pageNumber: index + 1 }],
+    ),
+    [pages],
   );
 
   function selectPage(id: number) {
@@ -437,6 +447,7 @@ export function ProgrammeBuilder({ programme, pages, previewPages, decades }: Pr
                             <SectionBlock
                               key={section.sectionId}
                               section={preview?.sections[si] ?? { ...section, photos: [], events: [], stories: [], people: [], sponsors: [] }}
+                              tocItems={tocItems}
                               sortable={isActive}
                               selected={isActive && selectedSectionIndex === si}
                               onSelect={() => {

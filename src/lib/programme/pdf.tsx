@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import sharp from "sharp";
-import { ADVERT_SLOT_SIZES, type AdvertSlotSection, type AdvertSlotSize } from "./sections";
+import { ADVERT_SLOT_SIZES, pageTypeMeta, type AdvertSlotSection, type AdvertSlotSize, type TocEntry, type TocSection } from "./sections";
 import { parseInlineText } from "./inline-text";
 import type {
   CrestSection,
@@ -468,6 +468,21 @@ function DividerBlock({ data }: { data: { style?: string } }) {
   );
 }
 
+function TocBlock({ data }: { data: TocSection["data"] }) {
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <Text style={s.h1}>{data.heading || "Contents"}</Text>
+      <View style={s.rule} />
+      {(data.items ?? []).map((item, index) => (
+        <View key={`${item.pageNumber}-${index}`} style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: 5, borderBottomWidth: 0.5, borderBottomColor: RULE, paddingBottom: 3 }}>
+          <Text style={{ flexGrow: 1, fontSize: 9.5, color: INK }}>{item.title}</Text>
+          <Text style={{ width: 28, textAlign: "right", fontSize: 9.5, color: INK }}>{item.pageNumber}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 // ─── Page assembly ──────────────────────────────────────────────────────────
 
 function renderSection(section: ResolvedPage["sections"][number], key: number) {
@@ -502,7 +517,7 @@ function renderSection(section: ResolvedPage["sections"][number], key: number) {
     case "divider":
       return <DividerBlock key={key} data={section.data as DividerSection["data"]} />;
     case "toc":
-      return null;
+      return <TocBlock key={key} data={section.data as TocSection["data"]} />;
     default:
       return null;
   }
@@ -527,6 +542,19 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
       ),
     })),
   );
+  const contentsItems: TocEntry[] = exportPages.flatMap((page, index) =>
+    ["cover", "back-cover", "contents"].includes(page.pageType)
+      ? []
+      : [{ title: page.title.trim() || pageTypeMeta(page.pageType).label, pageNumber: index + 1 }],
+  );
+  const pagesWithContents = exportPages.map((page) => ({
+    ...page,
+    sections: page.sections.map((section) =>
+      section.kind === "toc"
+        ? { ...section, data: { ...section.data, items: contentsItems } }
+        : section,
+    ),
+  }));
   const buffer = await renderToBuffer(
     <Document
       title={meta.title}
@@ -534,7 +562,7 @@ export async function renderProgrammePdf(pages: ResolvedPage[], meta: PdfMeta): 
       subject={meta.edition}
       producer="NMLL Archive"
     >
-      {exportPages.map((p, index) => {
+      {pagesWithContents.map((p, index) => {
         const isCover = p.pageType === "cover";
         const isBack = p.pageType === "back-cover";
         const fullBleed = p.sections.some((section) => section.kind === "photo" && (section.data as PhotoSection["data"]).fullBleed === true);
