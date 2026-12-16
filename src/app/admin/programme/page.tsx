@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { programmePages, programmes } from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { CreateProgrammeDialog } from "@/components/programme/CreateProgrammeDialog";
+import { DeleteProgrammeButton } from "@/components/programme/DeleteProgrammeButton";
 import { ensureSeeded } from "@/lib/seed";
 import { formatDate } from "@/lib/utils";
 
@@ -37,11 +38,8 @@ export default async function ProgrammeListPage() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {rows.map((p) => (
-          <Link
-            key={p.id}
-            href={`/admin/programme/${p.id}`}
-            className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
-          >
+          <div key={p.id} className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+            <Link href={`/admin/programme/${p.id}`} className="block">
             <div className="relative flex h-36 items-center justify-center overflow-hidden bg-navy-950">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(184,134,11,0.25),transparent_60%)]" />
               <div className="relative text-center">
@@ -71,7 +69,11 @@ export default async function ProgrammeListPage() {
                 </span>
               </div>
             </div>
-          </Link>
+            </Link>
+            <div className="flex justify-end border-t border-border px-3 py-1.5">
+              <DeleteProgrammeButton id={p.id} title={p.title} />
+            </div>
+          </div>
         ))}
 
         <CreateProgrammeDialog
