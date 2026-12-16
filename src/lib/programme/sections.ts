@@ -158,9 +158,14 @@ export interface DividerSection {
   data: { style?: "rule" | "ornament" | "band" };
 }
 
+export interface TocEntry {
+  title: string;
+  pageNumber: number;
+}
+
 export interface TocSection {
   kind: "toc";
-  data: { heading?: string };
+  data: { heading?: string; items?: TocEntry[] };
 }
 
 export type Section =

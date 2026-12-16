@@ -1,4 +1,5 @@
 import type { ResolvedSection } from "@/lib/programme/resolve";
+import type { TocEntry } from "@/lib/programme/sections";
 import { ADVERT_SLOT_SIZES, type AdvertSlotSize } from "@/lib/programme/sections";
 import { parseInlineText } from "@/lib/programme/inline-text";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
  * what the volunteer sees is what prints.
  */
 
-export function SectionPreview({ section }: { section: ResolvedSection }) {
+export function SectionPreview({ section, tocItems = [] }: { section: ResolvedSection; tocItems?: TocEntry[] }) {
   const d = section.data as Record<string, unknown>;
 
   switch (section.kind) {
@@ -280,7 +281,18 @@ export function SectionPreview({ section }: { section: ResolvedSection }) {
         <div>
           <p className="font-display text-lg font-semibold text-[#191713]">{String(d.heading ?? "Contents")}</p>
           <div className="my-1.5 h-px bg-[#d9d4c8]" />
-          <p className="text-[9px] text-[#6e6a61]">Page numbers fill in automatically when the programme is final.</p>
+          {tocItems.length ? (
+            <div className="space-y-1">
+              {tocItems.map((item) => (
+                <div key={`${item.pageNumber}-${item.title}`} className="flex items-baseline justify-between gap-3 border-b border-dotted border-[#d9d4c8] pb-0.5 text-[9px] text-[#33302a]">
+                  <span>{item.title}</span>
+                  <span className="shrink-0 tabular-nums text-[#6e6a61]">{item.pageNumber}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[9px] text-[#6e6a61]">Add named pages to build the contents list.</p>
+          )}
         </div>
       );
 
