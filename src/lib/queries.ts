@@ -12,6 +12,7 @@ import {
   timelineEvents,
   videos,
   pageViews,
+  rsvpInterest,
 } from "@/db/schema";
 import { ensureSeeded } from "@/lib/seed";
 
@@ -30,6 +31,8 @@ export interface Stats {
   pendingSubmissions: number;
   pageViewsTotal: number;
   pageViewsToday: number;
+  rsvpRegistrations: number;
+  rsvpEstimatedAttendance: number;
   recentActivity: (typeof activity.$inferSelect)[];
 }
 
@@ -87,6 +90,12 @@ export async function getStats(): Promise<Stats> {
     sql`select count(*)::int as n from submissions where status = 'pending'`,
   );
 
+  const rsvpRows = await db.select({ groupSize: rsvpInterest.groupSize }).from(rsvpInterest);
+  const rsvpEstimatedAttendance = rsvpRows
+    .map((row) => Number(row.groupSize))
+    .filter((value) => Number.isInteger(value) && value >= 1 && value <= 100)
+    .reduce((total, value) => total + value, 0);
+
   const recent = await db
     .select()
     .from(activity)
@@ -108,6 +117,8 @@ export async function getStats(): Promise<Stats> {
     pendingSubmissions: Number(pendingRow.rows[0]?.n ?? 0),
     pageViewsTotal: Number(viewRows[0]?.n ?? 0),
     pageViewsToday: Number(viewToday[0]?.n ?? 0),
+    rsvpRegistrations: rsvpRows.length,
+    rsvpEstimatedAttendance,
     recentActivity: recent,
   };
 }
