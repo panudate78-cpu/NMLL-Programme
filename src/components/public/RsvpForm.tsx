@@ -90,7 +90,7 @@ export function RsvpForm() {
   return (
     <form onSubmit={submit} className="rounded-xl border border-navy-950/10 bg-white p-5">
       <h2 className="font-display text-lg font-semibold">Register your interest</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-navy-950/70">
+      <p className="mt-1.5 text-sm leading-relaxed text-navy-950/90">
         The 50th Anniversary celebration is planned for summer 2028. Registering your interest
         helps us plan for the day — to make sure we have enough of everything. We&apos;ll email
         you when the date is confirmed, and we&apos;ll only use your details for NMLL 50th
@@ -99,7 +99,7 @@ export function RsvpForm() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="rsvp-name" className="mb-1 block text-xs font-medium text-navy-950/70">
+          <label htmlFor="rsvp-name" className="mb-1 block text-xs font-medium text-navy-950/90">
             Name
           </label>
           <input
@@ -114,7 +114,7 @@ export function RsvpForm() {
           />
         </div>
         <div>
-          <label htmlFor="rsvp-email" className="mb-1 block text-xs font-medium text-navy-950/70">
+          <label htmlFor="rsvp-email" className="mb-1 block text-xs font-medium text-navy-950/90">
             Email address
           </label>
           <input
@@ -130,12 +130,12 @@ export function RsvpForm() {
       </div>
 
       <fieldset className="mt-4">
-        <legend className="mb-1.5 text-xs font-medium text-navy-950/70">
+        <legend className="mb-1.5 text-xs font-medium text-navy-950/90">
           How are you connected to NMLL? <span className="text-navy-950/40">(optional)</span>
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {CONNECTIONS.map((c) => (
-            <label key={c} className="flex cursor-pointer items-center gap-1.5 text-sm text-navy-950/80">
+            <label key={c} className="flex cursor-pointer items-center gap-1.5 text-sm text-navy-950/90">
               <input
                 type="checkbox"
                 checked={connections.includes(c)}
@@ -150,7 +150,7 @@ export function RsvpForm() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="rsvp-era" className="mb-1 block text-xs font-medium text-navy-950/70">
+          <label htmlFor="rsvp-era" className="mb-1 block min-h-10 text-xs font-medium text-navy-950/90">
             Which era were you involved?{" "}
             <span className="text-navy-950/40">(optional)</span>
           </label>
@@ -169,7 +169,7 @@ export function RsvpForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="rsvp-group" className="mb-1 block text-xs font-medium text-navy-950/70">
+          <label htmlFor="rsvp-group" className="mb-1 block min-h-10 text-xs font-medium text-navy-950/90">
             Estimated total number in your group, including you{" "}
             <span className="text-navy-950/40">(optional)</span>
           </label>
@@ -188,7 +188,7 @@ export function RsvpForm() {
         </div>
       </div>
 
-      <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm leading-snug text-navy-950/80">
+      <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm leading-snug text-navy-950/90">
         <input
           type="checkbox"
           required
@@ -225,7 +225,7 @@ export function RsvpForm() {
       >
         {status === "busy" ? "Registering…" : "Register my interest"}
       </button>
-      <p className="mt-3 text-xs leading-relaxed text-navy-950/55">
+      <p className="mt-3 text-xs leading-relaxed text-navy-950/75">
         You can unsubscribe from email updates using the link in any update. If you no longer expect
         to attend, email{" "}
         <a

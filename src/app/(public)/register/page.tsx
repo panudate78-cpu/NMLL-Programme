@@ -18,7 +18,7 @@ export default function RegisterPage() {
           Summer 2028 · 50th Anniversary
         </p>
         <h1 className="mt-2 font-display text-3xl font-semibold">Register your interest</h1>
-        <p className="mt-3 mb-8 max-w-2xl text-[15px] leading-relaxed text-navy-950/70">
+        <p className="mt-3 mb-8 max-w-2xl text-[15px] leading-relaxed text-navy-950/90">
           Let us know you&apos;d like to hear about the celebration. Your details help us plan the
           day, and we&apos;ll email you when the date is confirmed.
         </p>
