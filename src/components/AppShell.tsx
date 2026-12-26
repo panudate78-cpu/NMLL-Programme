@@ -86,9 +86,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <aside className="flex w-60 shrink-0 flex-col border-r border-navy-950/40 bg-navy-950 text-white">
-        <Link href="/admin" className="flex items-center gap-2 border-b border-white/10 px-2 py-0">
+    <div className="flex h-screen overflow-hidden bg-[#f5f6f8]">
+      <aside className="flex w-64 shrink-0 flex-col border-r border-white/10 bg-navy-950 text-white shadow-xl">
+        <Link href="/admin" className="flex items-center gap-3 border-b border-white/10 px-3 py-2">
           <div className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-gold font-display text-lg font-bold text-gold">
             50
           </div>

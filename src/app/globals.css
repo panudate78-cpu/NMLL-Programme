@@ -38,6 +38,39 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  color: #fff;
+  background: #1c4f3c;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-gold) 75%, white);
+  outline-offset: 3px;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+.prose-archive :where(h2, h3) {
+  color: var(--color-navy-950);
+  letter-spacing: -0.015em;
+}
+
+.prose-archive :where(a) {
+  color: var(--color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose-archive :where(a:hover) {
+  color: var(--color-navy-950);
+}
+
 /* ─── Scrollbars ─────────────────────────────────────────────────────────── */
 *::-webkit-scrollbar {
   width: 10px;

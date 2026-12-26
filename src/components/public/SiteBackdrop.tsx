@@ -30,7 +30,7 @@ export function SiteBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-30 opacity-[0.08] mix-blend-multiply"
+      className="pointer-events-none fixed inset-0 z-30 opacity-[0.035] mix-blend-multiply"
       style={{
         backgroundImage: `url("${src}")`,
         backgroundSize: fit === "cover" ? "cover" : "contain",

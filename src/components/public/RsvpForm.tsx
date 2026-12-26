@@ -85,22 +85,22 @@ export function RsvpForm() {
   }
 
   const inputClass =
-    "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:border-ring focus:ring-2 focus:ring-ring/25 focus:outline-none";
+    "h-11 w-full rounded-lg border border-navy-950/15 bg-white px-3.5 text-sm text-navy-950 shadow-sm transition placeholder:text-navy-950/45 hover:border-navy-950/30 focus:border-gold focus:ring-4 focus:ring-gold/15 focus:outline-none";
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-navy-950/10 bg-white p-5">
-      <h2 className="font-display text-lg font-semibold">Register your interest</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-navy-950/90">
-        The 50th Anniversary celebration is planned for summer 2028. Registering your interest
-        helps us plan for the day — to make sure we have enough of everything. We&apos;ll email
-        you when the date is confirmed, and we&apos;ll only use your details for NMLL 50th
-        Anniversary updates.
-      </p>
+    <form onSubmit={submit} className="mx-auto max-w-3xl rounded-2xl border border-navy-950/10 bg-white/95 p-5 shadow-[0_18px_55px_rgba(15,36,56,0.12)] backdrop-blur-sm sm:p-8">
+      <div className="mb-6 border-b border-navy-950/10 pb-5">
+        <h2 className="font-display text-xl font-semibold text-navy-950">Register your interest</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-navy-950/75">
+          The celebration is planned for summer 2028. Your details will help us plan for the day. We&apos;ll email you when the date is confirmed and use your details only for NMLL 50th Anniversary updates.
+        </p>
+        <p className="mt-3 text-xs font-medium text-navy-950/65"><span className="text-rose-700">*</span> Required fields</p>
+      </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="rsvp-name" className="mb-1 block text-xs font-medium text-navy-950/90">
-            Name
+          <label htmlFor="rsvp-name" className="mb-1.5 block text-sm font-medium text-navy-950">
+            Name <span className="text-rose-700">*</span>
           </label>
           <input
             id="rsvp-name"
@@ -114,8 +114,8 @@ export function RsvpForm() {
           />
         </div>
         <div>
-          <label htmlFor="rsvp-email" className="mb-1 block text-xs font-medium text-navy-950/90">
-            Email address
+          <label htmlFor="rsvp-email" className="mb-1.5 block text-sm font-medium text-navy-950">
+            Email address <span className="text-rose-700">*</span>
           </label>
           <input
             id="rsvp-email"
@@ -129,13 +129,13 @@ export function RsvpForm() {
         </div>
       </div>
 
-      <fieldset className="mt-4">
-        <legend className="mb-1.5 text-xs font-medium text-navy-950/90">
-          How are you connected to NMLL? <span className="text-navy-950/40">(optional)</span>
+      <fieldset className="mt-6">
+        <legend className="mb-2.5 text-sm font-semibold text-navy-950">
+          How are you connected to NMLL? <span className="font-normal text-navy-950/55">(optional)</span>
         </legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {CONNECTIONS.map((c) => (
-            <label key={c} className="flex cursor-pointer items-center gap-1.5 text-sm text-navy-950/90">
+            <label key={c} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-navy-950/10 bg-[#f8f8f6] px-3 text-sm text-navy-950 transition hover:border-gold/50 hover:bg-gold/5">
               <input
                 type="checkbox"
                 checked={connections.includes(c)}
@@ -148,11 +148,11 @@ export function RsvpForm() {
         </div>
       </fieldset>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="rsvp-era" className="mb-1 block min-h-10 text-xs font-medium text-navy-950/90">
+          <label htmlFor="rsvp-era" className="mb-1.5 block min-h-10 text-sm font-medium text-navy-950">
             Which era were you involved?{" "}
-            <span className="text-navy-950/40">(optional)</span>
+            <span className="font-normal text-navy-950/55">(optional)</span>
           </label>
           <select
             id="rsvp-era"
@@ -169,9 +169,9 @@ export function RsvpForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="rsvp-group" className="mb-1 block min-h-10 text-xs font-medium text-navy-950/90">
+          <label htmlFor="rsvp-group" className="mb-1.5 block min-h-10 text-sm font-medium text-navy-950">
             Estimated total number in your group, including you{" "}
-            <span className="text-navy-950/40">(optional)</span>
+            <span className="font-normal text-navy-950/55">(optional)</span>
           </label>
           <input
             id="rsvp-group"
@@ -188,7 +188,7 @@ export function RsvpForm() {
         </div>
       </div>
 
-      <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm leading-snug text-navy-950/90">
+      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-lg border border-navy-950/10 bg-[#f8f8f6] p-3.5 text-sm leading-relaxed text-navy-950/85">
         <input
           type="checkbox"
           required
@@ -221,7 +221,7 @@ export function RsvpForm() {
       <button
         type="submit"
         disabled={status === "busy"}
-        className="mt-4 h-10 w-full cursor-pointer rounded-md bg-navy-950 px-5 text-sm font-semibold text-white transition hover:bg-navy-900 disabled:opacity-60 sm:w-auto"
+        className="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-navy-950 px-6 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-navy-900 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-wait disabled:opacity-60 sm:w-auto"
       >
         {status === "busy" ? "Registering…" : "Register my interest"}
       </button>
