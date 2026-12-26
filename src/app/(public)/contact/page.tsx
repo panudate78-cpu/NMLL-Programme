@@ -1,6 +1,6 @@
 import { publicPageMetadata } from "@/lib/public-metadata";
 import { ContactForm } from "@/components/public/ContactForm";
-import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { EditorialHero } from "@/components/public/EditorialHero";
 
 export const metadata = publicPageMetadata({
   title: "Contact",
@@ -10,19 +10,18 @@ export const metadata = publicPageMetadata({
 
 export default function ContactPage() {
   return (
-    <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.12} />
-      <div className="relative mx-auto max-w-3xl px-6 py-16">
-        <h1 className="font-display text-3xl font-semibold">Contact</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">
-          Questions about the project, a contribution you want to discuss, or a correction to
-          anything we hold — send us a message and we will reply by email. If you are sending
-          material, the Contribute page has the full submission form.
-        </p>
-        <div className="mt-8 rounded-2xl border border-navy-950/10 bg-white p-6 md:p-8">
+    <div>
+      <EditorialHero
+        eyebrow="Get in touch"
+        title="Contact the archive team"
+        description="Questions about the project, a contribution or a correction? Send us a message and we’ll reply by email. If you’re sending material, our contribute page has the full submission form."
+        image="/gallery/finals-day-06.webp"
+      />
+      <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:px-12">
+        <div className="rounded-2xl border border-navy-950/10 bg-white p-5 shadow-[0_12px_40px_rgba(13,31,51,0.08)] sm:p-8">
           <ContactForm />
         </div>
-        <div className="mt-8 rounded-xl bg-navy-950/5 p-5 text-sm text-navy-950/70">
+        <div className="h-fit rounded-2xl border border-navy-950/10 bg-white p-5 text-sm text-navy-950/75 shadow-sm sm:p-6">
           <strong className="font-semibold">New Malden Little League</strong>
           <div className="mt-1">
             Email:{" "}
