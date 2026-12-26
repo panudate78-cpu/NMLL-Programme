@@ -96,44 +96,50 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
       />
-      {/* Header banner — the NMLL Archive logo, compact so the page opens on the content */}
-      <section className="border-b border-navy-950/10 bg-white">
-        <div className="mx-auto max-w-4xl px-5 pt-8 pb-12 md:px-8 md:pt-10 md:pb-14">
-          <Image
-            src="/nmll-archive-logo.webp"
-            alt="NMLL Archive — preserving the history of New Malden Little League, established 1978"
-            width={3448}
-            height={1248}
-            priority
-            className="mx-auto h-auto w-full max-w-[320px] md:max-w-md"
-          />
-          <div className="mx-auto mt-6 w-full max-w-2xl text-center md:mt-8">
-            <p className="mx-auto max-w-[32ch] text-xs leading-relaxed font-semibold tracking-[0.16em] text-gold uppercase sm:max-w-none sm:tracking-[0.2em]">
-              Since 1978 · Preparing for the 50th Anniversary, 2028
+      {/* Hero: real club photography, a clear anniversary message and immediate actions. */}
+      <section className="relative isolate overflow-hidden bg-navy-950 text-white">
+        <Image
+          src="/finals-day-presentation.webp"
+          alt="New Malden Little League players and families celebrating Finals Day"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-center"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/95 via-navy-950/82 to-navy-950/45" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-gold via-[#e0bd55] to-transparent" />
+        <div className="relative mx-auto grid min-h-[560px] max-w-7xl items-center gap-10 px-6 py-16 sm:px-10 lg:min-h-[620px] lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] lg:gap-14 lg:px-12 lg:py-20">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.22em] text-[#e5c45f] uppercase sm:text-sm">
+              <span className="h-px w-8 bg-gold" /> Since 1978 · 50 years in 2028
             </p>
-            <h1 className="mx-auto mt-4 max-w-[18ch] font-display text-3xl leading-tight font-semibold text-navy-950 sm:max-w-none md:text-4xl">
-              New Malden Little League Archive
+            <h1 className="mt-6 max-w-[15ch] font-display text-5xl leading-[1.04] font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl">
+              Fifty years of football. One community.
             </h1>
-            <p className="mx-auto mt-5 max-w-[60ch] text-[15px] leading-relaxed text-navy-950/70 md:text-base">
-              Preserving the history of New Malden Little League Football since 1978. As part of
-              preparations for the league&apos;s 50th Anniversary in 2028 we are collecting
-              photographs, programmes, newspaper articles, memories and other historical materials.
-              These contributions will help build the official NMLL 50th Anniversary Programme and
-              preserve the history of the league for future generations.
+            <p className="mt-6 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
+              We&apos;re preserving the story of New Malden Little League—from its first teams in 1978 to the generations who have made it part of local life. Help us build the archive and the 50th Anniversary Programme for 2028.
             </p>
-            <div className="mx-auto mt-7 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:items-center">
-              <Link
-                href="/contribute"
-                className="rounded-full bg-navy-950 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-navy-900 sm:w-auto"
-              >
-                Contribute to the Archive
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/contribute" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-gold px-6 py-3 text-sm font-bold text-navy-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-[#d1ad49] hover:shadow-xl">
+                Contribute to the Archive <span aria-hidden className="ml-2">→</span>
               </Link>
-              <Link
-                href="/about"
-                className="rounded-full border border-navy-950/20 px-6 py-3 text-center text-sm font-semibold text-navy-950 transition hover:bg-navy-950/5 sm:w-auto"
-              >
+              <Link href="/about" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/35 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/12">
                 About the Project
               </Link>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-sm rounded-2xl border border-white/20 bg-navy-950/55 p-6 shadow-2xl backdrop-blur-sm sm:p-8 lg:justify-self-end">
+            <Image
+              src="/nmll-archive-logo.webp"
+              alt="NMLL Archive — preserving the history of New Malden Little League, established 1978"
+              width={3448}
+              height={1248}
+              priority
+              className="h-auto w-full"
+            />
+            <div className="mt-6 border-t border-white/20 pt-5">
+              <p className="text-xs font-bold tracking-[0.18em] text-[#e5c45f] uppercase">A living archive</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/80">Photographs, programmes, stories and memories—kept together for the next generation.</p>
             </div>
           </div>
         </div>
