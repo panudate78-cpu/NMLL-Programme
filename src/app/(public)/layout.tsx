@@ -30,12 +30,12 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     /* stats are best-effort */
   }
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f4] text-navy-950">
+    <div className="flex min-h-screen flex-col bg-[#f5f6f8] text-navy-950">
       <SiteBackdrop />
       <PublicSiteHeader />
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-navy-950/10 bg-white/60">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-navy-950/60 md:flex-row md:items-center md:justify-between">
+      <footer className="border-t border-navy-950/10 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-navy-950/65 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <Image
               src="/nmll-league-logo.png"
