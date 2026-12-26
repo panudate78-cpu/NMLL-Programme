@@ -1,7 +1,7 @@
 import { publicPageMetadata } from "@/lib/public-metadata";
 import Image from "next/image";
 import Link from "next/link";
-import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { EditorialHero } from "@/components/public/EditorialHero";
 
 export const metadata = publicPageMetadata({
   title: "About",
@@ -12,11 +12,15 @@ export const metadata = publicPageMetadata({
 
 export default function AboutPage() {
   return (
-    <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.13} />
-      <div className="relative mx-auto max-w-3xl px-6 py-16">
-        <h1 className="font-display text-3xl font-semibold">About the project</h1>
-        <div className="prose-archive mt-8 space-y-5 text-[15px] leading-relaxed text-navy-950/75">
+    <div>
+      <EditorialHero
+        eyebrow="Our story · Est. 1978"
+        title="A community story, carefully preserved"
+        description="The New Malden Little League Archive is bringing together the photographs, programmes and memories that tell the story of local football since 1978."
+        image="/finals-day-presentation.webp"
+      />
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+        <div className="prose-archive mx-auto max-w-4xl space-y-6 rounded-2xl border border-navy-950/10 bg-white p-6 text-[15px] leading-7 text-navy-950/80 shadow-[0_12px_40px_rgba(13,31,51,0.07)] sm:p-10">
           <p>
             The New Malden Little League Archive is a community project to collect, organise and
             preserve the history of New Malden Little League Football — a league that has been part

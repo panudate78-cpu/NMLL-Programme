@@ -1,6 +1,6 @@
 import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
-import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { EditorialHero } from "@/components/public/EditorialHero";
 import { HONOURS, byDecade, type HonoursSection } from "@/lib/honours";
 import { HONOURS_UNVEILED } from "@/lib/features";
 
@@ -116,16 +116,14 @@ export default function HonoursPage() {
   // Hidden until the archive project is fully unveiled — see src/lib/features.ts.
   if (!HONOURS_UNVEILED) notFound();
   return (
-    <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.12} />
-      <div className="relative mx-auto max-w-5xl px-6 py-16">
-        <h1 className="font-display text-3xl font-semibold">Honours board</h1>
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-navy-950/70">
-          Every season, every champion — the Senior League since the league&apos;s first season in
-          1978/79 and the junior section since it began in 1987/88. League, cup and plate winners,
-          runners-up and the sportsmanship trophies, decade by decade.
-        </p>
-
+    <div>
+      <EditorialHero
+        eyebrow="Our record book"
+        title="Honours board"
+        description="Every season, every champion—from the Senior League’s first season in 1978/79 and the junior section’s beginning in 1987/88. League, cup and plate winners, runners-up and sportsmanship trophies, decade by decade."
+        image="/nmll-trophy.png"
+      />
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         {HONOURS.map((section) => (
           <section key={section.key} className="mt-12" id={section.key}>
             <div className="flex items-baseline gap-3">

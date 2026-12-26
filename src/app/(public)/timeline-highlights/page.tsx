@@ -3,7 +3,7 @@ import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sponsors, timelineEvents } from "@/db/schema";
-import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { EditorialHero } from "@/components/public/EditorialHero";
 import { TIMELINE_HIGHLIGHTS_SHOWN } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
@@ -43,15 +43,14 @@ export default async function TimelineHighlightsPage() {
     .limit(200);
 
   return (
-    <div className="relative overflow-hidden">
-      <PhotoBacking tone="warm" opacity={0.12} />
-      <div className="relative mx-auto max-w-3xl px-6 py-16">
-        <h1 className="font-display text-3xl font-semibold">Timeline highlights</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-navy-950/70">
-          A growing selection of moments from the league&apos;s history — from the founding season in
-          1978 to the present day.
-        </p>
-
+    <div>
+      <EditorialHero
+        eyebrow="Moments in our history"
+        title="Timeline highlights"
+        description="A growing selection of moments from New Malden Little League’s history—from the founding season in 1978 to the present day."
+        image="/gallery/finals-day-06.webp"
+      />
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         {events.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-navy-950/20 bg-white p-10 text-center">
             <p className="text-navy-950/65">

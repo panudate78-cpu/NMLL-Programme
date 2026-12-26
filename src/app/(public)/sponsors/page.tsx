@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { sponsors, sponsorshipPackages } from "@/db/schema";
 import { fileUrl } from "@/lib/file-url";
 import { SponsorForm } from "@/components/public/SponsorForm";
-import { PhotoBacking } from "@/components/public/PhotoBacking";
+import { EditorialHero } from "@/components/public/EditorialHero";
 
 export const metadata = publicPageMetadata({
   title: "Sponsor the league",
@@ -77,9 +77,14 @@ export default async function SponsorsPage() {
     .orderBy(sponsorshipPackages.sortOrder, sponsorshipPackages.name)).filter((p) => p.price > 0);
 
   return (
-    <div className="relative overflow-hidden">
-      <PhotoBacking src="/gallery/finals-day-12.webp" tone="warm" opacity={0.1} />
-      <div className="relative mx-auto max-w-3xl px-6 py-16">
+    <div>
+      <EditorialHero
+        eyebrow="Support local football"
+        title="Put your business in the programme"
+        description="Help celebrate fifty years of New Malden Little League. Advertisers choose the size of their space; all advertisers are recognised in the programme and on our website."
+        image="/gallery/finals-day-12.webp"
+      />
+      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         {publishedPackages.length > 0 && (
           <section className="mt-0" aria-labelledby="advert-options-heading">
             <h2 id="advert-options-heading" className="font-display text-2xl font-semibold">

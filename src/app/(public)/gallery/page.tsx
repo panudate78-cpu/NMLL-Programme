@@ -6,6 +6,7 @@ import { galleryImages } from "@/db/schema";
 import { fileUrl } from "@/lib/file-url";
 import type { GalleryItem } from "@/lib/gallery";
 import { GalleryGrid } from "@/components/public/GalleryGrid";
+import { EditorialHero } from "@/components/public/EditorialHero";
 
 export const dynamic = "force-dynamic";
 
@@ -36,21 +37,25 @@ export default async function GalleryPage() {
     .map((r, i) => ({ src: fileUrl(r.filepath), alt: "", wide: i % 6 === 2 }));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
-      <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
-        Fifty years of football
-      </p>
-      <h1 className="mt-3 font-display text-3xl font-semibold md:text-4xl">Gallery</h1>
-      <p className="mt-4 max-w-2xl text-navy-950/70">
-        Scenes from finals days, presentations and matches across the league — and pictures added
-        along the way. Click any picture to view it full size.
-      </p>
+    <div>
+      <EditorialHero
+        eyebrow="Moments that made us"
+        title="Fifty years, captured together"
+        description="Explore finals days, presentations and memories from across New Malden Little League. Select any photograph to view it in full size."
+        image="/gallery/finals-day-12.webp"
+      />
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-navy-950/10 pb-5">
+        <div>
+          <p className="text-xs font-bold tracking-[0.16em] text-gold-foreground uppercase">The club in pictures</p>
+          <h2 className="mt-2 font-display text-2xl font-semibold text-navy-950">Finals Day 2026</h2>
+        </div>
+        <span className="text-sm text-navy-950/60">Click a photograph to enlarge</span>
+      </div>
 
       {/* Everything here comes from admin uploads (Website → Gallery) —
           the old baked-in showcase was removed so the club can manage
           the whole set from one place. */}
-      <section className="mt-10">
-        <h2 className="font-display text-2xl font-semibold">Finals Day 2026</h2>
         {added.length > 0 ? (
           <div className="mt-6">
             <GalleryGrid items={added} />

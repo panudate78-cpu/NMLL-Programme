@@ -34,18 +34,18 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <SiteBackdrop />
       <PublicSiteHeader />
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-navy-950/10 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-navy-950/65 sm:px-6 md:flex-row md:items-center md:justify-between">
+      <footer className="border-t border-white/10 bg-navy-950 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-9 text-sm text-white/65 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <Image
               src="/nmll-league-logo.png"
               alt="New Malden Little League Football"
               width={1024}
               height={992}
-              className="h-16 w-auto shrink-0"
+              className="h-14 w-auto shrink-0"
             />
             <div>
-              <div className="font-display font-semibold text-navy-950">
+              <div className="font-display font-semibold text-white">
                 New Malden Little League Archive
               </div>
               <div className="mt-1">Preserving the history of NMLL football since 1978.</div>
@@ -53,21 +53,21 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           </div>
           <div className="flex flex-col items-start gap-2 md:items-end">
             <div className="flex gap-5">
-              <Link href="/contribute" className="hover:text-navy-950">
+              <Link href="/contribute" className="transition-colors hover:text-white">
                 Contribute
               </Link>
-              <Link href="/contact" className="hover:text-navy-950">
+              <Link href="/contact" className="transition-colors hover:text-white">
                 Contact
               </Link>
-              <span className="text-navy-950/40">nmllarchive.co.uk</span>
+              <span className="text-white/40">nmllarchive.co.uk</span>
             </div>
-            <div className="text-xs text-navy-950/45">
+            <div className="text-xs text-white/45">
               Built, maintained and hosted by{" "}
               <a
                 href="https://launchpadstudio.uk/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-navy-950"
+                className="underline underline-offset-2 hover:text-white"
               >
                 Launchpad Studio
               </a>
